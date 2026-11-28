@@ -1,10 +1,10 @@
 type,key,label,unit,value,ws_flat_rate,date,source,comment
-freight,TD25,Aframax 70kt Houston → Rotterdam,$/day,180100,,2026-11-20,"Baltic Exchange tanker report, week 47","Assessed 283 points higher at just over WS 596, about 180,100 $/day round trip"
-freight,TD22,VLCC 270kt USGC → China,$/voyage,34500000,,2026-11-20,"Baltic Exchange tanker report, week 47","Lump sum about 34.5 M$, TCE 253,509 $/day"
-freight,TD3C,VLCC 270kt MEG → China,$/day,1079794,,2026-11-20,"Baltic Exchange tanker report, week 47","Round trip TCE as printed, loaded inside Hormuz. The report prints WS 315.63, a likely misprint next to WS 1,016 at Gibson. For reference, a Fujairah cargo is costed at the TD22 hire"
-freight,TC14,MR 38kt USGC → NWE,$/day,23700,,2026-11-20,"Baltic Exchange tanker report, week 47","WS 237, down sharply on the week"
-freight,TC2,MR 37kt NWE → USAC,$/day,11300,,2026-11-20,"Baltic Exchange tanker report, week 47",WS 184. Gasoline and gasoil to New York
-freight,LNG_ATL,LNG carrier Atlantic spot,$/day,20500,,2026-11-20,Spark Commodities via Reuters,"Atlantic two-stroke spot assessed on 19 November, Pacific was 52,000"
+freight,TD25,Aframax 70kt Houston → Rotterdam,$/day,147489,,2026-11-27,"Baltic Exchange tanker report, week 48","Just over WS 501, about 147,500 $/day round trip. Atlantic Aframax rates came off before Thanksgiving"
+freight,TD22,VLCC 270kt USGC → China,$/voyage,36500000,,2026-11-27,"Baltic Exchange tanker report, week 48","Lump sum about 36.5 M$, TCE 270,834 $/day"
+freight,TD3C,VLCC 270kt MEG → China,$/day,1100100,,2026-11-27,"Baltic Exchange tanker report, week 48","Round trip TCE as printed at WS 1,033.75, loaded inside Hormuz. Gulf of Oman to China (TD34) is WS 337, about 336,100 $/day. For reference, a Fujairah cargo is costed at the TD22 hire"
+freight,TC14,MR 38kt USGC → NWE,$/day,44800,,2026-11-27,"Baltic Exchange tanker report, week 48","WS 336, up sharply on the week"
+freight,TC2,MR 37kt NWE → USAC,$/day,6600,,2026-11-27,"Baltic Exchange tanker report, week 48","WS 153, down on the week. Gasoline and gasoil to New York"
+freight,LNG_ATL,LNG carrier Atlantic spot,$/day,16500,,2026-11-27,Spark Commodities via Reuters,"Atlantic spot rate in the week to 27 November, down for a third week. Pacific was 44,250"
 price,EUROBOB,Eurobob oxy NWE barges,$/t,,,,,Needed for the gasoline arb
 price,VLSFO,VLSFO Rotterdam,$/t,,,,,Empty: Brent x 7.33 proxy
 price,ULSD_USGC_DIFF,Gulf Coast ULSD vs NYMEX HO,c/gal,,,,,Empty: -10 c/gal
@@ -15,11 +15,11 @@ param,FINANCING_RATE,Cargo financing rate,%,,,,,Empty: 5%
 param,CARGO_INSURANCE,Cargo insurance,% of value,,,,,Empty: 0.05%
 param,WAR_TD3C,War risk Fujairah → Ningbo (VLCC),% of hull,,,,,"Gulf of Oman, JWC listed area. Add WAR_<leg> rows for other legs"
 param,WAR_GULF,Reference: Hormuz transit,% of hull,,,,,"Empty: 8% (7-9% quoted, Lloyd's List, 9 Nov 2026)"
-freight,C5,Capesize 170kt Port Hedland → Qingdao,$/t,14.40,,2026-11-20,"Baltic Exchange bulk report, week 47","13.40 at the low, 14.20 to 14.30 on Thursday, 14.40 at the end of the week"
-freight,C3,Capesize 170kt Tubarão → Qingdao,$/t,35.00,,2026-11-20,"Baltic Exchange bulk report, week 47","Fixed around 35.00 to 35.25 midweek, then under pressure with no closing level given"
-freight,C4,Capesize 150kt Richards Bay → Rotterdam,$/day,42800,,2026-11-13,"Baltic Exchange bulk report, week 46","BCI 5TC close, C4 no longer assessed"
-freight,RB_JAPAN,Capesize 150kt Richards Bay → Japan,$/day,42800,,2026-11-13,"Baltic Exchange bulk report, week 46",BCI 5TC close
-freight,NEWC_JAPAN,Panamax Newcastle → Japan,$/day,20900,,2026-11-20,"Baltic Exchange bulk report, week 47","Australia to Taiwan on an 82k dwt, a North Pacific grain round on an 82k dwt paid 19,250"
+freight,C5,Capesize 170kt Port Hedland → Qingdao,$/t,16.00,,2026-11-27,"Baltic Exchange bulk report, week 48","Mid 15s at the start of the week, high 16s on Thursday, back towards 16 at the close with no exact level given"
+freight,C3,Capesize 170kt Tubarão → Qingdao,$/t,35.50,,2026-11-27,"Baltic Exchange bulk report, week 48","Edged higher into the mid 35s, no exact level given"
+freight,C4,Capesize 150kt Richards Bay → Rotterdam,$/day,45558,,2026-11-27,"Baltic Exchange bulk report, week 48","BCI 5TC close, C4 no longer assessed"
+freight,RB_JAPAN,Capesize 150kt Richards Bay → Japan,$/day,45558,,2026-11-27,"Baltic Exchange bulk report, week 48",BCI 5TC close
+freight,NEWC_JAPAN,Panamax Newcastle → Japan,$/day,21500,,2026-11-27,"Baltic Exchange bulk report, week 48","Australia to South China on an 82k dwt, another paid 22,000. A North Pacific grain round on an 82k dwt paid 19,000"
 param,IRON_ORE_MOISTURE,Iron ore moisture,% of weight,,,,,Empty: 8%
 param,LME_LOADOUT,LME load-out and delivery to port,$/t,,,,,Empty: 50
 param,COPPER_FREIGHT_US,Cathode freight Rotterdam → US,$/t,,,,,Empty: 90
@@ -28,13 +28,13 @@ param,ALU_FREIGHT_JAPAN,Aluminium freight Rotterdam → Japan,$/t,,,,,Empty: 140
 param,COPPER_US_TARIFF,US tariff on copper cathode,% of value,,,,,Empty: 0% (cathodes exempt since Aug 2025)
 param,ALU_US_TARIFF,US Section 232 tariff on aluminium,% of value,,,,,Empty: 50%
 param,ALU_ORIGIN_PREMIUM,Aluminium duty-unpaid premium in warehouse Rotterdam,$/t,,,,,Empty: 500
-freight,HP_CHINA,Capesize 150kt Hay Point → China,$/day,42800,,2026-11-13,"Baltic Exchange bulk report, week 46",BCI 5TC close
-freight,HP_INDIA,Panamax 75kt Hay Point → India,$/day,20900,,2026-11-20,"Baltic Exchange bulk report, week 47",Australia to Taiwan trip on an 82k dwt
+freight,HP_CHINA,Capesize 150kt Hay Point → China,$/day,45558,,2026-11-27,"Baltic Exchange bulk report, week 48",BCI 5TC close
+freight,HP_INDIA,Panamax 75kt Hay Point → India,$/day,21500,,2026-11-27,"Baltic Exchange bulk report, week 48",Australia to South China trip on an 82k dwt
 freight,RB_INDIA,Supramax 55kt Richards Bay → India,$/day,21500,,2026-11-06,Baltic Exchange weekly highlights (Safety4Sea),"RB → Pakistan fixture on a 57k dwt, paid with the ballast bonus below"
 freight,BB_RB_INDIA,Ballast bonus Richards Bay → India,$,215000,,2026-11-06,Baltic Exchange weekly highlights (Safety4Sea),Lump sum paid to bring the ship to Richards Bay
-freight,KALI_INDIA,Supramax 55kt Kalimantan → India,$/day,13750,,2026-11-20,"Baltic Exchange bulk report, week 47","Indonesian trip on a 76k dwt, no Supramax fixture reported"
-freight,USG_INDIA,Supramax 60kt US Gulf → India (petcoke),$/day,34000,,2026-11-06,Baltic Exchange weekly highlights (Safety4Sea),Petcoke trip to India
-freight,SCRAP_US_TR,Supramax 45kt US East Coast → Turkey,$/day,42000,,2026-11-13,"Baltic Exchange bulk report, week 46","Petcoke trip to East Med on a 61k dwt, grains to the Continent paid 39,000 to 40,000"
+freight,KALI_INDIA,Supramax 55kt Kalimantan → India,$/day,20000,,2026-11-27,"Baltic Exchange bulk report, week 48","Trip via Indonesia to China on a 61k dwt, delivery passing Singapore. A 76k dwt paid 19,000 from Indonesia to South Korea"
+freight,USG_INDIA,Supramax 60kt US Gulf → India (petcoke),$/day,39000,,2026-11-27,"Baltic Exchange bulk report, week 48","Petcoke trip to India on a 63k dwt, listed with the US Gulf fixtures"
+freight,SCRAP_US_TR,Supramax 45kt US East Coast → Turkey,$/day,42500,,2026-11-27,"Baltic Exchange bulk report, week 48",New Orleans → Egypt with coal on a 63k dwt
 freight,SCRAP_US_IN,Supramax 45kt US East Coast → India,$/day,,,,,Empty: hire of the US Gulf → India trip
-freight,SCRAP_EU_TR,Supramax 45kt Rotterdam → Turkey,$/day,32000,,2026-11-20,"Baltic Exchange bulk report, week 47","Bremen → East Med trip on a 63k dwt, with scrap demand driving the Continent"
+freight,SCRAP_EU_TR,Supramax 45kt Rotterdam → Turkey,$/day,34250,,2026-11-27,"Baltic Exchange bulk report, week 48","Immingham → Egyptian Mediterranean with scrap on a 63k dwt. A 37k dwt paid 32,000 from Sweden to Iskenderun with scrap"
 freight,SCRAP_EU_IN,Supramax 45kt Rotterdam → India,$/day,,,,,Empty: hire of the Rotterdam → Turkey trip
