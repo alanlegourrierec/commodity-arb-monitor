@@ -3,29 +3,31 @@
     "id": "crude-destock",
     "market": "crude",
     "desk": "Crude",
-    "date": "2026-11-14",
+    "date": "2026-11-28",
     "title": "Empty the tanks into the backwardation",
-    "trade": "Sell 1 Mbbl of WTI from Cushing tanks on the December contract, buy the February contract to refill",
+    "trade": "Sell 1 Mbbl of WTI from Cushing tanks on the January contract, buy the March contract to refill",
     "vessel": "No ship, pipeline and tank",
-    "laycan": "December delivery, refill in February",
+    "laycan": "January delivery, refill in March",
     "economics": {
       "curve": "WTI",
-      "near": "Z2026",
-      "far": "G2027",
+      "near": "F2027",
+      "far": "H2027",
       "volume": 1000000,
       "unit": "$/bbl"
     },
+    "until": "2026-12-18",
     "why": [
-      "WTI is backwardated by about 1.4 $/bbl a month, so the market pays to release barrels now.",
-      "Both export arbs are shut. WTI lands in Rotterdam and in Ningbo above the local alternative, so the barrel is worth more sold at home.",
-      "Gulf exports are still 26% under pre-war and stocks on land are the lowest since 2016 (IEA, 13 November). That keeps the front of the curve paid.",
-      "US crude stocks rose 4.7 Mbbl in the week to 6 November (EIA) and the IEA sees a surplus this quarter, so the refill should not be short."
+      "WTI is backwardated by about 1.3 $/bbl a month. January was at 82.88 $/bbl on 27 November and March at 80.25, so the market pays 2.63 to release barrels now.",
+      "Both export arbs are shut. WTI lands in Rotterdam about 5.3 $/bbl and in Ningbo about 6.1 $/bbl above the local alternative, so the barrel is worth more sold at home.",
+      "Cushing held 25.6 Mbbl in the week to 20 November, down from 27.4 Mbbl two weeks earlier (EIA). Thin tanks at the hub keep the front of the curve paid.",
+      "Exports fell to 3.3 million barrels a day that week, from 4.5 the week before (EIA). Barrels that do not leave the Gulf should make the refill easy in March."
     ],
-    "hedge": "The February futures are the refill. They are swapped for physical (EFP) when the barrels come back.",
+    "hedge": "The March futures are the refill. They are swapped for physical (EFP) when the barrels come back.",
     "risks": [
-      "The tank is empty for two months. If a customer or a blend needs the barrels in January, they are bought back at the prompt price.",
+      "The tank is empty for two months. If a customer or a blend needs the barrels in February, they are bought back at the prompt price.",
       "Cushing physical trades over futures at the refill.",
-      "The tank rent runs whether the tank is full or not."
+      "The tank rent runs whether the tank is full or not.",
+      "January stops trading on 21 December. The barrels have to be sold before then, or the trade moves a month out."
     ],
     "good": {
       "delta": 0.4,
@@ -33,78 +35,72 @@
     },
     "bad": {
       "delta": -3.5,
-      "case": "barrels needed in January, bought back in a squeeze 3.5 $/bbl over February"
+      "case": "barrels needed in February, bought back in a squeeze 3.5 $/bbl over March"
     },
     "horizon": "3 months"
   },
   {
-    "id": "diesel-destock",
+    "id": "diesel-usgc-nwe",
     "market": "diesel",
     "desk": "Products",
-    "date": "2026-11-21",
-    "title": "Sell diesel prompt, buy it back in February",
-    "trade": "Sell 37 kt of ULSD from New York Harbor tanks on the December contract, buy February NYMEX ULSD to refill",
-    "vessel": "No ship, tank and barge",
-    "laycan": "December delivery, refill in February",
-    "economics": {
-      "curve": "HO",
-      "near": "Z2026",
-      "far": "G2027",
-      "factor": 312.9,
-      "volume": 37000,
-      "unit": "$/t"
-    },
+    "date": "2026-11-28",
+    "title": "Gulf Coast diesel goes to Rotterdam again",
+    "trade": "Buy 37 kt of ULSD FOB Houston, sell CIF Rotterdam on ICE gasoil for the landing month",
+    "vessel": "MR tanker, 37 kt",
+    "laycan": "Load in late December, land in mid-January",
+    "route_id": "DIESEL_USGC_NWE",
     "why": [
-      "The distillate curve is the steepest on the board, about 2% a month in New York Harbor.",
-      "ICE gasoil for November expired 91 $/t over December on 12 November. Prompt barrels are short on both sides of the Atlantic.",
-      "A cargo across the Atlantic pays less than the tank once freight and RINs are counted. Gulf Coast diesel to Rotterdam is the closest, at about 15 $/t for a refiner, so the tank is the better outlet.",
-      "Russian refining is down about 45% since late October after drone strikes."
+      "MR freight from the US Gulf to Europe swings from week to week. TC14 was about 44,800 $/day on 27 November, after 23,700 a week earlier and 55,700 the week before (Baltic Exchange). The arb was shut on 19 and 20 November and has paid every session since.",
+      "A cargo loaded at the end of December clears about 27 $/t after freight, the gasoil curve over the voyage and financing. The ship can cost up to about 72,100 $/day before the arb closes.",
+      "US refiners ran at 97.5% in the week to 20 November and distillate stocks rose for a second week, to 105.6 Mbbl (EIA). The Gulf has barrels to place.",
+      "The reverse trade is shut. Rotterdam gasoil sent to New York loses about 100 $/t."
     ],
-    "hedge": "The February NYMEX ULSD futures are the refill, swapped for physical by EFP.",
+    "hedge": "Sell ICE gasoil futures for the landing month when the cargo is bought. Fix the MR the same day.",
     "risks": [
-      "A cold January pulls heating oil demand forward and the barrels are bought back early, at the prompt price.",
-      "New York barges trade over futures at the refill."
+      "Until the ship is fixed, each 10k $/day on the MR costs about 9.8 $/t.",
+      "The Rotterdam cargo premium over ICE gasoil can fall if other US cargoes land the same week.",
+      "A cargo that misses the winter cold properties of EN 590 sells at a discount in January."
     ],
     "good": {
       "delta": 10,
-      "case": "refill at a discount as imports arrive"
+      "case": "the Rotterdam cargo premium firms 10 $/t as winter demand picks up"
     },
     "bad": {
-      "delta": -90,
-      "case": "bought back early in a squeeze the size of November gasoil's, 91 $/t over the next month"
+      "delta": -11,
+      "case": "the MR is back at the week 46 rate, about 55,700 $/day, before the ship is fixed"
     },
-    "horizon": "3 months"
+    "horizon": "6 weeks"
   },
   {
-    "id": "lng-asia",
+    "id": "lng-europe",
     "market": "gas",
     "desk": "LNG",
-    "date": "2026-11-14",
-    "title": "A mid-December US cargo pays more in Asia than in Europe",
-    "trade": "Buy a FOB Sabine Pass cargo at its European netback, sell DES Japan or Korea on JKM for the day it lands",
-    "vessel": "174k m³ carrier via Panama",
-    "laycan": "Load in mid-December, land in the first days of January",
-    "route_id": "LNG_US_ASIA_PANAMA",
-    "compare_route_id": "LNG_US_NWE",
+    "date": "2026-11-28",
+    "title": "A late December US cargo now pays more in Europe than in Asia",
+    "trade": "Buy a FOB Sabine Pass cargo at its Asian netback, sell DAP Rotterdam on TTF for the day it lands",
+    "vessel": "174k m³ carrier, Atlantic crossing",
+    "laycan": "Load in late December, land in the first half of January",
+    "route_id": "LNG_US_NWE",
+    "compare_route_id": "LNG_US_ASIA_PANAMA",
     "buy_at": "alternative",
     "why": [
-      "A spot US cargo is priced off Europe, its usual outlet. 54% of US exports went there in September.",
-      "For mid-December, JKM is about 1.9 $/MMBtu over TTF. Japan through Panama costs about 0.7 more to reach than Rotterdam.",
-      "JKM is backwardated, with January 1.75 below December. A cargo landing in the first days of January is priced between the two, which takes about 1.1 off."
+      "Two weeks ago Asia paid more. Since 25 November the European netback is the higher one, by about 0.4 $/MMBtu for a cargo loading at the end of December.",
+      "JKM for January was 28.07 $/MMBtu on 27 November. TTF for January was 87.6 €/MWh, about 28.2 $/MMBtu. Asia no longer pays a premium for the longer voyage.",
+      "Japan through Panama costs about 0.6 $/MMBtu more to reach than Rotterdam, and the cargo spends ten more days at sea on a falling JKM curve. February JKM is 0.7 below January."
     ],
-    "hedge": "At loading, sell JKM and buy TTF for the landing month, for the cargo size.",
+    "hedge": "At loading, sell TTF for the landing month, for the cargo size.",
     "risks": [
-      "No Panama slot. Round the Cape the voyage takes two weeks more and the cargo would have been better off in Europe.",
-      "Sold DES, the boil-off and any delay are the seller's.",
-      "A cold spell in Europe closes the gap before the hedge is on."
+      "A cold spell in North Asia lifts JKM over TTF before the sale is hedged.",
+      "A mild January in Europe softens TTF while the cargo is at sea, if the sale is not hedged.",
+      "A late regas slot in North West Europe means days at anchor, and the boil-off is the seller's."
     ],
     "good": {
-      "delta": 1.0,
-      "case": "JKM − TTF widens by 1 on Asian tenders before the hedge is on"
+      "delta": 0.5,
+      "case": "TTF − JKM widens by 0.5 on cold weather in Europe before the hedge is on"
     },
     "bad": {
-      "route_id": "LNG_US_ASIA_CAPE",
-      "case": "no Panama slot, the cargo goes round the Cape"
+      "delta": -1.0,
+      "case": "Asian tenders lift JKM 1 $/MMBtu over TTF before the cargo is sold"
     },
     "horizon": "6 weeks"
   },
@@ -112,17 +108,18 @@
     "id": "coal-rb-japan",
     "market": "coal",
     "desk": "Coal",
-    "date": "2026-11-13",
+    "date": "2026-11-28",
     "title": "South African coal goes east, not to Europe",
     "trade": "Buy 150 kt FOB Richards Bay on API4, sell CFR Japan at Newcastle plus freight, less a quality discount",
     "vessel": "Capesize, 150 kt",
-    "laycan": "Load in mid-December, land in early January",
+    "laycan": "Load in late December, land in late January",
     "route_id": "COAL_RB_JAPAN",
     "compare_route_id": "COAL_RB_NWE",
     "why": [
-      "Europe is shut. API2 − API4 is about 11 $/t against 25.5 $/t of Capesize freight to Rotterdam.",
-      "Japan pays Newcastle plus the Panamax freight from Australia. Sold 5 $/t under that, a Capesize from Richards Bay still clears its costs.",
-      "API4 is backwardated, 127.3 for November against 126.1 for December, so a December cargo is bought cheaper."
+      "Europe is shut. API2 − API4 is about 11 $/t for December against about 26 $/t of Capesize freight to Rotterdam.",
+      "Japan pays Newcastle plus the Panamax freight from Australia. Sold 5 $/t under that, a Capesize from Richards Bay clears about 8.7 $/t. The arb has paid every session for two weeks.",
+      "API4 is backwardated, 126.0 $/t for December against 124.45 for January on 27 November, so a later cargo is bought cheaper.",
+      "The freight in the calculation is the Capesize 5TC close of 27 November, 45,558 $/day. The arb holds up to about 67,900 $/day."
     ],
     "hedge": "Buy API4 swaps against the purchase and sell NEWC swaps against the sale. Fix the Capesize the day the cargo is bought.",
     "risks": [
@@ -145,17 +142,18 @@
     "id": "hrc-eu-us",
     "market": "steel",
     "desk": "Ferrous",
-    "date": "2026-11-13",
+    "date": "2026-11-28",
     "title": "European coil still lands under US prices after the tariff",
     "trade": "Buy 30 kt of coil ex-works in the Ruhr, sell duty paid in Houston on the CME price of the landing month",
     "vessel": "Breakbulk, Antwerp → Houston",
-    "laycan": "Ship in mid-December, land at the end of the month",
+    "laycan": "Ship in late December, land in mid-January",
     "route_id": "HRC_EU_US",
     "volume": 30000,
     "why": [
-      "US Midwest coil is 1,401 $/st for December, about 1,545 $/t. European coil costs 854 $/t at the mill, then 30 to reach the ship, 45 of freight and 442 of tariff.",
+      "US Midwest coil is 1,407 $/st for December and 1,433 for January, about 1,562 $/t for a mid-January landing. European coil costs 859 $/t at the mill, then 30 to reach the ship, 45 of freight and 445 of tariff.",
+      "After a 70 $/t discount to sell an import, the cargo clears about 127 $/t. It has paid between 118 and 130 $/t every session since 13 November.",
       "The EU's steel regime, with a 50% out-of-quota duty since 1 July, shut Chinese coil out of Europe. European mills have tonnes to place.",
-      "The CME curve is in contango, with January at 1,430 $/st, so a sale priced on landing pays more than today."
+      "The CME curve peaks in January and February, at 1,433 and 1,435 $/st, then eases to 1,412 in March. A cargo landing in January sells near the top."
     ],
     "hedge": "Sell CME HRC futures for the landing month when the purchase is fixed. They cover the US price, not the discount an import sells at.",
     "risks": [
@@ -174,37 +172,34 @@
     "horizon": "2 months"
   },
   {
-    "id": "copper-tariff-option",
-    "market": "copper",
+    "id": "alu-midwest",
+    "market": "aluminium",
     "desk": "Base metals",
-    "date": "2026-11-13",
-    "title": "Copper into the US before a tariff, an option the curve already prices",
-    "trade": "Take 5 kt of copper out of an LME warehouse in Rotterdam, land it in Baltimore before 1 January and hold it against COMEX",
+    "date": "2026-11-28",
+    "title": "Aluminium out of Rotterdam still pays the US tariff",
+    "trade": "Take 5 kt of aluminium out of an LME warehouse in Rotterdam, ship it to Baltimore and sell it duty paid in the Midwest on the CME premium",
     "vessel": "Containers, Rotterdam → Baltimore",
-    "laycan": "Ship by 12 December, land before the year ends",
-    "route_id": "COPPER_LME_COMEX",
+    "laycan": "Ship in late December, land in mid-January",
+    "route_id": "ALU_LME_MIDWEST",
     "volume": 5000,
-    "days": 49,
-    "days_basis": "until the tariff decision",
-    "until": "2026-11-17",
     "why": [
-      "Commerce recommended 15% on refined copper from 1 January 2027. The White House has not decided.",
-      "COMEX is about 30 $/t under the LME for mid-December, but about 250 $/t over for March. On a 15% tariff worth 2,000 $/t, the curve gives it roughly one chance in eight.",
-      "Landing metal before the deadline costs about 190 $/t more than the December spread pays back. That is the price of the option."
+      "The US Midwest premium for January is 0.91 $/lb, about 2,000 $/t over the LME. It has to pay the 50% Section 232 tariff, about 1,460 $/t at today's price, plus freight and load-out.",
+      "Metal in Rotterdam costs about 240 $/t over the LME, duty unpaid. After the tariff, 120 of freight and 50 of load-out, the cargo clears about 140 $/t.",
+      "The trade has paid every session since 13 November, between 12 and 194 $/t."
     ],
-    "hedge": "Buy LME December and sell LME March against the metal, so only the US premium stays open. Selling COMEX March instead locks about 250 $/t and gives the option away.",
+    "hedge": "Sell CME Midwest premium futures for the landing month and buy LME for the same month against the metal, so the premium is locked.",
     "risks": [
-      "No tariff. The March spread falls back to where December is and three months of carry are lost.",
-      "The metal must clear customs before the tariff starts, or the duty lands on the trader.",
-      "A queue at the LME warehouse in Rotterdam delays the load-out past the deadline."
+      "The Midwest premium is backwardated, 1.06 $/lb for November and 0.91 for January. Unhedged, it can fall further before the metal lands.",
+      "Sold duty paid, the tariff is the seller's. A change in the Section 232 rate before customs clearance hits the margin.",
+      "A queue at the LME warehouse in Rotterdam delays the load-out."
     ],
     "good": {
-      "delta": 2000,
-      "case": "15% tariff confirmed for 1 January 2027"
+      "delta": 50,
+      "case": "the Midwest premium firms 50 $/t on a tight winter"
     },
     "bad": {
-      "delta": -170,
-      "case": "no tariff, and the metal is carried to March for nothing"
+      "delta": -150,
+      "case": "unhedged, the Midwest premium falls about 0.07 $/lb before the metal lands"
     },
     "horizon": "7 weeks"
   }
