@@ -1,144 +1,144 @@
 {
  "source": "EIA",
- "fetched": "2026-12-02",
+ "fetched": "2026-12-03",
  "series": {
   "crude_stocks": {
    "label": "Commercial crude stocks",
    "unit": "Mbbl",
-   "week": "2026-11-20",
-   "value": 418.906,
-   "previous": 417.797,
-   "year_ago": 426.929
+   "week": "2026-11-27",
+   "value": 422.194,
+   "previous": 418.906,
+   "year_ago": 427.503
   },
   "spr": {
    "label": "Strategic reserve",
    "unit": "Mbbl",
-   "week": "2026-11-20",
-   "value": 273.465,
-   "previous": 276.361,
-   "year_ago": 411.424
+   "week": "2026-11-27",
+   "value": 270.458,
+   "previous": 273.465,
+   "year_ago": 411.674
   },
   "gasoline_stocks": {
    "label": "Gasoline stocks",
    "unit": "Mbbl",
-   "week": "2026-11-20",
-   "value": 217.682,
-   "previous": 215.949,
-   "year_ago": 209.904
+   "week": "2026-11-27",
+   "value": 218.82,
+   "previous": 217.682,
+   "year_ago": 214.422
   },
   "distillate_stocks": {
    "label": "Distillate stocks",
    "unit": "Mbbl",
-   "week": "2026-11-20",
-   "value": 105.616,
-   "previous": 104.901,
-   "year_ago": 112.227
+   "week": "2026-11-27",
+   "value": 106.809,
+   "previous": 105.616,
+   "year_ago": 114.286
   },
   "jet_stocks": {
    "label": "Jet fuel stocks",
    "unit": "Mbbl",
-   "week": "2026-11-20",
-   "value": 43.204,
-   "previous": 44.143,
-   "year_ago": 43.332
+   "week": "2026-11-27",
+   "value": 45.431,
+   "previous": 43.204,
+   "year_ago": 43.945
   },
   "cushing": {
    "label": "Cushing crude stocks",
    "unit": "Mbbl",
-   "week": "2026-11-20",
-   "value": 25.613,
-   "previous": 26.147,
-   "year_ago": 21.753
+   "week": "2026-11-27",
+   "value": 25.023,
+   "previous": 25.613,
+   "year_ago": 21.296
   },
   "crude_production": {
    "label": "Crude production",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 14065.0,
-   "previous": 14032.0,
-   "year_ago": 13814.0,
-   "four_week": 14028.0,
-   "four_week_year_ago": 13790.0
+   "week": "2026-11-27",
+   "value": 14088.0,
+   "previous": 14065.0,
+   "year_ago": 13815.0,
+   "four_week": 14050.0,
+   "four_week_year_ago": 13831.0
   },
   "crude_imports": {
    "label": "Crude imports",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 6250.0,
-   "previous": 5576.0,
-   "year_ago": 6436.0,
-   "four_week": 6225.0,
-   "four_week_year_ago": 5883.0
+   "week": "2026-11-27",
+   "value": 5704.0,
+   "previous": 6250.0,
+   "year_ago": 5981.0,
+   "four_week": 6057.0,
+   "four_week_year_ago": 5897.0
   },
   "crude_exports": {
    "label": "Crude exports",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 3269.0,
-   "previous": 4488.0,
-   "year_ago": 3598.0,
-   "four_week": 3722.0,
-   "four_week_year_ago": 3735.0
+   "week": "2026-11-27",
+   "value": 3722.0,
+   "previous": 3269.0,
+   "year_ago": 3613.0,
+   "four_week": 3734.0,
+   "four_week_year_ago": 3546.0
   },
   "refinery_input": {
    "label": "Crude runs",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 17346.0,
-   "previous": 16918.0,
-   "year_ago": 16443.0,
-   "four_week": 17009.0,
-   "four_week_year_ago": 15976.0
+   "week": "2026-11-27",
+   "value": 17405.0,
+   "previous": 17346.0,
+   "year_ago": 16876.0,
+   "four_week": 17179.0,
+   "four_week_year_ago": 16381.0
   },
   "product_exports": {
    "label": "Product exports",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 7932.0,
-   "previous": 7376.0,
-   "year_ago": 7732.0,
-   "four_week": 7512.0,
-   "four_week_year_ago": 7239.0
+   "week": "2026-11-27",
+   "value": 7513.0,
+   "previous": 7932.0,
+   "year_ago": 7507.0,
+   "four_week": 7591.0,
+   "four_week_year_ago": 7359.0
   },
   "gasoline_supplied": {
    "label": "Gasoline supplied",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 8714.0,
-   "previous": 8790.0,
-   "year_ago": 8726.0,
-   "four_week": 8770.0,
-   "four_week_year_ago": 8789.0
+   "week": "2026-11-27",
+   "value": 8655.0,
+   "previous": 8714.0,
+   "year_ago": 8326.0,
+   "four_week": 8731.0,
+   "four_week_year_ago": 8652.0
   },
   "distillate_supplied": {
    "label": "Distillate supplied",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 3917.0,
-   "previous": 3785.0,
-   "year_ago": 3362.0,
-   "four_week": 3888.0,
-   "four_week_year_ago": 3743.0
+   "week": "2026-11-27",
+   "value": 4151.0,
+   "previous": 3917.0,
+   "year_ago": 3430.0,
+   "four_week": 3816.0,
+   "four_week_year_ago": 3673.0
   },
   "jet_supplied": {
    "label": "Jet fuel supplied",
    "unit": "kb/d",
-   "week": "2026-11-20",
-   "value": 1756.0,
-   "previous": 1657.0,
-   "year_ago": 1698.0,
-   "four_week": 1757.0,
-   "four_week_year_ago": 1671.0
+   "week": "2026-11-27",
+   "value": 1454.0,
+   "previous": 1756.0,
+   "year_ago": 1717.0,
+   "four_week": 1689.0,
+   "four_week_year_ago": 1680.0
   },
   "utilisation": {
    "label": "Refinery utilisation",
    "unit": "%",
-   "week": "2026-11-20",
-   "value": 97.5,
-   "previous": 95.7,
-   "year_ago": 92.3,
-   "four_week": 95.7,
-   "four_week_year_ago": 89.4
+   "week": "2026-11-27",
+   "value": 97.8,
+   "previous": 97.5,
+   "year_ago": 94.1,
+   "four_week": 96.5,
+   "four_week_year_ago": 91.5
   }
  },
  "gas": {
@@ -201,7 +201,24 @@
    "distillate_supplied": 3917.0,
    "jet_supplied": 1756.0,
    "utilisation": 97.5
+  },
+  "2026-11-27": {
+   "crude_stocks": 422.194,
+   "spr": 270.458,
+   "gasoline_stocks": 218.82,
+   "distillate_stocks": 106.809,
+   "jet_stocks": 45.431,
+   "cushing": 25.023,
+   "crude_production": 14088.0,
+   "crude_imports": 5704.0,
+   "crude_exports": 3722.0,
+   "refinery_input": 17405.0,
+   "product_exports": 7513.0,
+   "gasoline_supplied": 8655.0,
+   "distillate_supplied": 4151.0,
+   "jet_supplied": 1454.0,
+   "utilisation": 97.8
   }
  },
- "week": "2026-11-20"
+ "week": "2026-11-27"
 }
