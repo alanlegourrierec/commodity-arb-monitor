@@ -1,6 +1,6 @@
 {
  "source": "EIA",
- "fetched": "2026-12-09",
+ "fetched": "2026-12-10",
  "series": {
   "crude_stocks": {
    "label": "Commercial crude stocks",
@@ -144,11 +144,11 @@
  "gas": {
   "label": "Working gas in storage",
   "unit": "bcf",
-  "week": "2026-11-27",
-  "value": 3834,
-  "previous": 3858,
-  "year_ago": 3925,
-  "five_year": 3738
+  "week": "2026-12-04",
+  "value": 3811,
+  "previous": 3834,
+  "year_ago": 3771,
+  "five_year": 3642
  },
  "history": {
   "2026-11-06": {
