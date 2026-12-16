@@ -671,6 +671,6 @@ date,route_id,route,family,unit,status,margin,freight,freight_source,insurance,w
 2026-12-16,ORE_AUS_CHINA,Iron ore Port Hedland → Qingdao,Iron ore,$/dmt,Netback,69.2564,17.3913,"Baltic Exchange bulk report, week 48 $/t (2026-11-27), 19 days old",0.0,,65830.2973
 2026-12-16,ORE_BRA_CHINA,Iron ore Tubarão → Qingdao,Iron ore,$/dmt,Netback,47.6695,38.587,"Baltic Exchange bulk report, week 48 $/t (2026-11-27), 19 days old",0.0,,51440.6398
 2026-12-16,SCRAP_EU_INDIA,Scrap Rotterdam → India,Scrap,$/t,Netback,348.0916,47.4784,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), hire of Rotterdam → Iskenderun, 19 days old",0.0,,34250.0
-2026-12-16,SCRAP_EU_TURKEY,Scrap Rotterdam → Turkey,Scrap,$/t,Netback,373.0614,19.9386,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 19 days old",0.0,,34250.0
+2026-12-16,SCRAP_EU_TURKEY,Scrap Rotterdam → Turkey,Scrap,$/t,Netback,373.5614,19.9386,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 19 days old",0.0,,34250.0
 2026-12-16,SCRAP_US_INDIA,Scrap New York → India,Scrap,$/t,Netback,343.8515,51.7185,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), hire of Port Arthur → Mundra (Cape), 19 days old",0.0,,39000.0
-2026-12-16,SCRAP_US_TURKEY,Scrap New York → Turkey,Scrap,$/t,Netback,363.2806,29.7194,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 19 days old",0.0,,42500.0
+2026-12-16,SCRAP_US_TURKEY,Scrap New York → Turkey,Scrap,$/t,Netback,363.7806,29.7194,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 19 days old",0.0,,42500.0
