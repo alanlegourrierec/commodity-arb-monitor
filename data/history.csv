@@ -863,3 +863,30 @@ date,route_id,route,family,unit,status,margin,freight,freight_source,insurance,w
 2026-12-25,SCRAP_EU_TURKEY,Scrap Rotterdam → Turkey,Scrap,$/t,Netback,372.3403,20.1597,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 28 days old",0.0,,34250.0
 2026-12-25,SCRAP_US_INDIA,Scrap New York → India,Scrap,$/t,Netback,343.8641,52.2659,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), hire of Port Arthur → Mundra (Cape), 28 days old",0.0,,39000.0
 2026-12-25,SCRAP_US_TURKEY,Scrap New York → Turkey,Scrap,$/t,Netback,362.5305,29.9695,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 28 days old",0.0,,42500.0
+2026-12-26,ALU_LME_JAPAN,Aluminium LME → Japan,Metals,$/t,Closed,-272.7396,140.0,Assumption,1.314,,
+2026-12-26,ALU_LME_MIDWEST,Aluminium LME → US Midwest,Metals,$/t,Open,202.4837,120.0,Assumption,1.314,,
+2026-12-26,COAL_RB_JAPAN,Coal Richards Bay → Japan,Coal,$/t,Open,4.6089,27.6608,"Baltic Exchange bulk report, week 51 TCE (2026-12-18)",0.0,,45759.0
+2026-12-26,COAL_RB_NWE,Coal Richards Bay → Rotterdam,Coal,$/t,Closed,-32.3127,25.7726,"Baltic Exchange bulk report, week 51 TCE (2026-12-18)",0.0653,,45759.0
+2026-12-26,COKING_CHINA,PLV coking coal Hay Point → China,Coking coal,$/t,Delivered,277.9396,17.1157,"Baltic Exchange bulk report, week 51 TCE (2026-12-18)",0.1303,,45759.0
+2026-12-26,COKING_INDIA,PLV coking coal Hay Point → India,Coking coal,$/t,Delivered,280.4101,19.5862,"Baltic Exchange bulk report, week 51 TCE (2026-12-18)",0.1303,,20000.0
+2026-12-26,COPPER_LME_COMEX,Copper LME Rotterdam → COMEX,Metals,$/t,Closed,-161.3273,90.0,Assumption,6.0287,,
+2026-12-26,CRUDE_USGC_ASIA,WTI Houston → Ningbo,Crude,$/bbl,Closed,-2.8848,13.9955,"Baltic Exchange tanker report, week 51 lump sum (2026-12-18)",0.0412,0.0,248582.4034
+2026-12-26,CRUDE_USGC_NWE,WTI Houston → Rotterdam,Crude,$/bbl,Closed,-5.8245,13.1853,"Baltic Exchange tanker report, week 51 TCE (2026-12-18)",0.0412,0.0,165441.0
+2026-12-26,DIESEL_NWE_USAC,Gasoil Rotterdam → New York,Products,$/t,Closed,-126.0616,26.9388,"Baltic Exchange tanker report, week 51 TCE (2026-12-18)",0.4956,0.0,20200.0
+2026-12-26,DIESEL_USGC_NWE,ULSD Houston → Rotterdam,Products,$/t,Open,13.8335,111.9284,"Baltic Exchange tanker report, week 51 TCE (2026-12-18)",0.4294,0.0,95700.0
+2026-12-26,GASOLINE_NWE_USAC,Eurobob Rotterdam → New York,Products,$/t,Closed,-105.6029,26.9388,"Baltic Exchange tanker report, week 51 TCE (2026-12-18)",0.4125,0.0,20200.0
+2026-12-26,HRC_CN_EU_OUT,"China HRC → EU, out of quota",Steel,$/t,Closed,-314.9755,55.0,Assumption,0.2373,,
+2026-12-26,HRC_CN_EU_QUOTA,"China HRC → EU, in quota",Steel,$/t,Closed,-50.0423,55.0,Assumption,0.2373,,
+2026-12-26,HRC_EU_US,EU HRC → US Gulf,Steel,$/t,Open,168.5704,45.0,Assumption,0.4522,,
+2026-12-26,INDIA_INDO,Indonesian coal → India,India fuel,$/t,Marginal,0.1779,15.5005,"Baltic Exchange bulk report, week 51 TCE (2026-12-18)",0.039,,22500.0
+2026-12-26,INDIA_PETCOKE,US petcoke → India,India fuel,$/t,Stale price,58.371,41.5728,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 29 days old",0.043,,39000.0
+2026-12-26,INDIA_SA,South African coal → India,India fuel,$/t,Closed,-0.2809,17.2894,"Baltic Exchange weekly highlights (Safety4Sea) TCE (2026-11-06), ballast bonus included, 50 days old",0.0653,,21500.0
+2026-12-26,LNG_US_ASIA_CAPE,US LNG → Asia (Cape),LNG,$/MMBtu,Open,12.5083,1.2433,Spark Commodities via LNG Shipping Stocks TCE (2026-12-18),0.0101,0.0,12250.0
+2026-12-26,LNG_US_ASIA_PANAMA,US LNG → Asia (Panama),LNG,$/MMBtu,Open,13.3382,0.992,Spark Commodities via LNG Shipping Stocks TCE (2026-12-18),0.0104,0.0,12250.0
+2026-12-26,LNG_US_NWE,US LNG → Europe,LNG,$/MMBtu,Open,12.7026,0.5133,Spark Commodities via LNG Shipping Stocks TCE (2026-12-18),0.0098,0.0,12250.0
+2026-12-26,ORE_AUS_CHINA,Iron ore Port Hedland → Qingdao,Iron ore,$/dmt,Netback,68.8509,16.4239,"Baltic Exchange bulk report, week 51 $/t (2026-12-18)",0.0,,59850.7629
+2026-12-26,ORE_BRA_CHINA,Iron ore Tubarão → Qingdao,Iron ore,$/dmt,Netback,47.5514,37.5,"Doric Weekly Insight, week 51 $/t (2026-12-18)",0.0,,48326.3719
+2026-12-26,SCRAP_EU_INDIA,Scrap Rotterdam → India,Scrap,$/t,Netback,347.9561,48.1739,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), hire of Rotterdam → Iskenderun, 29 days old",0.0,,34250.0
+2026-12-26,SCRAP_EU_TURKEY,Scrap Rotterdam → Turkey,Scrap,$/t,Netback,372.3419,20.1581,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), 29 days old",0.0,,34250.0
+2026-12-26,SCRAP_US_INDIA,Scrap New York → India,Scrap,$/t,Netback,343.8693,52.2607,"Baltic Exchange bulk report, week 48 TCE (2026-11-27), hire of Port Arthur → Mundra (Cape), 29 days old",0.0,,39000.0
+2026-12-26,SCRAP_US_TURKEY,Scrap New York → Turkey,Scrap,$/t,Netback,364.8773,27.6227,"Baltic Exchange bulk report, week 51 TCE (2026-12-18)",0.0,,38000.0
