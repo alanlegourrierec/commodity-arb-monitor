@@ -10,12 +10,13 @@
   <p class="meta">Settlements of the last full session, fetched {{ snap.prices_asof }}. A cargo bought today loads around {{ load_date|day }}, and every price is read for the day the cargo loads or lands.</p>
 </header>
 
-<section class="tiles" aria-label="The five pages">
+<section class="tiles" aria-label="The pages">
   <a href="energy.html"><span class="q">Does oil and gas pay to move</span><span class="big">{{ tiles.energy.open }} of {{ tiles.energy.total }}</span><span>spot arbs open in crude, products and LNG</span><span class="go">Energy</span></a>
   <a href="bulk.html"><span class="q">And coal, steel and metals</span><span class="big">{{ tiles.bulk.open }} of {{ tiles.bulk.total }}</span><span>trades open in coal, ferrous and base metals</span><span class="go">Dry bulk &amp; metals</span></a>
   {% if tiles.hormuz %}<a href="freight.html"><span class="q">What the ship costs</span><span class="big">{{ tiles.hormuz.total|num(1) }} a day</span><span>ships seen crossing Hormuz, against {{ tiles.hormuz.total_ly|num(0) }} a year ago</span><span class="go">Freight</span></a>{% endif %}
   {% if bal %}<a href="balance.html"><span class="q">Why the spreads are there</span><span class="big">{{ bal.headline.tight }} of {{ bal.headline.markets }}</span><span>markets read tight, ships included</span><span class="go">Supply &amp; demand</span></a>{% endif %}
   {% if ideas %}<a href="ideas.html"><span class="q">What to do about it</span><span class="big">{{ tiles.ideas.paying }} of {{ tiles.ideas.total }}</span><span>trade ideas make money at this morning's prices</span><span class="go">Trade ideas</span></a>{% endif %}
+  {% if atlas %}<a href="atlas/index.html"><span class="q">Which ship carries it</span><span class="big">{{ atlas.routes|num(0) }}</span><span>trades of 2025 mapped for {{ atlas.chains }} commodities, with the ship and the ports</span><span class="go">Atlas</span></a>{% endif %}
 </section>
 
 <section id="arbs">

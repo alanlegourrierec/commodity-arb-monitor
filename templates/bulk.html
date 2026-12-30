@@ -21,7 +21,7 @@
   <header>
     <p class="eyebrow">Desk</p>
     <h2>Coal</h2>
-    <p class="note">Supply and demand behind this desk, for <a href="balance.html#coal">thermal coal</a> and <a href="balance.html#coking">coking coal</a>.</p>
+    <p class="note">Supply and demand behind this desk, for <a href="balance.html#coal">thermal coal</a> and <a href="balance.html#coking">coking coal</a>.{% if atlas %} The lanes and the ships are in the <a href="atlas/index.html#coal">coal atlas</a>.{% endif %}</p>
   </header>
   <dl class="strip">
     <div><dt>API2 CIF ARA</dt><dd>{{ v('API2') }}</dd></div>
@@ -64,7 +64,7 @@
   <header>
     <p class="eyebrow">Desk</p>
     <h2>Ferrous</h2>
-    <p class="note">Supply and demand behind this desk, for <a href="balance.html#ore">iron ore</a> and <a href="balance.html#steel">steel</a>.</p>
+    <p class="note">Supply and demand behind this desk, for <a href="balance.html#ore">iron ore</a> and <a href="balance.html#steel">steel</a>.{% if atlas %} The lanes and the ships are in the <a href="atlas/index.html#steel">steel atlas</a>.{% endif %}</p>
   </header>
   <dl class="strip">
     <div><dt>Iron ore 62% CFR</dt><dd>{{ v('IRON_ORE_62') }}</dd></div>
@@ -100,7 +100,7 @@
   <header>
     <p class="eyebrow">Desk</p>
     <h2>Base metals</h2>
-    <p class="note">Supply and demand behind this desk, for <a href="balance.html#copper">copper</a> and <a href="balance.html#aluminium">aluminium</a>.</p>
+    <p class="note">Supply and demand behind this desk, for <a href="balance.html#copper">copper</a> and <a href="balance.html#aluminium">aluminium</a>.{% if atlas %} The lanes and the ships are in the atlas, for <a href="atlas/index.html#copper">copper</a> and <a href="atlas/index.html#aluminium">aluminium</a>.{% endif %}</p>
   </header>
   <dl class="strip">
     <div><dt>LME copper</dt><dd>{{ v('LME_COPPER', 0) }}</dd></div>

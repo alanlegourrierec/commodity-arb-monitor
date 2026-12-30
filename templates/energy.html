@@ -8,7 +8,7 @@
   <h1>Energy arbitrages</h1>
   <p class="lede"><b>{{ spot|selectattr('status', 'equalto', 'Open')|list|length }} of {{ spot|length }}</b> spot arbs are open this morning.
   {% if best and best.status == 'Open' %}The best is <b>{{ best.route }}</b> at <b>{{ best.margin|with_unit(best.unit, True) }}</b>, about {{ best.pnl_musd|musd }} a cargo.{% elif best %}The closest is <b>{{ best.route }}</b> at <b>{{ best.margin|with_unit(best.unit, True) }}</b>.{% endif %}</p>
-  <p class="meta">Settlements of the last full session, fetched {{ snap.prices_asof }}. A cargo bought today loads around {{ load_date|day }}. The reasons behind these spreads are under supply and demand, for <a href="balance.html#crude">crude</a>, <a href="balance.html#diesel">diesel</a>, <a href="balance.html#gasoline">gasoline</a> and <a href="balance.html#gas">gas and LNG</a>.</p>
+  <p class="meta">Settlements of the last full session, fetched {{ snap.prices_asof }}. A cargo bought today loads around {{ load_date|day }}. The reasons behind these spreads are under supply and demand, for <a href="balance.html#crude">crude</a>, <a href="balance.html#diesel">diesel</a>, <a href="balance.html#gasoline">gasoline</a> and <a href="balance.html#gas">gas and LNG</a>.{% if atlas %} The lanes and the ships are in the atlas, for <a href="atlas/index.html#oil">oil</a> and <a href="atlas/index.html#gas">gas</a>.{% endif %}</p>
 </header>
 
 {{ m.cards(cards) }}

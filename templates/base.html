@@ -165,7 +165,7 @@
   .glance a:hover { color: var(--accent); }
   .glance .read { min-width: 200px; }
   @media (max-width: 700px) { .sub.w { min-width: 110px; } }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
   .tiles a { display: grid; gap: 6px; align-content: start; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--fg); }
   .tiles a:hover { border-color: var(--accent); }
   .tiles .q { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
@@ -195,6 +195,7 @@
     <a href="freight.html" class="{{ 'on' if page == 'freight' }}">Freight</a>
     <a href="balance.html" class="{{ 'on' if page == 'balance' }}">Supply &amp; demand</a>
     <a href="ideas.html" class="{{ 'on' if page == 'ideas' }}">Trade ideas</a>
+    {% if atlas %}<a href="atlas/index.html">Atlas</a>{% endif %}
     {% if private %}<span class="badge">private build</span>{% endif %}
   </div>
 </nav>
