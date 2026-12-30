@@ -1,7 +1,8 @@
 """Static HTML pages (Jinja2 templates + Plotly charts): overview, energy, dry bulk & metals, freight,
-supply and demand, and trade ideas."""
+supply and demand, and trade ideas. The atlas in atlas/ is a page of its own and is copied as it is."""
 
 import json
+import shutil
 from collections import OrderedDict
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -15,6 +16,7 @@ from jinja2 import Environment, FileSystemLoader, Undefined, select_autoescape
 ROOT = Path(__file__).resolve().parent.parent
 TEMPLATES = ROOT / "templates"
 PATHS_FILE = ROOT / "data" / "route_paths.json"
+ATLAS = ROOT / "atlas"
 
 UNITS = {"Crude": "$/bbl", "Products": "$/t", "LNG": "$/MMBtu", "Coal": "$/t", "Iron ore": "$/dmt", "Metals": "$/t",
          "India fuel": "$/t", "Coking coal": "$/t", "Scrap": "$/t", "Steel": "$/t"}
@@ -571,16 +573,28 @@ def balance_charts(balance, chokepoint_weeks):
     return out
 
 
+def atlas_size():
+    """How many trades the atlas draws and for how many commodities. None when the folder is not there."""
+    data = ATLAS / "data"
+    if not (data / "index.json").exists():
+        return None
+    routes = json.loads((data / "index.json").read_text(encoding="utf-8"))
+    return dict(routes=len(routes), chains=len({r[0] for r in routes}))
+
+
 def build(snapshot, history, out_dir, freight_ideas=None, desk_ideas=None, private=False, balance=None):
     paths = json.loads(PATHS_FILE.read_text(encoding="utf-8")) if PATHS_FILE.exists() else {}
     env = _env()
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     built = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    atlas = atlas_size()
+    if atlas:
+        shutil.copytree(ATLAS, out / "atlas", dirs_exist_ok=True)
     px = {p["key"]: p for p in snapshot["prices"]}
     common = dict(snap=snapshot, private=private, built=built, plotly_js=PLOTLY_JS, px=px, lb=2204.62, st=1.10231,
                   private_note=PRIVATE_NOTE, licence_note=LICENCE_NOTE, fwd=snapshot.get("forward") or {},
-                  load_date=snapshot.get("load_date"))
+                  load_date=snapshot.get("load_date"), atlas=atlas)
     price_rows = lambda group: [p for p in snapshot["prices"] if p["key"] in snapshot["price_keys"][group]]
 
     # energy
