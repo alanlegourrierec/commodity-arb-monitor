@@ -1,0 +1,537 @@
+{
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const T = window.TEXT, SHIP = window.SHIPS, FL = window.FLEET;
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+const host = /github\.io$/.test(location.hostname) || /\/atlas\//.test(location.pathname);       // inside the monitor, which is in English
+let lang = store.get('atlas-lang') || (!host && (navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en');
+/* numbers never break away from their thousands or their unit */
+const glue = s => typeof s === 'string' ? s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f').replace(/(\d) (?=(?:Mt|kt|t|%|m|dwt|tpl|km|bcm|Gm³|m³)(?![\wÀ-ÿ]))/g, '$1\u00a0') : s;
+const tr = v => glue(Array.isArray(v) ? v[lang === 'fr' ? 1 : 0] : v);
+const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
+const num = (n, d = 0) => n.toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
+const mass = kt => kt >= 1000 ? num(kt / 1000, kt < 9950 ? 1 : 0) + '\u00a0Mt' : num(kt, kt < 20 ? 1 : 0) + '\u00a0kt';
+const pct = v => num(v * 100, v < .0995 ? 1 : 0) + (lang === 'fr' ? '\u00a0%' : '%');
+const usd = v => '$' + num(v, v < 10 ? 2 : v < 100 ? 1 : 0);
+const big = v => v >= 1e6 ? '$' + num(v / 1e6, v < 1e7 ? 2 : 1) + (lang === 'fr' ? '\u00a0M' : 'm') : '$' + num(Math.round(v / 1000)) + 'k';
+const cap = x => x.charAt(0).toUpperCase() + x.slice(1), sum = a => a.reduce((x, y) => x + y, 0);
+const reduce = matchMedia('(prefers-reduced-motion:reduce)');
+const LONG = { AE: ['UAE', 'Émirats'], US: ['United States', 'États-Unis'], KR: ['South Korea', 'Corée du Sud'], TR: ['Turkey', 'Turquie'], RU: ['Russia', 'Russie'], CI: ['Ivory Coast', 'Côte d’Ivoire'], GB: ['United Kingdom', 'Royaume-Uni'], CN: ['China', 'Chine'], LA: ['Laos', 'Laos'], CD: ['DR Congo', 'RD Congo'], CG: ['Congo', 'Congo'], MM: ['Myanmar', 'Birmanie'], CZ: ['Czechia', 'Tchéquie'], DO: ['Dominican Rep.', 'Rép. dominicaine'], EU: ['Europe', 'Europe'], HK: ['Hong Kong', 'Hong Kong'] };
+let dn = {};
+const country = c => LONG[c] ? tr(LONG[c]) : ((dn[lang] ||= new Intl.DisplayNames([lang], { type: 'region' })).of(c) || c);
+
+/* ---------- state ---------- */
+let A = null, IX = [], PL = null, FR = null, CH = null;                       // atlas, light index of every route, places, freight market, current chain
+let R = [], byId = {}, NEWS = [], chains = [], ST = [], S = {}, MADE = [];    // the parts of the current chain, for short names
+const got = {}, on = {};
+let ship = null, sel = null, hover = null, tab = 'home', suez = false, make = false, sortBy = 'kt', hist = [], world = [], playing = !reduce.matches, day = 0;
+const MK = { hire: {}, fuel: null, route: null, kn: null, cargo: null };      // the market typed in the voyage tab
+const isF = () => CH.page.type === 'freight';
+const title = r => r.t ? tr(r.t) : r.dom ? `${tr(r.lp[0][0]).split(',')[0]} → ${tr(r.dp[0][0]).split(',')[0]}` : `${country(r.o)} → ${country(r.d)}`;
+const sn = s => tr(S[s].n);
+const shown = r => on[r.s] && !r.b && (!ship || r.g === ship);
+const lit = () => !sel ? null : sel.t === 'r' ? [byId[sel.id]] : sel.t === 'c' ? R.filter(r => (r.o === sel.id || r.d === sel.id) && shown(r)) : sel.t === 'n' ? NEWS.find(n => n.id === sel.id).r.map(i => byId[i]).filter(Boolean) : sel.t === 'l' ? sel.list.map(i => byId[i]) : null;
+const making = () => make && !sel && !ship;        // output circles, as long as nothing is open
+const legs = r => suez && r.p2 ? { p: r.p2, nm: r.nm2, via: r.via2 } : { p: r.p, nm: r.nm, via: r.via };
+const KN = { box: 14, ror: 14, lng: 16, lpg: 16, vlcc: 12, szmx: 12, afra: 12, lr1: 12, mr: 12, ctk: 11 };
+const days = (r, nm = legs(r).nm) => nm / (KN[r.g] || 10.7) / 24;
+const atSea = r => r.cargo && !r.land && !r.b ? r.kt * 1000 / r.cargo * days(r) / 365 : 0;
+/* tonnes, or the unit of the stage when it is not sold by weight */
+const act = s => tr(CH.page.make?.n?.[s] || S[s].act);
+const amt = (kt, s) => { const u = S[s]?.u; return u ? num(kt / u.f, kt / u.f < 10 ? 1 : 0) + '\u00a0' + tr(u.n) : mass(kt); };
+const madeOf = (v, s) => { const u = CH.page.make.u?.[s]; return u ? num(v, v < 10 ? 1 : 0) + '\u00a0' + tr(u) : mass(v); };
+
+/* ---------- map ---------- */
+const base = $('#base'), mid = $('#mid'), words = $('#words'), cb = base.getContext('2d'), ct = mid.getContext('2d'), cw = words.getContext('2d'), box = $('#map');
+const my = lat => 71.6197 * Math.log(Math.tan(Math.PI / 4 + .4 * lat * Math.PI / 180));
+const view = { k: 3, x: 22, y: 12 };
+let W = 0, H = 0, dpr = 1, col = {}, kMin = 2, tags = [], dirty = true;
+const css = v => { const p = document.createElement('i'); p.style.color = `var(${v})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
+const paint = () => { for (const k of ['sea', 'land', 'land-on', 'ink', 'soft', 's1', 's2', 's3', 's4', 'on-s1', 'on-s2', 'on-s3', 'on-s4', 'bg', 'warn']) col[k] = css('--' + k); const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), g = rgb(col.land).map((v, i) => (v + rgb(col.sea)[i]) / 2); for (const s of ['s1', 's2', 's3', 's4']) col[s + '0'] = `rgb(${rgb(col[s]).map((v, i) => Math.round(v * .17 + g[i] * .83)).join(',')})`; dirty = true; };
+const zf = () => Math.min(2.6, Math.pow(view.k / 3.2, .38));
+const wide = kt => Math.max(1.1, Math.min(17, Math.sqrt(kt / CH.scale) * 13.7)) * zf();
+const side = s => S[s].o * 3.1 * zf();
+const sx = (x, o = 0) => (x + o - view.x) * view.k + W / 2, sy = y => (view.y - y) * view.k + H / 2;
+const wraps = () => { const l = view.x - W / 2 / view.k, r = view.x + W / 2 / view.k, a = []; for (let o = -720; o <= 720; o += 360) if (o + 200 > l && o - 200 < r) a.push(o); return a; };
+
+function size() {
+  const b = box.getBoundingClientRect(); W = b.width; H = b.height; dpr = Math.min(2, devicePixelRatio || 1);
+  for (const c of [base, mid, words]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  kMin = Math.max(W / 360, 1.55); dirty = true;
+}
+function whole() { return { k: Math.max(W / 306, H / 235, 1.9), x: W < 620 ? 48 : 21, y: 13 }; }
+function clampView() { view.k = Math.max(kMin, Math.min(60, view.k)); while (view.x > 180) view.x -= 360; while (view.x < -180) view.x += 360; view.y = Math.max(-62, Math.min(92, view.y)); }
+let fly = null, ctl = [298, 60];                       // room taken by the switches at the top left
+const room = () => { const e = $('#sea'); ctl = [e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]; };
+function go(v, ms = 650) {
+  let dx = v.x - view.x; if (dx > 180) dx -= 360; if (dx < -180) dx += 360;
+  if (reduce.matches || !ms) { Object.assign(view, v); clampView(); dirty = true; return; }
+  const a = { ...view }, t0 = performance.now();
+  fly = t => { const u = Math.max(0, Math.min(1, (t - t0) / ms)), e = 1 - (1 - u) ** 3; view.k = a.k * Math.pow(v.k / a.k, e); view.x = a.x + dx * e; view.y = a.y + (v.y - a.y) * e; clampView(); dirty = true; if (u === 1) fly = null; };
+}
+function fit(list) {
+  if (!list.length) return; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, ref = null;
+  for (const r of list) { const L = line(r); let o = 0; const m = L.x[L.x.length >> 1]; if (ref === null) ref = m; else o = 360 * Math.round((ref - m) / 360); for (let i = 0; i < L.x.length; i++) { x0 = Math.min(x0, L.x[i] + o); x1 = Math.max(x1, L.x[i] + o); y0 = Math.min(y0, L.y[i]); y1 = Math.max(y1, L.y[i]); } }
+  const k = Math.min(16, (W - 110) / Math.max(4, x1 - x0), (H - 130) / Math.max(4, y1 - y0));
+  go({ k: Math.max(kMin, k), x: (x0 + x1) / 2, y: (y0 + y1) / 2 });
+}
+
+/* route as one continuous line, with length and the side its colour runs on */
+function line(r) {
+  const key = r.id + (suez && r.p2 ? '2' : ''), cache = CH.cache; if (cache.has(key)) return cache.get(key);
+  const x = [], y = [], f = [], g = []; let last = null;
+  for (const c of legs(r).p) {
+    const ch = chains[Math.abs(c) - 1], m = ch.n[r.s], b = ch.n.b, n = ch.x.length, rev = c < 0;
+    for (let j = 0; j < n; j++) {
+      const i = rev ? n - 1 - j : j; let X = ch.x[i];
+      if (last !== null) X += 360 * Math.round((last - X) / 360);
+      if (j === 0 && x.length) { last = X; continue; }
+      x.push(X); y.push(ch.y[i]); f.push(ch.f * (rev ? -1 : 1) * (m[i * 2] * b[i * 2] + m[i * 2 + 1] * b[i * 2 + 1])); g.push(Math.abs(c) - 1); last = X;
+    }
+  }
+  const s = [0]; for (let i = 1; i < x.length; i++) s.push(s[i - 1] + Math.hypot(x[i] - x[i - 1], y[i] - y[i - 1]));
+  const L = { x, y, s, f, g, len: s.at(-1) || 1 }; cache.set(key, L); return L;
+}
+function at(L, u) {
+  const d = Math.max(0, Math.min(1, u)) * L.len; let a = 0, b = L.s.length - 1;
+  while (b - a > 1) { const m = (a + b) >> 1; if (L.s[m] <= d) a = m; else b = m; }
+  const q = (d - L.s[a]) / ((L.s[b] - L.s[a]) || 1), dx = L.x[b] - L.x[a], dy = L.y[b] - L.y[a], h = Math.hypot(dx, dy) || 1;
+  return { x: L.x[a] + dx * q, y: L.y[a] + dy * q, dx: dx / h, dy: dy / h, f: L.f[a] + (L.f[b] - L.f[a]) * q, g: L.g[b] };
+}
+function trace(c, xs, ys, ns, o, off) {
+  c.beginPath(); let px = 0, py = 0; const N = xs.length;
+  for (let i = 0; i < N; i++) {                         // smooth curve through the middle of each segment
+    const X = sx(xs[i], o) + ns[i * 2] * off, Y = sy(ys[i]) + ns[i * 2 + 1] * off;
+    if (!i) c.moveTo(X, Y); else if (i > 1) c.quadraticCurveTo(px, py, (px + X) / 2, (py + Y) / 2);
+    if (i === N - 1) c.lineTo(X, Y); px = X; py = Y;
+  }
+}
+/* tonnes on each piece of sea lane, per stage, for the routes that are visible */
+let load = {};
+function weigh() { load = Object.fromEntries(ST.map(s => [s, new Map()])); for (const r of R) if (shown(r)) for (const c of legs(r).p) { const k = Math.abs(c) - 1, m = load[r.s], v = m.get(k) || { kt: 0, r: [] }; v.kt += r.kt; v.r.push(r); m.set(k, v); } dirty = true; }
+const pen = (c, h, s, o, w, color) => { const d = 4 + w * .9; c.strokeStyle = color; c.lineWidth = w; c.setLineDash(h.land === 1 ? [d, d * 1.5] : []); trace(c, h.x, h.y, h.n[s], o, side(s) * h.f); c.stroke(); if (h.land === 2 && w > 2.4) { c.setLineDash([]); c.strokeStyle = col.land; c.lineWidth = w * .36; c.stroke(); } };
+const inView = (h, o) => sx(h.x1, o) > -30 && sx(h.x0, o) < W + 30 && sy(h.y0) > -30 && sy(h.y1) < H + 30;   // y0 is the southern edge
+
+function drawBase() {
+  const c = cb, os = wraps(), L = lit(), M = making();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = col.sea; c.fillRect(0, 0, W, H);
+  const mark = new Set(); if (sel?.t === 'c') mark.add(sel.id); else if (L) L.forEach(r => { mark.add(r.o); mark.add(r.d); });
+  for (const o of os) {
+    c.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * sx(0, o), dpr * sy(0)); c.lineWidth = .7 / view.k; c.strokeStyle = col.sea; c.lineJoin = 'round';
+    for (const f of world) { c.fillStyle = f.id && (mark.has(f.id) || (hover?.t === 'c' && hover.id === f.id)) ? col['land-on'] : col.land; c.fill(f.p); c.stroke(f.p); }
+  }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineCap = 'round'; c.lineJoin = 'round';
+  for (const s of ST) {
+    const m = load[s];
+    if (!L && !M) { c.strokeStyle = col.sea; c.setLineDash([]); for (const [k, v] of m) { const h = chains[k]; c.lineWidth = wide(v.kt) + 2.4; for (const o of os) if (inView(h, o)) { trace(c, h.x, h.y, h.n[s], o, side(s) * h.f); c.stroke(); } } }
+    for (const [k, v] of m) { const h = chains[k]; for (const o of os) if (inView(h, o)) pen(c, h, s, o, wide(v.kt), col[L || M ? s + '0' : s]); }
+  }
+  if (L) for (const pass of [0, 1]) for (const r of L) for (const p of legs(r).p) {
+    const h = chains[Math.abs(p) - 1], w = Math.max(2.4, wide(r.kt || CH.scale * .04));
+    for (const o of os) if (inView(h, o)) { if (pass) pen(c, h, r.s, o, w, col[r.s]); else { c.setLineDash([]); c.strokeStyle = col.sea; c.lineWidth = w + 3; trace(c, h.x, h.y, h.n[r.s], o, side(r.s) * h.f); c.stroke(); } }
+  }
+  c.setLineDash([]);
+  if (hover?.t === 'l') { const h = chains[hover.k]; c.strokeStyle = col.ink; c.lineWidth = 2; const w = wide(hover.kt) / 2 + 3; for (const o of os) if (inView(h, o)) for (const q of [-w, w]) { trace(c, h.x, h.y, h.n[hover.s], o, side(hover.s) * h.f + q); c.stroke(); } }
+  cw.setTransform(dpr, 0, 0, dpr, 0, 0); cw.clearRect(0, 0, W, H); if (M) makers(cw, os); else { ports(c, os, L); labels(cw, os, L); }
+}
+function ports(c, os, L) {
+  const list = L || R.filter(shown), done = new Set(), rad = L ? 3.6 : Math.min(3.4, 1.5 * zf());
+  for (const r of list) for (const p of [r.lp[0], r.dp[0]]) {
+    const k = p[1] + ',' + p[2] + r.s; if (done.has(k)) continue; done.add(k);
+    for (const o of os) { const X = sx(p[1], o), Y = sy(my(p[2])); if (X < -9 || X > W + 9) continue; c.beginPath(); c.arc(X, Y, rad, 0, 7); c.fillStyle = col.bg; c.fill(); c.lineWidth = L ? 2 : 1.2; c.strokeStyle = col[r.s]; c.stroke(); }
+  }
+}
+
+const F = 'Archivo, "Helvetica Neue", Arial, sans-serif', NUDGE = { CN: [13, -12], SA: [-9, 9], BH: [-7, -17], AE: [9, 0], QA: [2, -13], KW: [-4, -14], OM: [12, 12], IQ: [-6, -8] };
+/* output by country, one circle per stage. The same area means the same amount once each stage is brought to one unit */
+function makers(c, os) {
+  const M = CH.page.make, put = [], z = Math.min(34, 13 + W / 46) * zf(), free = (x, y, w, h) => !put.some(p => x < p[0] + p[2] && x + w > p[0] && y < p[1] + p[3] && y + h > p[1]); tags = []; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (const [id, d] of MADE) for (const o of os) {
+    const pl = PL.c[id]; if (!pl) continue;
+    const v = ST.map(s => on[s] && d[s] ? { s, r: Math.max(2.5, Math.sqrt(d[s] / M.per[s] / CH.top) * z), q: d[s] / M.w[s] } : 0).filter(Boolean); if (!v.length) continue;
+    const X = sx(pl[0], o), Y = sy(my(pl[1])), w = v.reduce((a, b) => a + b.r * 2 + 2, -2), m = Math.max(...v.map(b => b.r)), [nx, ny] = NUDGE[id] || [0, 0]; if (X < -w || X > W + w) continue;
+    let bx = X + nx, by = Y + ny;                        // the circles move aside only when they would cover others
+    search: for (let q = 0; q < 104; q += 4) for (let a = 0; a < (q ? 12 : 1); a++) { const x = X + nx + Math.cos(a * Math.PI / 6 - 1.57) * q, y = Y + ny + Math.sin(a * Math.PI / 6 - 1.57) * q; if (free(x - w / 2 - 2, y - m - 2, w + 4, m * 2 + 4)) { bx = x; by = y; break search; } }
+    if (Math.hypot(bx - X, by - Y) > 20) { c.beginPath(); c.moveTo(X, Y); c.lineTo(bx, by); c.lineWidth = 1.2; c.strokeStyle = col.ink; c.stroke(); }
+    let x = bx - w / 2; for (const b of v) { c.beginPath(); c.arc(x + b.r, by, b.r, 0, 7); c.lineWidth = 2; c.strokeStyle = col.bg; c.stroke(); c.fillStyle = col[b.s]; c.fill(); if (b.r > 13) { c.font = `700 ${b.r > 21 ? 14.5 : 12.5}px ${F}`; const s = pct(b.q); if (c.measureText(s).width < b.r * 2 - 4) { c.fillStyle = col['on-' + b.s]; c.fillText(s, x + b.r, by + 1); } } x += b.r * 2 + 2; }
+    put.push([bx - w / 2, by - m, w, m * 2]); tags.push({ X: bx - w / 2 - 5, Y: by - m - 5, w: w + 10, h: m * 2 + 10, c: id });
+    const name = country(id); c.font = `600 12.5px ${F}`; const t = c.measureText(name).width;
+    for (const [tx, ty] of [[bx, by + m + 10], [bx, by - m - 9], [bx + w / 2 + t / 2 + 5, by], [bx - w / 2 - t / 2 - 5, by]]) if (free(tx - t / 2 - 1, ty - 8, t + 2, 16)) { put.push([tx - t / 2, ty - 8, t, 16]); tags.push({ X: tx - t / 2, Y: ty - 9, w: t, h: 18, c: id }); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = col.land; c.strokeText(name, tx, ty); c.fillStyle = col.ink; c.fillText(name, tx, ty); break; }
+  }
+}
+
+/* route tags first, then straits, ports and countries, each only where there is room */
+const mini = {}, PIC = { vloc: [38, 2.2], cape: [36, 2.3], ppmx: [33, 2.2], pmx: [32, 2.2], smx: [30, 1.9], hdy: [28, 1.8], cst: [22, 2], bbk: [28, 1.8], box: [38, 2], ror: [24, 1.5], lnd: [30, 1.5], vlcc: [38, 2.2], szmx: [34, 2.1], afra: [32, 2], lr1: [30, 2], mr: [27, 1.8], ctk: [22, 1.8], lng: [36, 1.9], lpg: [31, 1.9], pip: [30, 1.7] };
+function glyph(c, g, x, y, color) {
+  const s = SHIP[g], [w, sq] = PIC[g], k = w / s.L; if (!mini[g]) mini[g] = [new Path2D(s.hull + s.deck), new Path2D(s.house + s.gear + (s.cargo || ''))];
+  c.save(); c.translate(x, y); c.scale(k, k * sq); c.fillStyle = color; c.fill(mini[g][0]); c.fill(mini[g][1]); c.restore();
+}
+const tagName = r => tr(T.tag[r.cls] || T.cls[r.cls]);
+function labels(c, os, L) {
+  const put = []; tags = []; const small = W < 620;
+  const free = (x, y, w, h, g = 3) => x > 5 && y > 5 && x + w < W - 5 && y + h < H - 5 && !(x + w > W - 64 && y + h > H - 220) && !(x < ctl[0] && y < ctl[1]) && !(x < Math.min(352, W * .64) && y + h > H - (small ? 78 : 74)) && !put.some(p => x < p[0] + p[2] + g && x + w + g > p[0] && y < p[1] + p[3] + g && y + h + g > p[1]);
+  c.textBaseline = 'middle'; c.textAlign = 'left';
+  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => b.kt - a.kt), zoomed = view.k / whole().k, max = L ? 30 : Math.round((small ? 4 : 10) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
+  let n = 0;
+  for (const r of list) {
+    if (n >= max) break; if ((used[r.s] || 0) >= quota) continue;
+    const Q = line(r), pw = PIC[r.g][0], a = title(r), b = tagName(r), m = r.b ? '' : amt(r.kt, r.s); c.font = `700 12.5px ${F}`; const wa = c.measureText(a).width; c.font = `600 12.5px ${F}`; const wb = c.measureText(b).width; c.font = `400 12.5px ${F}`; const w = 9 + pw + 8 + Math.max(wa, wb + 5 + c.measureText(m).width) + 9, h = 39;
+    const spots = [.5, .4, .6, .3, .7, .2, .8, .12, .88].map(u => { const p = at(Q, u), v = load[r.s].get(p.g); return [p, L || !v ? 1 : r.kt / v.kt]; }).filter(q => q[1] >= .5);
+    let ok = false;
+    for (const [p] of spots) { for (const o of os) { const X = sx(p.x, o) - w / 2, Y = sy(p.y) - h / 2; if (!free(X, Y, w, h, 6)) continue;
+      put.push([X, Y, w, h]); tags.push({ X, Y, w, h, r }); c.beginPath(); c.roundRect(X, Y, w, h, 4); c.fillStyle = col.bg; c.fill(); c.lineWidth = 1.5; c.strokeStyle = col[r.s]; c.stroke();
+      glyph(c, r.g, X + 9, Y + h / 2 + 7, col[r.s]); const tx = X + 17 + pw; c.fillStyle = col.ink; c.font = `700 12.5px ${F}`; c.fillText(a, tx, Y + 12.5); c.font = `600 12.5px ${F}`; c.fillText(b, tx, Y + 28); c.font = `400 12.5px ${F}`; c.fillText(m, tx + wb + 5, Y + 28); ok = true; n++; used[r.s] = (used[r.s] || 0) + 1; break; } if (ok) break; }
+  }
+  const text = (s, x, y, font, color, halo) => { c.font = font; if (halo) { c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = halo; c.strokeText(s, x, y); } c.fillStyle = color; c.fillText(s, x, y); };
+  for (const g of PL.g) for (const o of os) {
+    const X = sx(g.x, o), Y = sy(my(g.y)); if (X < 0 || X > W || Y < 0 || Y > H) continue; const ev = (g.ev || []).find(e => NEWS.some(n => n.id === e)), hot = g.hot && ev, s = tr(g.n); if (!hot && view.k < 4.2) continue;
+    c.font = `600 12px ${F}`; const w = c.measureText(s).width + 26, x = g.left ? X - w + 9 : X - 9; if (!free(x, Y - 10, w, 20, 1)) continue; put.push([x, Y - 10, w, 20]); if (ev) tags.push({ X: x, Y: Y - 12, w, h: 24, ev });
+    c.save(); c.translate(X, Y); c.rotate(Math.PI / 4); c.fillStyle = hot ? col.warn : col.bg; c.strokeStyle = hot ? '#14181b' : col.soft; c.lineWidth = 1.5; c.beginPath(); c.rect(-5, -5, 10, 10); c.fill(); c.stroke(); c.restore();
+    text(s, g.left ? x + 2 : X + 11, Y + 1, `600 12px ${F}`, col.ink, col.sea);
+  }
+  const said = new Set();
+  if (L) for (const r of L) if (!r.pn) for (const p of [r.lp[0], r.dp[0]]) for (const o of os) {
+    if (said.has(tr(p[0]) + o)) continue; const X = sx(p[1], o), Y = sy(my(p[2])); c.font = `600 12.5px ${F}`; const nm = tr(p[0]), w = c.measureText(nm).width; for (const [x, y] of [[X + 8, Y], [X - w - 8, Y], [X - w / 2, Y - 15], [X - w / 2, Y + 15]]) if (free(x, y - 9, w, 18, 1)) { said.add(nm + o); put.push([x, y - 9, w, 18]); text(nm, x, y + 1, `600 12.5px ${F}`, col.ink, col.sea); break; }
+  }
+  for (const [id, d] of Object.entries(PL.c)) { if (view.k < d[2] && !(L && L.some(r => r.o === id || r.d === id))) continue; for (const o of os) { const X = sx(d[0], o), Y = sy(my(d[1])), s = country(id); c.font = `600 12.5px ${F}`; const w = c.measureText(s).width; if (!free(X - w / 2, Y - 8, w, 16, 2)) continue; put.push([X - w / 2, Y - 8, w, 16]); text(s, X - w / 2, Y, `600 12.5px ${F}`, col.soft, col.land); } }
+}
+
+/* small ships seen from above */
+const HULL = (() => { const p = d => new Path2D(d), sq = (xs, w, h) => xs.map(x => `M${x - w / 2} ${-h / 2}h${w}v${h}h${-w}z`).join('');
+  return {
+    bulk: [p('M-.5-.09L-.44-.135H.1C.3-.13.42-.07.5 0C.42.07.3.13.1.135H-.44L-.5.09z'), p(sq([-.38], .07, .17) + sq([-.22, -.08, .06, .2], .085, .11))],
+    tank: [p('M-.5-.1L-.44-.145H.14C.33-.14.43-.075.5 0C.43.075.33.14.14.145H-.44L-.5.1z'), p(sq([-.38], .07, .18) + 'M-.28-.018H.32V.018H-.28z' + 'M-.02-.085H.03V.085H-.02z')],
+    lng: [p('M-.5-.1L-.44-.145H.14C.33-.14.43-.075.5 0C.43.075.33.14.14.145H-.44L-.5.1z'), p(sq([-.39], .06, .18) + sq([-.23, -.06, .11], .13, .17))],
+    box: [p('M-.5-.12L-.46-.15H.16C.34-.14.44-.08.5 0C.44.08.34.14.16.15H-.46L-.5.12z'), p(sq([-.38, -.27, -.16, -.05, .06, .17], .06, .2))],
+    cst: [p('M-.5-.13L-.42-.18H.05C.3-.17.42-.09.5 0C.42.09.3.17.05.18H-.42L-.5.13z'), p(sq([-.33], .1, .2) + sq([0], .4, .13))],
+    ror: [p('M-.5-.18H.2C.36-.16.45-.08.5 0C.45.08.36.16.2.18H-.5z'), p(sq([-.3, -.05, .2], .08, .12))],
+    train: [p('M-.5-.1H-.2V.1H-.5zM-.15-.1H.15V.1H-.15zM.2-.1H.43L.5 0L.43.1H.2z'), p('')],
+    pipe: [p('M-.3-.13L.05-.13L.3 0L.05.13L-.3.13L-.08 0z'), p('')] }; })();
+const LOOK = { vloc: ['bulk', 26], cape: ['bulk', 23], ppmx: ['bulk', 19], pmx: ['bulk', 18], smx: ['bulk', 16], hdy: ['bulk', 14], cst: ['cst', 11], bbk: ['bulk', 14], box: ['box', 20], ror: ['ror', 13], lnd: ['train', 18], vlcc: ['tank', 24], szmx: ['tank', 20], afra: ['tank', 18], lr1: ['tank', 17], mr: ['tank', 14], ctk: ['cst', 11], lng: ['lng', 21], lpg: ['lng', 17], pip: ['pipe', 16] };
+const NICE = [1, 2, 3, 4, 5, 8, 10, 15, 20, 30, 40, 50, 75, 100];
+const perIcon = () => { const q = CH.sea / 130 / (view.k < 5 ? 1 : view.k < 9 ? 2 : view.k < 16 ? 4 : 8); return NICE.find(n => n >= q * .95) || 100; };
+function drawTop() {
+  const c = ct; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H); if (making()) return; const L = lit(), os = wraps(), z = zf(), N = perIcon();
+  for (const r of L || R) {
+    if (!L && !shown(r)) continue; const Q = line(r), [h, len0] = LOOK[r.g], len = len0 * (.78 + .22 * z) * (z > 1 ? Math.min(1.7, z) : 1), px = Q.len * view.k, sea = atSea(r) || (r.land ? r.kt / CH.scale * 60 : r.kt / 25 * 1000 / 1500 * days(r) / 365);
+    const n = Math.max(1, Math.min(Math.floor(px / (len * 1.9)) || 1, Math.round(sea / N))), dur = r.land ? 14 : Math.max(5, days(r)), off = side(r.s);
+    for (let i = 0; i < n; i++) {
+      const p = at(Q, (((i + r.ph) / n + day / dur) % 1 + 1) % 1), a = Math.atan2(-p.dy, p.dx), ox = -p.dy * off * p.f, oy = -p.dx * off * p.f;
+      for (const o of os) { const X = sx(p.x, o) + ox, Y = sy(p.y) + oy; if (X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue;
+        const q = dpr * len, co = Math.cos(a) * q, si = Math.sin(a) * q; c.setTransform(co, si, -si, co, X * dpr, Y * dpr); c.lineJoin = 'round'; c.lineWidth = 2.8 / len; c.strokeStyle = col[r.s]; c.stroke(HULL[h][0]); c.fillStyle = col.bg; c.fill(HULL[h][0]); c.fillStyle = col[r.s]; c.fill(HULL[h][1]); }
+    }
+  }
+}
+let prev = 0;
+function frame(t) {
+  requestAnimationFrame(frame); if (document.hidden || !CH) { prev = t; return; }
+  fly?.(t); const was = dirty; if (dirty) { dirty = false; drawBase(); }
+  if (playing) day += Math.min(80, t - prev) / 1000 * 1.35; prev = t; if (playing || was) drawTop();
+}
+
+/* ---------- pointer ---------- */
+function pick(x, y) {
+  for (const g of tags) if (x >= g.X && x <= g.X + g.w && y >= g.Y && y <= g.Y + g.h) return g.ev ? { t: 'n', id: g.ev } : g.c ? { t: 'c', id: g.c } : { t: 'r', id: g.r.id };
+  let best = null, bd = 9;
+  if (!lit() && !making()) for (const s of ST) for (const [k, v] of load[s]) { const h = chains[k], q = h.n[s], w = wide(v.kt) / 2; for (const o of wraps()) { if (!inView(h, o)) continue; const off = side(s) * h.f; for (let i = 1; i < h.x.length; i++) { const d = seg(x, y, sx(h.x[i - 1], o) + q[i * 2 - 2] * off, sy(h.y[i - 1]) + q[i * 2 - 1] * off, sx(h.x[i], o) + q[i * 2] * off, sy(h.y[i]) + q[i * 2 + 1] * off) - w; if (d < bd) { bd = d; best = { t: 'l', k, s, kt: v.kt, r: v.r }; } } } }
+  if (best) return best;
+  for (const o of wraps()) { cb.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * sx(0, o), dpr * sy(0)); for (const f of world) if (f.id && cb.isPointInPath(f.p, x * dpr, y * dpr)) { cb.setTransform(dpr, 0, 0, dpr, 0, 0); return R.some(r => r.o === f.id || r.d === f.id) || CH.page.make?.p[f.id] ? { t: 'c', id: f.id } : null; } }
+  return null;
+}
+const seg = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, u = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(px - ax - u * dx, py - ay - u * dy); };
+const same = (a, b) => a === b || (a && b && a.t === b.t && a.id === b.id && a.k === b.k && a.s === b.s);
+const tip = $('#tip');
+function showTip(h, x, y) {
+  if (!h) { tip.style.display = 'none'; return; }
+  const row = r => `<div style="--c:var(--${r.s})"><i></i><span>${esc(title(r))}</span><em>${amt(r.kt, r.s)}</em></div>`, one = r => `<b>${esc(title(r))}</b>${sn(r.s)}${r.b ? '' : ', ' + amt(r.kt, r.s)}<br>${esc(tr(T.cls[r.cls]))}`;
+  let s = '';
+  if (h.t === 'r') s = one(byId[h.id]);
+  else if (h.t === 'n') { const n = NEWS.find(x => x.id === h.id); s = `<b>${esc(tr(n.t))}</b>${esc(when(n.d))}`; }
+  else if (h.t === 'c') { const l = R.filter(r => !r.b && (r.o === h.id || r.d === h.id)), p = CH.page.make?.p[h.id]; s = `<b>${esc(country(h.id))}</b>${p ? ST.map(k => p[k] ? `<div style="--c:var(--${k})"><i></i><span>${act(k)}</span><em>${madeOf(p[k], k)}</em></div>` : '').join('') : ''}${tr(T.routesN)(l.length)}`; }
+  else { const l = h.r.slice().sort((a, b) => b.kt - a.kt); s = l.length === 1 ? one(l[0]) : `<b>${sn(h.s)}, ${amt(h.kt, h.s)}</b>${l.slice(0, 5).map(row).join('')}${l.length > 5 ? tr(T.more)(l.length - 5) + '<br>' : ''}`; }
+  tip.innerHTML = s; tip.style.display = 'block'; const w = tip.offsetWidth, t = tip.offsetHeight; tip.style.left = Math.max(6, Math.min(W - w - 6, x + 16)) + 'px'; tip.style.top = (y + t + 22 > H ? Math.max(6, y - t - 14) : y + 16) + 'px';
+}
+const pts = new Map(); let moved = 0, pinch = 0;
+base.addEventListener('pointerdown', e => { base.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; pinch = 0; fly = null; });
+base.addEventListener('pointermove', e => {
+  if (!CH) return; const p = pts.get(e.pointerId);
+  if (!p) { const h = pick(e.offsetX, e.offsetY); if (!same(h, hover)) { hover = h; dirty = true; } base.style.cursor = h ? 'pointer' : 'grab'; showTip(h, e.offsetX, e.offsetY); return; }
+  const dx = e.offsetX - p[0], dy = e.offsetY - p[1]; pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved += Math.abs(dx) + Math.abs(dy);
+  if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; return; }
+  if (moved > 4) { view.x -= dx / view.k; if (e.pointerType === 'mouse' || innerWidth > 900) view.y += dy / view.k; clampView(); dirty = true; tip.style.display = 'none'; base.style.cursor = 'grabbing'; }
+});
+const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch = 0; if (moved <= 6 && e.type === 'pointerup') { const h = pick(e.offsetX, e.offsetY); hover = null; tip.style.display = 'none'; choose(h); dirty = true; } };
+base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up);
+base.addEventListener('pointerleave', () => { if (hover) { hover = null; dirty = true; } tip.style.display = 'none'; });
+function zoom(f, x = W / 2, y = H / 2) { const X = view.x + (x - W / 2) / view.k, Y = view.y - (y - H / 2) / view.k; view.k = Math.max(kMin, Math.min(60, view.k * f)); view.x = X - (x - W / 2) / view.k; view.y = Y + (y - H / 2) / view.k; clampView(); dirty = true; }
+base.addEventListener('wheel', e => { if (innerWidth <= 900 && !e.ctrlKey) return; e.preventDefault(); fly = null; zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .012 : .0045)), e.offsetX, e.offsetY); }, { passive: false });
+base.addEventListener('dblclick', e => zoom(1.8, e.offsetX, e.offsetY));
+base.addEventListener('keydown', e => { const s = 60 / view.k, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key]; if (k) { view.x += k[0]; view.y += k[1]; clampView(); dirty = true; e.preventDefault(); } if (e.key === '+' || e.key === '=') zoom(1.4); if (e.key === '-') zoom(1 / 1.4); });
+function choose(h) { if (!h) { if (sel) close(); return; } if (h.t === 'l') { if (h.r.length === 1) open('r', h.r[0].id); else open('l', null, h.r.slice().sort((a, b) => b.kt - a.kt).map(r => r.id), h.s); } else open(h.t, h.id); }
+
+/* ---------- voyage cost, the model of the Commodity Arbitrage Monitor ---------- */
+const hireOf = r => MK.hire[r.m] != null ? { v: MK.hire[r.m] } : FR.hire[r.h];
+function voyage(r, o = {}) {
+  const v = FR.ship[r.m], h = v && hireOf(r); if (!h || r.land || !(o.cargo || r.cargo)) return null;
+  const g = legs(r), kn = o.kn || v.kn, fuel = MK.fuel ?? FR.fuel[r.f || 'sg'].v, cargo = o.cargo || r.cargo, n = v.ow ? 1 : 2, sea = g.nm / kn / 24 * n, d = sea + v.port, can = g.via.includes('panama') ? v.panama || 0 : 0;
+  const c = { hire: h.v * d, fuel: sea * v.fuel * fuel, port: v.cost, canal: can * n }, total = sum(Object.values(c));
+  return { ...c, total, perT: total / cargo, d, sea, kn, price: fuel, cargo, n, rate: h.v, from: h, v };
+}
+const COST = [['hire', 's1', 'f_hire'], ['fuel', 's2', 'f_fuel'], ['port', 's3', 'f_port'], ['canal', 's4', 'f_canal']];
+const costHTML = x => `<div class="cost">${COST.map(([k, c]) => x[k] ? `<i style="--c:var(--${c});flex:${x[k] / x.total}"></i>` : '').join('')}</div><div class="lines">${COST.map(([k, c, t]) => x[k] ? `<i style="--c:var(--${c})"></i><span>${tr(T[t])}</span><b>${big(x[k])}</b>` : '').join('')}<i></i><span>${tr(T.f_total)}</span><b>${big(x.total)}</b></div>`;
+const perUnit = (r, v) => { const u = r.pu || S[r.s]?.pu; return u ? `${usd(v * u.f)} ${tr(u.n)}` : ''; };
+
+/* ---------- panel ---------- */
+const body = $('#body'), panel = $('#panel');
+function open(t, id, list, s) { if (sel) hist.push(sel); else hist = []; sel = { t, id, list, s }; if (t === 'r') { const r = byId[id]; if (!on[r.s]) { on[r.s] = true; heads(); weigh(); } } render(true); const L = lit(); if (t !== 'l' && L?.length) fit(L); address(); }
+function close() { sel = hist.pop() || null; render(true); if (!sel) go(whole()); else if (sel.t !== 'l') fit(lit()); address(); }
+let here = null;                                       // the view this page wrote in its own address
+function address() { const v = sel && sel.t === 'r' ? sel.id : sel && sel.t === 'c' ? 'c-' + sel.id.toLowerCase() : tab === 'home' ? (make ? 'output' : '') : tab, h = CH.id + (v ? '-' + v : ''); here = h; if (location.hash.slice(1) !== h) location.replace('#' + h); }
+async function fromHash() {
+  const [id, ...rest] = location.hash.slice(1).split('-'), v = rest.join('-'), ok = A.n[id] ? id : A.fam[0].c[0]; await use(ok, true);
+  sel = null; hist = []; tab = 'home'; make = false;
+  if (byId[v]) return open('r', v); if (/^c-[a-z]{2}$/.test(v)) return open('c', v.slice(2).toUpperCase());
+  if (v === 'output' && MADE.length) make = true; else if (tabsOf()[v]) tab = v;
+  heads(); render(true); address();
+}
+const tabsOf = () => isF() ? T.ftabs : T.tabs;
+const far = r => r.land ? `${num(r.km)} km` : `${num(Math.round(legs(r).nm / 10) * 10)} ${tr(T.nm)}`;
+const rowHTML = (r, part, extra) => `<button data-r="${r.id}" style="--c:var(--${r.s})"><b>${esc(title(r))}</b><em>${r.approx ? '≈ ' : ''}${amt(r.kt, r.s)}</em><small>${esc(tr(T.cls[r.cls]))}</small><small>${extra ?? ''}</small>${part >= 0 ? `<i style="width:${part * 100}%"></i>` : ''}</button>`;
+const dock = (g, k, o = {}) => { const s = SHIP[g]; return `<div class="dock" style="--wl:${(s.H + 2) * k}px">${shipSVG(g, k, o)}</div>`; };
+const srcList = a => `<ul class="src">${a.map(s => `<li><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[0])}</a><small>${esc(when(s[1]))}</small></li>`).join('')}</ul>`;
+const srcLine = a => a.map(s => `<a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ');
+function when(d) { if (!d) return ''; const m = String(d).match(/^(\d{4})(?:-(\d\d))?(?:-(\d\d))?/); if (!m) return d; if (!m[2]) return m[1]; const x = new Date(+m[1], +m[2] - 1, +(m[3] || 1)); return x.toLocaleDateString(loc(), m[3] ? { day: 'numeric', month: 'long', year: 'numeric' } : { month: 'long', year: 'numeric' }); }
+const avg = s => { const l = R.filter(r => r.s === s && r.usd); return l.length ? sum(l.map(r => r.usd)) / sum(l.map(r => r.kt)) * 1000 : 0; };
+const round = v => v >= 1000 ? Math.round(v / 50) * 50 : v >= 200 ? Math.round(v / 10) * 10 : Math.round(v);
+const groups = () => FL.filter(f => R.some(r => r.g === f.id && !r.b));
+const PANELS = {
+  home() {
+    const P = CH.page, H = P.home;
+    if (make) return `<h2>${tr(P.make.h)}</h2><p class="lead">${tr(P.make.t)}</p>${ST.filter(s => P.make.w[s]).map(s => `<h3>${act(s)}, ${madeOf(P.make.w[s], s)}</h3><div class="rows">${MADE.filter(e => e[1][s]).sort((a, b) => b[1][s] - a[1][s]).slice(0, 7).map(([id, d]) => `<button data-c="${id}" style="--c:var(--${s})"><b>${esc(country(id))}</b><em>${pct(d[s] / P.make.w[s])}</em><small>${madeOf(d[s], s)}</small><small></small><i style="width:${d[s] / P.make.w[s] * 100}%"></i></button>`).join('')}</div>`).join('')}<p class="proof">${tr(P.make.note)} ${srcLine(P.make.src)}</p>`;
+    const k = Math.min(1.1, (body.clientWidth - 40) / 374), n0 = CH.sea, n = n0 > 200 ? Math.round(n0 / 10) * 10 : Math.round(n0);
+    const st = x => { const v = avg(x.s), u = S[x.s].pu; return `<li style="--c:var(--${x.s})">${dock(x.g, x.g === 'pip' || x.g === 'lnd' ? k * 3.2 : k, x.g === 'pip' || x.g === 'lnd' ? { low: 1 } : { low: Math.max(14, SHIP[x.g].T + 3) })}<b>${sn(x.s)}</b>${v ? `<strong>${u ? usd(v * u.f) : '$' + num(round(v))}</strong>` : '<strong></strong>'}<span>${tr(x.t)}</span><em>${v ? (u ? `${tr(u.n)}, 2025` : tr(T.perT)) : ''}</em></li>`; };
+    return `<h2>${tr(H.h)}</h2><p class="lead">${tr(H.p)}</p><ul class="steps">${H.steps.map(st).join('')}</ul>
+${H.ratio ? `<h3>${tr(H.ratio.h)}</h3><div class="ratio">${H.ratio.v.map(([s, v, w, n, u]) => `<div style="flex:${w || v};--c:var(--${s});--o:var(--on-${s})">${n ? tr(n) : sn(s)}<b>${num(v, v % 1 ? (v < 1 ? 2 : 1) : 0)} ${tr(u || H.ratio.u || 't')}</b></div>`).join('')}</div><p class="lead">${tr(H.ratio.p)}</p>` : ''}
+${n ? `<h3>${tr(T.h_day)(num(n))}</h3><p class="lead">${tr(T.p_day)}</p>` : ''}
+<h3>${tr(T.h_top)}</h3><div class="rows">${ST.map(s => R.filter(r => r.s === s).slice(0, ST.length > 3 ? 2 : 3).map(r => rowHTML(r)).join('')).join('')}</div>`;
+  },
+  routes() {
+    const v = { kt: r => r.kt, nm: r => r.land ? r.km / 1.852 : legs(r).nm, cargo: r => r.cargo || (r.g === 'box' ? 25 : 0) }[sortBy], l = R.filter(shown).sort((a, b) => v(b) - v(a)), m = v(l[0]) || 1;
+    return `<h2>${tr(T.routesN)(l.length)}</h2><p class="lead">${tr(CH.page.limit)}</p><div class="sort"><label for="by" class="lead" style="margin:auto 0">${tr(T.sortL)}</label><select id="by">${Object.keys(T.sorts).map(k => `<option value="${k}"${k === sortBy ? ' selected' : ''}>${tr(T.sorts[k])}</option>`).join('')}</select><button class="btn" id="csv">${tr(T.copy)}</button></div>
+<div class="rows">${l.map(r => rowHTML(r, v(r) / m, sortBy === 'cargo' ? (r.cargo ? num(r.cargo) + ' t' : r.g === 'box' ? '25 t' : '') : far(r))).join('')}</div>`;
+  },
+  ships() {
+    return `<h2>${tr(T.h_ships)}</h2><p class="lead">${tr(T.p_ships)}</p><div style="margin-top:18px">${groups().map(f => `<section class="kind">${shipCard(f)}<button class="btn" data-ship="${f.id}">${tr(T.see)}, ${tr(T.routesN)(R.filter(r => r.g === f.id && !r.b).length)}</button></section>`).join('')}</div>`;
+  },
+  news() {
+    return `<h2>${tr(T.h_news)}</h2><p class="lead">${tr(T.p_news)}</p><ul class="news" style="margin-top:16px">${NEWS.map(n => `<li><time>${esc(when(n.d))}</time><h3>${esc(tr(n.t))}</h3><p>${esc(tr(n.x))}</p><p class="proof">${srcLine(n.src)}</p>${n.r.length ? `<button class="btn" data-n="${n.id}">${tr(T.see)}, ${tr(T.routesN)(n.r.length)}</button>` : ''}</li>`).join('')}</ul>`;
+  },
+  src() { const P = CH.page; return `<div class="txt-block">${tr(P.method)}${tr(window.METHOD)}</div>`; }
+};
+/* freight part */
+const FT = T.fr;
+const FPAN = {
+  home() {
+    const seg = ST.map(s => { const l = R.filter(r => r.s === s && !r.b); return [s, CH.page.tm[s], CH.page.busy[s], l.length]; }), m = Math.max(...seg.map(x => x[1]));
+    const tops = R.filter(r => r.top).map(r => [r, voyage(r)]).filter(x => x[1] && x[0].usd).map(([r, v]) => [r, v.perT / (r.usd / r.kt * 1000), v]).sort((a, b) => b[1] - a[1]);
+    return `<h2>${tr(FT.h1)}</h2><p class="lead">${tr(FT.p1)}</p><div class="rows" style="margin-top:14px">${seg.map(([s, t, n]) => `<button data-seg="${s}" style="--c:var(--${s})"><b>${sn(s)}</b><em>${num(t)}</em><small>${tr(FT.busy)(num(Math.round(n / 10) * 10))}</small><small>${tr(FT.tm)}</small><i style="width:${t / m * 100}%"></i></button>`).join('')}</div>
+<h3>${tr(FT.h2)}</h3><p class="lead">${tr(FT.p2)}</p><div class="rows" style="margin-top:12px">${tops.map(([r, p, v]) => `<button data-r="${r.id}" style="--c:var(--${r.s})"><b>${esc(tr(r.what))}</b><em>${pct(p)}</em><small>${esc(title(r))}, ${esc(tr(T.cls[r.cls]))}</small><small>${usd(v.perT)} ${tr(FT.perT)}</small><i style="width:${Math.min(100, p * 100)}%"></i></button>`).join('')}</div>
+<h3>${tr(FT.h3)}</h3><div class="rows">${R.filter(r => !r.b).slice().sort((a, b) => b.kt * b.nm - a.kt * a.nm).slice(0, 12).map(r => rowHTML(r, undefined, esc(tr(r.what)))).join('')}</div>`;
+  },
+  rates() {
+    return `<h2>${tr(FT.rh)}</h2><p class="lead">${tr(FT.rp)}</p><h3>${tr(FT.avg)}</h3><div class="lines">${FR.avg.map(a => `<i style="--c:var(--${a.s})"></i><span>${esc(tr(a.n))}</span><b>${'$' + num(a.v)}</b>`).join('')}</div><p class="proof">${esc(when(FR.avg[0].d))}. ${srcLine(FR.avgsrc)}</p>${FR.box.length ? `<h3>${tr(FT.boxes)}</h3><div class="lines">${FR.box.map(a => `<i></i><span>${esc(tr(a.n))}</span><b>${'$' + num(a.v)}</b>`).join('')}</div><p class="proof">${tr(FT.feu)} ${esc(when(FR.box[0].d))}. ${srcLine(FR.box[0].src)}</p>` : ''}
+${ST.map(s => `<h3>${sn(s)}</h3><div class="bench">${R.filter(r => r.b && r.s === s).map(r => `<button data-r="${r.id}"><b>${esc(r.b.code)}</b><span>${esc(tr(r.t))}</span><em>${r.b.v == null ? '' : rate(r.b)}</em><small>${esc(tr(T.cls[r.cls]))}${r.b.v == null ? ', ' + tr(FT.nolevel) : r.b.tce ? ', ' + tr(FT.tce)('$' + num(r.b.tce)) : ''}</small></button>`).join('')}</div>`).join('')}`;
+  },
+  calc() {
+    const l = R.filter(r => !r.b && voyage(r)), r = l.find(z => z.id === MK.route) || l[0]; MK.route = r.id; const x = voyage(r, { kn: MK.kn, cargo: MK.cargo }), v = FR.ship[r.m], by = {}; l.forEach(z => (by[z.ch] ||= []).push(z));
+    const y = voyage(r, { kn: x.kn - 1, cargo: MK.cargo }), h = x.from;
+    return `<h2>${tr(FT.ch)}</h2><p class="lead">${tr(FT.cp)}</p><form class="form" id="form"><label class="w">${tr(FT.route)}<select id="f-route">${Object.entries(by).map(([c, a]) => `<optgroup label="${esc(tr(A.n[c]))}">${a.sort((p, q) => q.kt - p.kt).map(z => `<option value="${z.id}"${z === r ? ' selected' : ''}>${esc(tr(z.what))}, ${esc(title(z))}</option>`).join('')}</optgroup>`).join('')}</select></label>
+<label>${tr(FT.hire)}<input id="f-hire" type="number" inputmode="numeric" step="500" min="0" value="${Math.round(x.rate)}"></label><label>${tr(FT.fuel)}<input id="f-fuel" type="number" inputmode="numeric" step="10" min="0" value="${Math.round(x.price)}"></label>
+<label>${tr(FT.speed)}<input id="f-kn" type="number" inputmode="decimal" step="0.5" min="6" max="22" value="${x.kn}"></label><label>${tr(FT.cargo)}<input id="f-cargo" type="number" inputmode="numeric" step="1000" min="1000" value="${Math.round(x.cargo)}"></label></form>
+<div class="big"><strong>${usd(x.perT)}</strong><span>${tr(FT.perT)}</span></div><p class="unit">${[perUnit(r, x.perT), r.usd ? tr(T.f_share)(pct(x.perT / (r.usd / r.kt * 1000))) : ''].filter(Boolean).join(', ')}</p>
+<div class="berth" style="--wl:${(SHIP[r.g].H + 2) * Math.min(1.05, (body.clientWidth - 40) / (SHIP[r.g].L + 8))}px;--cargo:var(--${r.s})">${shipSVG(r.g, Math.min(1.05, (body.clientWidth - 40) / (SHIP[r.g].L + 8)), { low: SHIP[r.g].T + 5 })}</div>
+${costHTML(x)}<p class="lead">${tr(FT.even)(usd(1e4 * x.d / x.cargo), num(y.d - x.d, 1))}</p>
+<dl class="facts"><div><dt>${tr(FT.ship)}</dt><dd>${esc(tr(T.cls[r.cls]))}</dd></div><div><dt>${tr(FT.legs)}</dt><dd>${num(x.d, 0)}<small>${x.n === 2 ? tr(T.f_rv) : tr(T.f_ow)}</small></dd></div><div><dt>${tr(T.dist)}</dt><dd>${num(Math.round(legs(r).nm / 10) * 10)}<small>${tr(T.nmi)}</small></dd></div><div><dt>${tr(FT.way)}</dt><dd>${legs(r).via.map(z => esc(tr(T.via[z] || [z, z]))).join(', ') || '–'}</dd></div></dl>
+<p class="proof">${h.n ? `${esc(cap(tr(h.n)))}, ${esc(when(FR.d))}. ` : ''}${esc(tr(v.note))}</p><button class="btn" id="f-reset">${tr(FT.reset)}</button> <button class="btn" data-r="${r.id}">${tr(T.see)}</button>`;
+  },
+  ships() {
+    return `<h2>${tr(T.h_ships)}</h2><p class="lead">${tr(T.p_ships)}</p><div style="margin-top:18px">${groups().map(f => `<section class="kind">${shipCard(f)}<button class="btn" data-ship="${f.id}">${tr(T.see)}, ${tr(T.routesN)(R.filter(r => r.g === f.id && !r.b).length)}</button></section>`).join('')}</div>`;
+  },
+  news: PANELS.news, src: PANELS.src
+};
+const rate = b => b.u === 'WS' ? 'WS ' + num(b.v, 0) : b.u === '$ lump sum' ? big(b.v) : b.u === '$/t' ? '$' + num(b.v, 2) + '/t' : b.u === '$/FEU' ? '$' + num(b.v) + '/FEU' : '$' + num(b.v) + (lang === 'fr' ? '/j' : '/day');
+function routePanel(r) {
+  const g = legs(r), nm = Math.round(g.nm / 10) * 10, d = days(r), tripsN = r.cargo && !r.mix && !r.b ? r.kt * 1000 / r.cargo : null, thin = r.g === 'lnd' || r.g === 'pip', k = Math.min(thin ? 4.6 : 1.2, (body.clientWidth - 40) / (SHIP[r.g].L + 8)), pu = r.pu || S[r.s].pu;
+  const ev = NEWS.filter(n => n.r.includes(r.id) && n.f), link = CH.page.links || {}, nx = R.filter(x => link[r.s]?.includes(x.s) && x.o === r.d).slice(0, 4), pv = R.filter(x => link[x.s]?.includes(r.s) && x.d === r.o).slice(0, 4);
+  const port = l => l.map(p => `${esc(cap(tr(p[0])))}${p[3] ? `<small>${tr(T.guess)}</small>` : ''}`).join(l.length > 1 && !l.some(p => p[3]) ? ', ' : '<br>');
+  const other = r.p2 ? tr(T.other)(tr(suez ? T.cape : T.suez), num(Math.round((suez ? r.nm : r.nm2) / 10) * 10), Math.round(days(r, suez ? r.nm : r.nm2))) : '';
+  const both = CH.page.both, cust = r.dom ? tr(T.coast) : r.ext ? tr(T.other_src) : [[r.imp, T.imp], [r.exp, T.exp]].map(([v, t]) => v ? `${tr(t)} ${mass(v)}` : both ? `${tr(t).split(' ')[0]} ${tr(T.nodecl)}` : '').filter(Boolean).join('<br>');
+  const x = voyage(r), day0 = FR && esc(when(FR.d));
+  return `<span class="of" style="--c:var(--${r.s});--o:var(--on-${r.s})">${esc(r.what ? tr(r.what) : sn(r.s))}</span><h2 class="way">${r.b ? esc(r.b.code) + ', ' : ''}${esc(title(r))}</h2>
+<div class="big"><strong>${r.b ? (r.b.v == null ? '–' : rate(r.b)) : (r.approx ? '≈ ' : '') + amt(r.kt, r.s)}</strong><span>${r.b ? esc(when(r.b.d)) : esc(tr(r.y || '2025'))}</span></div>${r.b?.tce ? `<p class="unit">${tr(FT.tce)('$' + num(r.b.tce))}</p>` : ''}${!r.b && S[r.s].alt ? `<p class="unit">${num(r.kt * S[r.s].alt.f, r.kt * S[r.s].alt.f < 10 ? 1 : 0)} ${tr(S[r.s].alt.n)}</p>` : ''}
+${ev.map(n => `<p class="alert"><b>${esc(when(n.d))}</b>${esc(tr(n.t))}. ${esc(tr(n.f || ''))}</p>`).join('')}
+<div class="berth" style="--wl:${(SHIP[r.g].H + 2) * k}px;--cargo:var(--${r.s})">${shipSVG(r.g, k, thin ? { low: 1 } : { low: SHIP[r.g].T + 5 })}</div>
+<dl class="facts"><div><dt>${tr(thin ? T.carrier : T.shipType)}</dt><dd>${esc(r.pn ? tr(r.pn) : tr(T.cls[r.cls]))}${r.alt?.length ? `<small>${tr(T.also)} ${r.alt.map(a => esc(tr(T.cls[a] || [a, a]).replace(/, .*/g, ''))).join(', ')}</small>` : ''}</dd></div>
+${r.g === 'box' && !r.b ? `<div><dt>${tr(T.boxes)}</dt><dd>${tr(T.about)} ${num(Math.round(r.kt * 1000 / 25 / 100) * 100)}<small>25 t</small></dd></div>` : r.cargo ? `<div><dt>${tr(T.cargo)}</dt><dd>${tr(T.about)} ${num(r.cargo)} t<small>${tr(r.cb === 'doc' ? T.reported : T.typical)}</small></dd></div>` : r.g === 'pip' ? '' : r.b ? '' : `<div><dt>${tr(T.cargo)}</dt><dd>${tr(T.unknown)}</dd></div>`}
+${tripsN ? `<div><dt>${tr(T.trips)}</dt><dd>${tr(T.about)} ${num(tripsN >= 100 ? Math.round(tripsN / 10) * 10 : Math.round(tripsN))}<small>${tr(T.atSize)}</small></dd></div>` : ''}
+<div><dt>${tr(T.dist)}</dt><dd>${num(r.land ? r.km : nm)}<small>${r.land ? tr(T.km) : tr(T.nmi) + ', ' + (d < 1 ? tr(T.hours) : tr(T.days)(Math.round(d)))}</small></dd></div>
+${r.pn ? '' : `<div><dt>${tr(thin ? T.from : T.load)}</dt><dd>${port(r.lp)}</dd></div><div><dt>${tr(thin ? T.to : T.disc)}</dt><dd>${port(r.dp)}</dd></div>`}
+${g.via.length ? `<div><dt>${tr(T.lane)}</dt><dd>${g.via.map(v => esc(tr(T.via[v] || [v, v]))).join(', ')}</dd></div>` : ''}
+${r.usd && !r.b ? `<div><dt>${tr(T.price)}</dt><dd>${pu ? usd(r.usd / r.kt * 1000 * pu.f) : '$' + num(Math.round(r.usd / r.kt * 1000))}<small>${pu ? tr(pu.n) + ', $' + num(Math.round(r.usd / r.kt * 1000)) + ' ' + tr(T.per) : tr(T.per)}</small></dd></div>` : ''}${r.b || !cust ? '' : `<div><dt>${tr(T.decl)}</dt><dd style="font-size:15px;font-weight:600">${cust}</dd></div>`}</dl>
+${other ? `<p class="lead" style="margin:0 0 14px">${other}</p>` : ''}
+${r.why ? `<div class="why"><h3 style="margin:0 0 6px">${tr(r.b ? T.whyRoute : thin ? T.whyLand : T.whyShip)}</h3><p>${esc(tr(r.why))}</p>${r.ev ? `<p class="proof"><b>${tr(r.ev === 'doc' ? T.doc : T.est)}</b> ${tr(r.ev === 'doc' ? (thin ? T.docl : T.docx) : (thin ? T.estl : T.estx))}</p>` : ''}</div>` : ''}
+${r.note ? `<div class="why"><h3 style="margin:0 0 6px">${tr(T.note_h)}</h3><p>${esc(tr(r.note))}</p></div>` : ''}
+${x ? `<h3>${tr(T.f_h)}</h3><div class="big" style="margin-top:0"><strong>${usd(x.perT)}</strong><span>${tr(T.per)}</span></div><p class="unit">${[perUnit(r, x.perT), r.usd ? tr(T.f_share)(pct(x.perT / (r.usd / r.kt * 1000))) : ''].filter(Boolean).join(', ')}</p>${costHTML(x)}<p class="proof">$${num(x.rate)} ${lang === 'fr' ? 'par jour' : 'a day'}${x.from.n ? ', ' + esc(tr(x.from.n)) : ''}, ${tr(x.n === 2 ? T.f_rv : T.f_ow)}. ${tr(T.f_p)(day0)}${g.via.includes('suez') ? ' ' + tr(T.f_suez) : ''}</p>` : ''}
+${pv.length ? `<h3>${tr(T.before)}</h3><div class="rows">${pv.map(z => rowHTML(z)).join('')}</div>` : ''}${nx.length ? `<h3>${tr(T.next)}</h3><div class="rows">${nx.map(z => rowHTML(z)).join('')}</div>` : ''}
+${r.ch ? `<p style="margin-top:16px"><button class="btn" data-go="${r.ch}-${r.rid}">${esc(tr(T.inChain)(tr(A.n[r.ch])))}</button></p>` : ''}
+${r.src ? `<h3>${tr(T.sources)}</h3>${srcList((r.dom || r.ext || r.b ? [] : [[tr(T.srcKt), '2025', 'https://comtradeplus.un.org/']]).concat(r.src))}` : ''}`;
+}
+function countryPanel(id) {
+  const M = CH.page.make, p = M?.p[id], out = R.filter(r => r.o === id && !r.b), inn = R.filter(r => r.d === id && !r.b), m = Math.max(1, ...out.concat(inn).map(r => r.kt));
+  const sec = (h, l) => l.length ? `<h3>${h}</h3><div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>` : '', els = {};
+  for (const x of IX) if (x[0] !== CH.id && (x[2] === id || x[3] === id)) (els[x[0]] ||= []).push(x);
+  return `<h2 class="way">${esc(country(id))}</h2>${p ? `<h3>${tr(T.makes)}</h3><div class="share">${ST.map(s => p[s] ? `<span>${act(s)}</span><b>${madeOf(p[s], s)}</b><em>${pct(p[s] / M.w[s])}</em><u style="--c:var(--${s})"><i style="width:${p[s] / M.w[s] * 100}%"></i></u>` : '').join('')}</div><p class="proof">${tr(M.note)}</p>` : isF() || !M ? '' : `<p class="lead">${tr(T.noprod)}</p>`}${sec(tr(T.out), out)}${sec(tr(T.in), inn)}${out.length + inn.length ? '' : `<p class="lead">${tr(T.noflow)}</p>`}
+${Object.keys(els).length ? `<h3>${tr(T.elsewhere)}</h3><div class="rows">${Object.entries(els).sort((a, b) => b[1].length - a[1].length).map(([c, l]) => `<button data-go="${c}-c-${id.toLowerCase()}"><b>${esc(tr(A.n[c]))}</b><em>${tr(T.routesN)(l.length)}</em></button>`).join('')}</div>` : ''}`;
+}
+function shipCard(f, full) {
+  const thin = f.id === 'lnd' || f.id === 'pip', k = (body.clientWidth - 40) / 374, tot = s => sum(R.filter(r => r.s === s && !r.b).map(r => r.kt)), l = R.filter(r => r.g === f.id && !r.b), m = ST.map(s => [s, sum(l.filter(r => r.s === s).map(r => r.kt)) / tot(s)]).filter(x => x[1]), w = isF() && FR.fleet[f.id];
+  return `<${full ? 'h2 class="way"' : 'h3'}>${esc(tr(f.n))}</${full ? 'h2' : 'h3'}><p class="dim">${esc(tr(f.dim))}${thin ? ', ' + tr(T.scale) : ''}</p>${dock(f.id, thin ? k * 3.2 : k, thin ? { low: 1 } : {})}<p>${esc(tr(f.x))}</p>
+${w ? `<p class="dim">${tr(FT.fleet)} ${[w.n && tr(FT.n)(num(w.n)), w.dwt && tr(FT.dwt)(num(w.dwt / 1e6)), w.ob && tr(FT.ob)(pct(w.ob))].filter(Boolean).join(', ')}. ${srcLine(w.src)}</p>` : ''}<div class="bars">${m.map(([s, v]) => `<span>${sn(s)}</span><i style="--c:var(--${s});width:${Math.max(1, v * 100)}%"></i><b>${pct(v)}</b>`).join('')}</div>`;
+}
+const shipPanel = id => { const l = R.filter(shown), m = Math.max(1, ...l.map(r => r.kt)); return `<button class="back" data-ship="${id}">← ${tr(T.back)}</button><section class="kind" style="border:0;padding:0">${shipCard(FL.find(f => f.id === id), true)}</section><h3>${tr(T.routesN)(l.length)}</h3><div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>`; };
+function render(up) {
+  const tb = tabsOf(), P = isF() ? FPAN : PANELS; if (!tb[tab]) tab = 'home';
+  $('#tabs').className = Object.keys(tb).length > 5 ? 'tabs six' : 'tabs';
+  $('#tabs').innerHTML = Object.keys(tb).map(k => `<button role="tab" data-tab="${k}" aria-selected="${!sel && k === tab && !(ship && k === 'home')}">${tr(tb[k])}</button>`).join('');
+  body.innerHTML = !sel ? (ship && tab === 'home' ? shipPanel(ship) : P[tab]()) : `<button class="back" id="back">← ${tr(T.back)}</button>` + (sel.t === 'r' ? routePanel(byId[sel.id]) : sel.t === 'c' ? countryPanel(sel.id) : sel.t === 'n' ? (n => `<h2>${esc(tr(n.t))}</h2><p class="lead">${esc(tr(n.x))}</p><p class="proof">${srcLine(n.src)}</p><div class="rows" style="margin-top:16px">${lit().map(r => rowHTML(r)).join('')}</div>`)(NEWS.find(n => n.id === sel.id)) : `<h2>${tr(T.here)}</h2><p class="lead">${sn(sel.s)}, ${amt(sum(lit().map(r => r.kt)), sel.s)}</p><div class="rows" style="margin-top:14px">${lit().map(r => rowHTML(r)).join('')}</div>`);
+  if (up) panel.scrollTop = 0; note(); dirty = true;
+}
+panel.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const small = innerWidth <= 900, show1 = () => { if (small) box.scrollIntoView({ behavior: 'smooth' }); }, D = b.dataset; if (b.closest('form')) e.preventDefault();
+  if (D.tab) { tab = D.tab; if (make && tab === 'routes') { make = false; heads(); } if (ship && tab === 'home') { ship = null; weigh(); fleet(); heads(); go(whole()); } if (sel) go(whole()); sel = null; hist = []; render(true); address(); }
+  else if (D.r) { open('r', D.r); show1(); }
+  else if (D.c) { open('c', D.c); show1(); }
+  else if (D.n) { open('n', D.n); show1(); }
+  else if (D.go) { location.hash = D.go; show1(); }
+  else if (D.seg) { for (const s of ST) on[s] = s === D.seg; weigh(); heads(); render(); show1(); }
+  else if (D.ship) { setShip(D.ship); show1(); }
+  else if (b.id === 'back') close();
+  else if (b.id === 'f-reset') { MK.hire = {}; MK.fuel = MK.kn = MK.cargo = null; render(); }
+  else if (b.id === 'csv') { const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`, l = [['stage', 'from', 'to', 'tonnes_2025', 'ship', 'cargo_t', 'distance_nm', 'days', 'freight_usd_t', 'evidence']].concat(R.filter(shown).map(r => [sn(r.s), r.dom ? title(r).split(' → ')[0] : country(r.o), r.dom ? title(r).split(' → ')[1] : country(r.d), Math.round(r.kt * 1000), tr(T.cls[r.cls]), r.cargo || '', r.land ? '' : Math.round(legs(r).nm), r.land ? '' : Math.round(days(r)), voyage(r) ? voyage(r).perT.toFixed(2) : '', r.ev === 'doc' ? 'documented' : 'deduced'])).map(a => a.map(q).join(',')).join('\n'); const done = k => { b.textContent = tr(T[k]); setTimeout(() => b.isConnected && (b.textContent = tr(T.copy)), 1800); }; const byHand = () => { const t = document.createElement('textarea'); t.value = l; document.body.append(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch { } t.remove(); done(ok ? 'copied' : 'nocopy'); }; try { navigator.clipboard.writeText(l).then(() => done('copied'), byHand); } catch { byHand(); } }
+});
+panel.addEventListener('submit', e => e.preventDefault());
+panel.addEventListener('change', e => {
+  const t = e.target, v = parseFloat(t.value), ok = isFinite(v) && v >= 0;
+  if (t.id === 'by') { sortBy = t.value; render(); $('#by').focus(); }
+  else if (t.id === 'f-route') { MK.route = t.value; MK.kn = MK.cargo = null; render(); $('#f-route').focus(); }
+  else if (t.id === 'f-hire' && ok) { MK.hire[byId[MK.route].m] = v; render(); } else if (t.id === 'f-fuel' && ok) { MK.fuel = v; render(); }
+  else if (t.id === 'f-kn' && v >= 6) { MK.kn = v; render(); } else if (t.id === 'f-cargo' && v > 0) { MK.cargo = v; render(); }
+});
+
+/* ---------- header, fleet, controls ---------- */
+function nav() {
+  
+  $('#top').setAttribute('aria-label', tr(T.famL));
+  $('#top').innerHTML = `${host ? `<a class="host" href="../index.html">← ${tr(T.monitor)}</a>` : ''}<b><span class="full">${tr(T.site)}</span><span class="short">Atlas</span></b>${A.fam.map(f => `<div class="fam">${f.c.length > 1 ? `<span>${esc(tr(f.n))}</span>` : ''}${f.c.map(c => `<button data-ch="${c}"${c === CH?.id ? ' aria-current="page"' : ''}>${esc(tr(A.n[c]))}</button>`).join('')}</div>`).join('')}<select id="pick" aria-label="${tr(T.pickL)}">${A.fam.map(f => `<optgroup label="${esc(tr(f.n))}">${f.c.map(c => `<option value="${c}"${c === CH?.id ? ' selected' : ''}>${esc(tr(A.n[c]))}</option>`).join('')}</optgroup>`).join('')}</select>`;
+}
+$('#top').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) location.hash = b.dataset.ch; });
+$('#top').addEventListener('change', e => { if (e.target.id === 'pick') location.hash = e.target.value; });
+function heads() {
+  const P = CH.page; document.documentElement.lang = lang; document.title = `${tr(P.n)}, ${tr(T.site)}`; $('#h1').textContent = tr(P.title); $('#sub').textContent = tr(P.sub); $('#q').placeholder = tr(T.search); $('#q').setAttribute('aria-label', tr(T.searchL));
+  $('#stages').className = ST.length > 3 ? 'four' : '';
+  $('#stages').innerHTML = ST.map(s => { const l = R.filter(r => r.s === s && !r.dom && !r.b), g = {}; l.forEach(r => g[r.g] = (g[r.g] || 0) + r.kt); const m = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => tr(FL.find(f => f.id === e[0]).s)), w = make && P.make.w[s];
+    return `<button class="stage" id="s-${s}" data-s="${s}" aria-pressed="${on[s]}" style="--c:var(--${s});--o:var(--on-${s})"><b>${w ? act(s) : sn(s)}</b><span>${w ? `${madeOf(w, s)}, 2025` : make ? tr(T.nomake) : `${amt(sum(l.map(r => r.kt)), s)} ${tr(T.traded)}`}</span><span>${make && !w ? '' : w ? MADE.filter(e => e[1][s]).sort((a, b) => b[1][s] - a[1][s]).slice(0, 2).map(e => country(e[0])).join(', ') : cap(m.join(', '))}</span></button>`; }).join('');
+  $('#l-fr').setAttribute('aria-pressed', lang === 'fr'); $('#l-en').setAttribute('aria-pressed', lang === 'en');
+  for (const [i, k] of [['z-in', 'zin'], ['z-out', 'zout'], ['z-all', 'zall']]) $('#' + i).setAttribute('aria-label', tr(T[k])), $('#' + i).title = tr(T[k]);
+  const p = $('#z-play'); p.innerHTML = playing ? '<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>'; p.title = tr(playing ? T.pause : T.play); p.setAttribute('aria-label', p.title);
+  const alt = R.some(r => r.p2);
+  $('#sea').innerHTML = `${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}<div class="seg" role="group" aria-label="${tr(T.redsea)}"${make || !alt ? ' hidden' : ''}><span>${tr(T.redsea)}</span><button data-suez="0" aria-pressed="${!suez}">${tr(T.cape)}</button><button data-suez="1" aria-pressed="${suez}">${tr(T.suez)}</button></div>${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
+  room(); note();
+}
+function note() { const n = perIcon(), pip = R.some(r => r.g === 'pip'), lnd = R.some(r => r.g === 'lnd'); $('#note').textContent = making() ? tr(CH.page.make.circle) : isF() ? tr(T.notef)(R.filter(r => !r.b).length) : [tr(T.n_w), pip && lnd ? tr(T.n_pl) : pip ? tr(T.n_p) : lnd ? tr(T.n_l) : '', tr(T.n_s)(n)].filter(Boolean).join(' '); }
+function fleet() {
+  const el = $('#fleet'), G = groups(), w = el.clientWidth, thin = f => f.id === 'lnd' || f.id === 'pip', L = f => thin(f) ? 149 : SHIP[f.id].L + 8, min = f => ({ ppmx: 94, box: 112, lnd: 92, cst: 80, ror: 62, afra: 92, ctk: 92, lng: 88, pip: 80 })[f.id] || 80, wd = (f, k) => Math.max(min(f), L(f) * k) + 14, T1 = k => sum(G.map(f => wd(f, k)));
+  let k = .6; while (k > .32 && T1(k) > w) k -= .01; if (T1(k) > w) k = .4;
+  const up = 45 * k, low = 22 * k; el.className = ship ? 'some' : '';
+  el.innerHTML = G.map(f => { const l = R.filter(r => r.g === f.id && !r.b), m = ST.filter(s => l.some(r => r.s === s)), kk = thin(f) ? k * 2.4 : k;
+    return `<button data-f="${f.id}" aria-pressed="${ship === f.id}" title="${esc(tr(f.n))}" style="--wl:${8 + up}px;--wd:${low + 2}px;--w:${Math.round(wd(f, k))}px"><span class="dock" style="height:${up + low}px">${shipSVG(f.id, kk, { pad: 0, top: up / kk, low: low / kk })}</span><span class="txt"><b>${esc(cap(tr(f.s)))}</b><span>${m.map(s => `<i style="--c:var(--${s})"></i>`).join('')}${mass(sum(l.map(r => r.kt)))}</span></span></button>`; }).join('');
+}
+function setShip(id) { ship = ship === id ? null : id; sel = null; hist = []; if (ship) { tab = 'home'; make = false; } weigh(); fleet(); heads(); render(true); if (ship) fit(R.filter(shown)); else go(whole()); address(); }
+$('#fleet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setShip(b.dataset.f); });
+$('#stages').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; on[s] = !on[s]; if (!ST.some(k => on[k])) ST.forEach(k => on[k] = true); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); $('#s-' + s).focus(); });
+$('#sea').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.make) show(b.dataset.make === '1'); else if (b.dataset.suez) { suez = b.dataset.suez === '1'; weigh(); heads(); render(); } else setShip(ship); });
+function show(m) { make = m && MADE.length > 0; tab = 'home'; if (sel || ship) { sel = ship = null; hist = []; weigh(); fleet(); go(whole()); } heads(); render(true); address(); }
+$('#z-in').onclick = () => zoom(1.5); $('#z-out').onclick = () => zoom(1 / 1.5); $('#z-all').onclick = () => { if (sel) { sel = null; hist = []; render(true); address(); } go(whole()); };
+$('#z-play').onclick = () => { playing = !playing; heads(); };
+for (const l of ['fr', 'en']) $('#l-' + l).onclick = () => { lang = l; store.set('atlas-lang', l); nav(); heads(); fleet(); render(); };
+
+/* ---------- search ---------- */
+const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const q = $('#q'), hits = $('#hits');
+q.addEventListener('input', () => {
+  const v = plain(q.value.trim()); if (v.length < 2) { hits.innerHTML = ''; return; } const out = [], seen = new Set();
+  for (const [id, n] of Object.entries(A.n)) if (n.some(x => plain(x).includes(v))) out.push([0, `<button data-go="${id}">${esc(tr(n))}<small>${esc(tr(A.fam.find(f => f.c.includes(id)).n))}</small></button>`]);
+  const ids = {}; for (const x of IX) for (const c of new Set([x[2], x[3]])) ((ids[c] ||= {})[x[0]] ||= []).push(x[4]);
+  for (const id in ids) { const names = [country(id), new Intl.DisplayNames(['en'], { type: 'region' }).of(id), new Intl.DisplayNames(['fr'], { type: 'region' }).of(id)]; if (!names.some(n => plain(n || '').includes(v))) continue; const c = ids[id][CH.id] ? CH.id : Object.entries(ids[id]).sort((a, b) => sum(b[1]) - sum(a[1]))[0][0]; out.push([plain(names[0]).startsWith(v) ? 0 : 1, `<button data-go="${c}-c-${id.toLowerCase()}">${esc(names[0])}<small>${tr(T.routesN)(sum(Object.values(ids[id]).map(a => a.length)))}</small></button>`]); }
+  for (const f of groups()) if (f.n.some(n => plain(n).includes(v)) || R.some(r => r.g === f.id && T.cls[r.cls].some(n => plain(n).includes(v)))) out.push([1, `<button data-f="${f.id}">${esc(tr(f.n))}<small>${tr(T.tabs.ships)}</small></button>`]);
+  for (const r of R) { if (r.b && (plain(r.b.code).includes(v))) out.push([0, `<button data-go="${CH.id}-${r.id}">${esc(r.b.code)}<small>${esc(tr(r.t))}</small></button>`]); for (const p of r.pn ? [] : r.lp.concat(r.dp)) if ([].concat(p[0]).some(n => plain(n).includes(v)) && !seen.has(p[1])) { seen.add(p[1]); const c = r.lp.includes(p) ? r.o : r.d; if (c) out.push([2, `<button data-c="${c}" data-xy="${p[1]},${p[2]}">${esc(tr(p[0]))}<small>${esc(country(c))}</small></button>`]); } }
+  hits.innerHTML = out.length ? out.sort((a, b) => a[0] - b[0]).slice(0, 9).map(x => x[1]).join('') : `<button disabled>${tr(T.none)}</button>`;
+});
+q.addEventListener('keydown', e => { if (e.key === 'Enter') hits.querySelector('button:not([disabled])')?.click(); if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } if (e.key === 'ArrowDown') { hits.querySelector('button')?.focus(); e.preventDefault(); } });
+hits.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; hits.innerHTML = ''; q.value = ''; if (b.dataset.go) location.hash = b.dataset.go; else if (b.dataset.f) { ship = null; setShip(b.dataset.f); } else { open('c', b.dataset.c); const [x, y] = b.dataset.xy.split(',').map(Number); go({ k: 14, x, y: my(y) }); } });
+document.addEventListener('click', e => { if (!e.target.closest('.tools')) hits.innerHTML = ''; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !e.target.closest('.tools')) close(); });
+
+/* ---------- data ---------- */
+const get = f => fetch('data/' + f).then(r => { if (!r.ok) throw new Error(f); return r.json(); });
+function readWorld(t) {
+  const [kx, ky] = t.transform.scale, [ox, oy] = t.transform.translate, arcs = t.arcs.map(a => { let x = 0, y = 0; return a.map(([dx, dy]) => [(x += dx) * kx + ox, -my((y += dy) * ky + oy)]); });
+  const ring = ids => { let s = '', last = null; ids.forEach((i, n) => { const a = i < 0 ? arcs[~i].slice().reverse() : arcs[i]; a.forEach((p, j) => { if (n && !j) return; const x = last === null ? p[0] : p[0] + 360 * Math.round((last - p[0]) / 360); last = x; s += (s ? 'L' : 'M') + x.toFixed(2) + ' ' + p[1].toFixed(2); }); }); return s + 'z'; };
+  return t.objects.c.geometries.filter(g => g.arcs).map(g => ({ id: g.id, p: new Path2D((g.type === 'Polygon' ? [g.arcs] : g.arcs).map(p => p.map(ring).join('')).join('')) }));
+}
+function readSea(d) {
+  return d.c.map(([f, land, ...v]) => { const x = [], y = []; let a = 0, b = 0; for (let i = 0; i < v.length; i += 2) { a += v[i]; b += v[i + 1]; x.push(a / 100); y.push(my(b / 100)); } const n = [], N = x.length; for (let i = 0; i < N; i++) { const i0 = Math.max(0, i - 1), i1 = Math.min(N - 1, i + 1), dx = x[i1] - x[i0], dy = y[i1] - y[i0], h = Math.hypot(dx, dy) || 1; n.push(-dy / h, -dx / h); } return { x, y, n: { b: n, s1: n, s2: n, s3: n, s4: n }, f, land, x0: Math.min(...x), x1: Math.max(...x), y0: Math.min(...y), y1: Math.max(...y) }; });
+}
+/* the colours of a lane run side by side. Where pieces of a lane meet, each colour is shifted by one common amount, so that its line stays whole */
+function join(c) {
+  const key = (h, e) => { const i = e ? h.x.length - 1 : 0; return (((h.x[i] % 360) + 540) % 360 - 180).toFixed(1) + ' ' + h.y[i].toFixed(1); };
+  for (const s of c.ST) if (c.S[s].o) {
+    const kt = new Map(), stop = new Map(), node = new Map(), add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+    for (const r of c.R) if (r.s === s) for (const p of [r.p, r.p2]) if (p) { const w = r.kt || 1; for (const z of p) add(kt, Math.abs(z) - 1, w); for (const [z, e] of [[p[0], p[0] < 0], [p.at(-1), p.at(-1) > 0]]) add(stop, key(c.chains[Math.abs(z) - 1], e), w); }
+    for (const [k, w] of kt) for (const e of [0, 1]) { const h = c.chains[k], i = e ? h.x.length * 2 - 2 : 0, q = key(h, e), v = node.get(q) || [0, 0, 0]; v[0] += h.f * h.n.b[i] * w; v[1] += h.f * h.n.b[i + 1] * w; v[2] += w; node.set(q, v); }
+    for (const k of kt.keys()) {
+      const h = c.chains[k], N = h.x.length, m = h.n.b.slice();
+      for (const e of [0, N - 1]) { const q = key(h, e), v = node.get(q), z = (stop.get(q) || 0) > v[2] / 4 ? 0 : h.f / v[2], far = i => Math.hypot(h.x[i] - h.x[e], h.y[i] - h.y[e]), span = Math.min(2.6, far(N - 1 - e)) || 1; for (let i = 0; i < N; i++) { const u = Math.min(1, far(i) / span); m[i * 2] = v[0] * z * (1 - u) + m[i * 2] * u; m[i * 2 + 1] = v[1] * z * (1 - u) + m[i * 2 + 1] * u; } }
+      h.n[s] = m;
+    }
+  }
+}
+async function fetchChain(id) {
+  if (got[id]) return got[id]; const { page, routes, sea, news } = await get(id + '.json');
+  const c = { id, page, R: routes, NEWS: news, chains: readSea(sea), byId: {}, ST: page.st.map(s => s.k), S: {}, cache: new Map() };
+  page.st.forEach((s, i) => c.S[s.k] = { ...s, o: i - (page.st.length - 1) / 2 });
+  c.R.sort((a, b) => b.kt - a.kt); c.R.forEach((x, i) => { c.byId[x.id] = x; x.ph = (i * .618) % 1; }); join(c);
+  const lane = new Map(); c.R.forEach(r => !r.b && r.p.forEach(z => { const k = Math.abs(z) + r.s; lane.set(k, (lane.get(k) || 0) + r.kt); })); const kts = [...lane.values()].sort((a, b) => b - a), top = kts[0], cum = sum(kts); let acc = 0, mid = top; for (const v of kts) { acc += v; if (acc > cum * .5) { mid = v; break; } } c.scale = Math.max(top, mid * 5);
+  const M = page.make; c.MADE = M ? Object.entries(M.p).filter(e => PL.c[e[0]]).sort((a, b) => wt(M, b[1]) - wt(M, a[1])) : []; c.top = M ? Math.max(...c.MADE.flatMap(e => Object.entries(e[1]).map(([s, v]) => v / M.per[s]))) : 1;
+  return got[id] = c;
+}
+const wt = (M, d) => sum(Object.entries(d).map(([s, v]) => v / M.per[s]));
+async function use(id, quiet) {
+  if (CH?.id === id) return; const c = await fetchChain(id), first = !CH; CH = c; ({ R, byId, NEWS, chains, ST, S, MADE } = c); c.sea = sum(R.map(atSea));
+  for (const s of ST) on[s] = true; ship = sel = hover = null; hist = []; tab = 'home'; make = false; MK.route = isF() ? MK.route : null; tip.style.display = 'none';
+  if (first) { $('#wait').remove(); size(); Object.assign(view, whole()); } nav(); weigh(); heads(); fleet(); size(); if (!first) go(whole()); if (!quiet) { render(true); address(); }
+}
+(async () => {
+  $('#wait').textContent = tr(T.loading);
+  try {
+    let w; [A, IX, PL, FR, w] = await Promise.all(['atlas.json', 'index.json', 'places.json', 'market.json', 'world.json'].map(get)); world = readWorld(w); paint();
+    await fromHash(); requestAnimationFrame(frame);
+    new ResizeObserver(() => { const w0 = W, whole0 = Math.abs(view.k - whole().k) < .02; size(); if (whole0 || !w0) Object.assign(view, whole()); clampView(); fleet(); room(); drawBase(); drawTop(); }).observe(box);
+    addEventListener('hashchange', () => { if (location.hash.slice(1) !== here) fromHash(); });
+    matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    document.fonts?.ready.then(() => { dirty = true; room(); });
+    let kn = 0; setInterval(() => { if (CH && perIcon() !== kn) { kn = perIcon(); note(); } }, 400);
+  } catch (e) { console.error(e); const w = $('#wait'); if (w) w.textContent = tr(T.fail); }
+})();
+}
