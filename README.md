@@ -4,7 +4,7 @@ Every weekday morning this checks whether moving a cargo from one region to anot
 
 | Page | What it answers |
 |---|---|
-| Overview | What the site is, in five numbers that each open a page. Then the arbs a trader can put on by desk, the call on each market and today's result on the trade ideas |
+| Overview | What the site is, in six numbers that each open a page. Then the arbs a trader can put on by desk, the call on each market and today's result on the trade ideas |
 | Energy | Does US crude pay into Europe or China, do products cross the Atlantic, and should a US LNG cargo go to Europe or Asia |
 | Dry bulk & metals | Where a Richards Bay coal cargo should go, the cheapest delivered energy into India, coking coal, the coal-to-gas switch in German power, iron ore and scrap netbacks, imported coil against local prices, copper and aluminium out of LME Rotterdam |
 | Freight | Chokepoint traffic from IMF PortWatch, which trades can pay more for ships, what a day at sea costs, curve structure and floating storage |
