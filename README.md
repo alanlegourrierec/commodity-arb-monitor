@@ -1,6 +1,6 @@
 # Commodity Arbitrage Monitor
 
-Every weekday morning this checks whether moving a cargo from one region to another still pays once the ship, the allowances, the duties and the forward curve are paid for. It is built the way a physical desk looks at its book, in six pages.
+Every weekday morning this checks whether moving a cargo from one region to another still pays once the ship, the allowances, the duties and the forward curve are paid for. It is built the way a physical desk looks at its book, in six pages and an atlas.
 
 | Page | What it answers |
 |---|---|
@@ -10,6 +10,7 @@ Every weekday morning this checks whether moving a cargo from one region to anot
 | Freight | Chokepoint traffic from IMF PortWatch, which trades can pay more for ships, what a day at sea costs, curve structure and floating storage |
 | Supply & demand | Why the spreads are where they are. One line and one call per market and per ship class. Opening a line shows the slope of the curve, port loadings from IMF PortWatch, the US weekly balance from the EIA and dated, sourced facts |
 | Trade ideas | One physical trade per desk, laid out from the purchase to the sale, with the P&L per cargo today, if it works and if it goes wrong |
+| Atlas | Which ship carries each raw material, from where to where, and why that ship. 1,186 trades of 2025 in 11 commodity chains, from crude oil and iron ore to tin and lithium, plus a freight page with 39 benchmark routes, two container rates and a voyage calculator. In English and French |
 
 The live page is at https://alanlegourrierec.github.io/commodity-arb-monitor/
 
@@ -32,6 +33,7 @@ tools/       LSEG pull for the private build, Windows scheduling
 history.py   one row per route per run (data/history.csv)
 report.py    static HTML pages with Plotly (templates/)
 run.py       ties it together
+atlas/       static page with its own data, copied into the site as it is
 ```
 
 Freight comes from a rate override when there is one, as a Worldscale rate with its flat rate, $/t, a lump sum or a TCE in $/day. Otherwise it comes from a voyage model.
@@ -92,6 +94,15 @@ The page reads each market three ways and keeps them apart, because they do not 
 - **The curve** is computed. It is the slope between the day a cargo bought today loads and 90 days later, on the same interpolated curve as the arbs, quoted a month and as a % of the price at loading.
 - **Physical flows** are measured. IMF PortWatch estimates from AIS and draught how many tonnes each ship class loads and discharges in a port. `arb/flows.py` groups ports by the trade they are known for, so dry bulk leaving Port Hedland reads as iron ore supply and dry bulk landing at Mundra as Indian coal demand, and compares the last four weeks with the same weeks a year earlier. It does not know the cargo, and it does not see a ship that sails with its transponder off, which is why Gulf and Russian loadings are labelled as seen by AIS. The EIA weekly reports give US stocks, production, trade, refinery runs and gas storage. Both are fetched without a key and kept in `data/`, so a failed fetch leaves the last reading.
 - **Dated facts** are typed by hand into `data/balance.json`, each with its source and link, under Supply, Demand, Stocks and Watch. The state of a market, tight or long, is a judgment written with them. The daily run does not touch them, and the page says how old they are once they pass ten days. A test checks that every curve, port group, route and rate the file names still exists, and that the prose keeps to the site's punctuation.
+
+### Atlas
+
+The atlas is a snapshot of 30 December 2026, not a daily page. The daily run copies the `atlas/` folder and does not touch its data.
+
+- **Trades.** Tonnes and values between countries in 2025 are a small extract of UN Comtrade, read through its free public API and credited on the page. The importer comes first and the exporter fills in when the importer does not publish. Pipeline gas, coking coal and a few hidden trades, such as Iranian oil to China, come from operators, national statistics and the press.
+- **Ships and ports.** Each route carries the ship class, the ports, the reason for that ship and its sources. It is marked documented when a source gives the ship, the cargo size or the limit of the terminal, and deduced otherwise. A doubtful customs figure says so on its sheet.
+- **Freight.** The voyage model is the one of this site, with the hire printed in the free weekly reports of 18 December 2026. On C3 it lands at 34.9 $/t against 35.3 published, on C5 at 13.2 against 15.1.
+- **Files.** One JSON file per commodity in `atlas/data/`, with the texts of the page, the events of 2026, the routes and the lines of the map. `tests/test_atlas.py` checks that they hold together. To open the page on a computer it needs a local server, for example `python -m http.server` in the folder.
 
 ### Public and private builds
 
