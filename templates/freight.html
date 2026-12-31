@@ -19,7 +19,7 @@
   <div><dt>VLSFO Singapore</dt><dd>{{ vsg.value|num(0) if vsg else '—' }} $/t</dd></div>
   <div><dt>VLSFO Rotterdam</dt><dd>{{ vrd.value|num(0) if vrd else '—' }} $/t</dd></div>
   <div><dt>EUA</dt><dd>{{ px.EUA.value|num(2) if px.EUA else '—' }} €/t</dd></div>
-  {% if px.TC20_FUT %}<div><dt>TC20 MEG → UKC, LR2</dt><dd>{{ px.TC20_FUT.value|num(2) }} $/t</dd><span class="sub">the one Gulf tanker rate that trades publicly</span></div>{% endif %}
+  {% if px.TC20_FUT %}<div><dt>TC20 MEG → UKC, LR2</dt><dd>{{ px.TC20_FUT.value|num(2) }} $/t</dd><span class="sub">front month on the CME, products out of the Gulf</span></div>{% endif %}
   {% if fr.storage %}<div><dt>Floating storage, 5 months</dt><dd class="{{ 'pos' if fr.storage.result > 0 else 'neg' }}">{{ fr.storage.result|signed(2) }} $/bbl</dd><span class="sub">{{ 'pays' if fr.storage.result > 0 else 'does not pay' }}</span></div>{% endif %}
 </dl>
 
@@ -144,7 +144,7 @@
   </table></div>
   <p class="note">EU ETS is the allowance cost of a day steaming on a voyage into or out of the EU. The scrubber saving is what a ship burning HSFO instead of VLSFO keeps at Singapore prices.</p>
   {% endcall %}
-  {% call m.drop('prices', 'Prices used', 'bunkers, carbon and the tanker future') %}
+  {% call m.drop('prices', 'Prices used', 'bunkers, carbon and the LR2 future') %}
   <div class="scroll"><table>
     <thead><tr><th>Contract</th><th>Symbol</th><th class="r">Price</th><th>Unit</th><th>Source</th><th>Date</th></tr></thead>
     <tbody>{% for p in prices %}<tr><td>{{ p.label }}</td><td>{{ p.symbol }}</td><td class="r">{{ p.value|num(4 if p.unit == 'USD per EUR' else 2) }}</td><td>{{ p.unit }}</td><td>{{ p.source }}</td><td class="src">{{ p.date }}</td></tr>{% endfor %}</tbody>
@@ -156,7 +156,7 @@
     <p><b>Break-even TCE.</b> The daily hire at which the route's margin hits zero, given today's prices, bunkers, allowances and the curve. It is the most a charterer could pay for that ship and still move the cargo. The chart leaves LNG out, because its break-evens run into millions of dollars a day at these spreads, and caps its axis at 150 k$/day. Hover a dot for the real value.</p>
     <p><b>Bunkers and ETS.</b> Rotterdam VLSFO for Atlantic legs and Singapore for legs starting east of Suez. Allowances use 3.114 t CO2 per tonne of fuel, or 2.75 for LNG boil-off, and 50% coverage for voyages into or out of the EU.</p>
     <p><b>Floating storage.</b> A VLCC at the model TCE, 7.33 bbl/t and 5% financing. It ignores the time to find a ship and the extra insurance in a war zone.</p>
-    <p><b>Limits.</b> There are no vessel positions and no fixtures list. The page cannot say how many ships are open in a loading area, which is what moves spot rates day to day. The public build has no FFA curve.</p>
+    <p><b>Limits.</b> There are no vessel positions and no fixtures list. The page cannot say how many ships are open in a loading area, which is what moves spot rates day to day. The public build has no FFA curve. The CME lists contracts on these routes, but the free feed stopped updating them in June 2026.</p>
   </div>
 
   {% endcall %}

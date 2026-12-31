@@ -178,3 +178,43 @@
 </table>
 </div>
 {% endmacro %}
+
+{# How many items push a price up and down. #}
+{% macro pushes(m) %}<span class="up">▲ {{ m.up }}</span> <span class="down">▼ {{ m.down }}</span>{% endmacro %}
+
+{% macro arrow(push) %}<span class="{{ 'up' if push > 0 else 'down' }}" role="img" aria-label="{{ 'pushes the price up' if push > 0 else 'pushes the price down' }}">{{ '▲' if push > 0 else '▼' }}</span>{% endmacro %}
+
+{# What is open this morning, first thing on the site. #}
+{% macro open_box(box) %}
+<section class="openbox" id="open" aria-label="Open arbitrages">
+  <div class="head"><h2>Open this morning</h2><span class="note">{{ box.rows|length }} of the {{ box.total }} arbs a trader can put on</span></div>
+  {% if box.rows %}
+  <div class="scroll"><table>
+    <thead><tr><th>Arb</th><th class="r">Margin</th><th class="r">Per cargo</th><th class="r">Freight can rise by</th><th>Open since</th>{% if box.rows|selectattr('news')|list %}<th>Its news</th>{% endif %}</tr></thead>
+    <tbody>{% for r in box.rows %}
+      <tr><td><a href="{{ r.page }}#routes">{{ r.route }}</a>{% if r.vessel %}<span class="sub">{{ r.vessel }}</span>{% endif %}</td>
+        <td class="r pos">{{ r.margin|with_unit(r.unit, True) }}</td>
+        <td class="r" data-label="Per cargo">{{ r.pnl|musd }}{% if r.lot %}<span class="sub">{{ r.lot }}</span>{% endif %}</td>
+        <td class="r" data-label="Freight can rise by">{% if r.room is none %}—{% elif r.room > 1 %}more than double{% else %}{{ (r.room * 100)|num(0) }}&nbsp;%{% endif %}</td>
+        <td data-label="Open since">{% if not r.since %}today{% elif r.always %}{{ r.since|day }}, every run{% else %}{{ r.since|day }}{% endif %}</td>
+        {% if box.rows|selectattr('news')|list %}<td data-label="Its news">{% if r.news %}<a class="pushes" href="news.html#{{ r.news.id }}" title="News on {{ r.news.name|lower }}">{{ pushes(r.news) }}</a>{% endif %}</td>{% endif %}</tr>
+    {% endfor %}</tbody>
+  </table></div>
+  {% else %}<p class="note">Nothing pays this morning once the ship, the duties and the curve are counted.</p>{% endif %}
+  {% if box.near %}<p class="note">Close to opening. {% for r in box.near %}<b>{{ r.route }}</b> {% if r.margin > 0 %}makes {{ r.margin|with_unit(r.unit, True) }}, too little to count as open.{% else %}is at {{ r.margin|with_unit(r.unit, True) }} and opens if freight falls {{ (-r.room * 100)|num(0) }}&nbsp;%.{% endif %}{% if not loop.last %} {% endif %}{% endfor %}</p>{% endif %}
+  {% if box.always %}<p class="note">An arb that is open at every run is rarely free money. It often hides a cost this page does not see, such as a buyer who wants another origin or a mill that is not approved.</p>{% endif %}
+</section>
+{% endmacro %}
+
+{# One column of the news page. The events read by hand come first, then the headlines read by a rule. #}
+{% macro news_items(part) %}
+{% if part.events or part.headlines %}
+{% if part.events %}<ul class="items">{% for n in part.events %}
+  <li>{{ arrow(n.push) }}<div><a href="{{ n.url }}" rel="noopener">{{ n.title }}</a><p>{% if n.text %}{{ n.text }} {% endif %}{{ n.why }}</p>
+    <span class="cite"><b>{{ n.stage }}</b> · {{ n.source }}</span></div></li>{% endfor %}</ul>{% endif %}
+{% if part.headlines %}<p class="kick">Headlines of the week</p>
+<ul class="items">{% for n in part.headlines %}
+  <li class="auto">{{ arrow(n.push) }}<div><a href="{{ n.url }}" rel="noopener">{{ n.title }}</a>{% if n.why %}<p>{{ n.why }}</p>{% endif %}
+    <span class="cite"><b>{{ n.stage }}</b> · {{ n.source }}, {{ n.date|day }}</span></div></li>{% endfor %}</ul>{% endif %}
+{% else %}<p class="note">Nothing this week.</p>{% endif %}
+{% endmacro %}

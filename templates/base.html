@@ -165,13 +165,16 @@
   .glance a:hover { color: var(--accent); }
   .glance .read { min-width: 200px; }
   @media (max-width: 700px) { .sub.w { min-width: 110px; } }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+  .tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .tiles .wide { grid-column: span 2; }
+  @media (max-width: 1080px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 620px) { .tiles { grid-template-columns: minmax(0, 1fr); } .tiles .wide { grid-column: auto; } }
   .tiles a { display: grid; gap: 6px; align-content: start; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--fg); }
   .tiles a:hover { border-color: var(--accent); }
   .tiles .q { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
   .tiles .big { font: 400 30px/1.1 var(--serif); font-variant-numeric: tabular-nums; }
   .tiles .go { color: var(--accent); font-size: 12.5px; font-weight: 500; }
-  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 12px; align-items: start; }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 12px; align-items: start; }
   .board article { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
   .board .head { align-items: baseline; }
   .board ul { margin: 0; padding: 0; list-style: none; font-size: 13px; }
@@ -181,6 +184,52 @@
   .board li .pill { flex: none; }
   .board .rest { color: var(--muted); font-size: 12.5px; margin: 0; }
   .more { font-size: 12.5px; text-decoration: none; }
+  .up { color: var(--ok); } .down { color: var(--bad); }
+  .openbox { border: 1px solid color-mix(in srgb, var(--ok) 55%, var(--line)); border-radius: 10px; padding: 16px; gap: 10px;
+             background: color-mix(in srgb, var(--ok) 5%, var(--panel)); }
+  .openbox .head { align-items: baseline; }
+  .openbox td { vertical-align: middle; } .openbox tr:last-child td { border-bottom: 0; }
+  .openbox td a { color: var(--fg); font-weight: 600; text-decoration: none; } .openbox td a:hover { color: var(--accent); }
+  .openbox .pushes { font-weight: 500; white-space: nowrap; }
+  @media (max-width: 620px) {                     /* one arb per block, with the name of each figure next to it */
+    .openbox thead { display: none; } .openbox table, .openbox tbody { display: block; }
+    .openbox tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; padding: 10px 0; border-top: 1px solid var(--line); }
+    .openbox td { padding: 0; border: 0; text-align: left; } .openbox td.r:nth-child(2) { text-align: right; }
+    .openbox td[data-label] { grid-column: 1 / -1; display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
+    .openbox td[data-label]::before { content: attr(data-label); margin-right: auto; color: var(--muted); }
+  }
+  .strip-open { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+  .strip-open b { margin-right: 4px; }
+  .strip-open a { display: inline-flex; gap: 8px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--ok) 55%, var(--line)); border-radius: 999px;
+                  color: var(--fg); text-decoration: none; }
+  .strip-open a:hover, .picker a:hover { border-color: var(--accent); }
+  .picker { display: flex; flex-wrap: wrap; gap: 6px; }
+  .picker a { display: inline-flex; gap: 7px; align-items: baseline; padding: 6px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--fg);
+              text-decoration: none; font-size: 13px; }
+  .picker a.on { background: var(--fg); border-color: var(--fg); color: var(--bg); } .picker a.on .up, .picker a.on .down { color: inherit; }
+  .picker small { font-size: 11.5px; font-variant-numeric: tabular-nums; }
+  .feed { display: grid; gap: 16px; border: 1px solid var(--line); border-radius: 10px; padding: 18px 16px 20px; }
+  .feed[hidden] { display: none; }
+  .feed h3 { font: 400 24px/1.2 var(--serif); }
+  .feed h4 { margin: 0; padding-bottom: 6px; border-bottom: 2px solid var(--fg); font-size: 14px; }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .items li { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 0 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+  .items li > div { display: grid; gap: 3px; }
+  .items a { color: var(--fg); text-decoration: none; font-weight: 600; } .items a:hover { color: var(--accent); }
+  .items .auto a { font-weight: 400; }
+  .items p { margin: 0; color: var(--muted); }
+  .items .cite b { font-weight: 600; color: var(--fg); }
+  .feed .kick { margin: 12px 0 0; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .event { display: grid; grid-template-columns: 58px minmax(0, 1.15fr) minmax(0, 1fr); gap: 4px 18px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .event h3 a { color: inherit; text-decoration: none; } .event h3 a:hover { color: var(--accent); }
+  .event p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+  .event time { color: var(--muted); font-size: 12.5px; }
+  .hits { display: flex; flex-wrap: wrap; gap: 6px; align-content: start; }
+  .hits a { padding: 2px 9px; border-radius: 6px; border: 1px solid var(--line); font-size: 12.5px; color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .hits a.direct { background: var(--panel); border-color: var(--muted); font-weight: 600; } .hits a.indirect { border: 1px dashed var(--muted); }
+  .hits a:hover { border-color: var(--accent); }
+  @media (max-width: 760px) { .event { grid-template-columns: minmax(0, 1fr); } .picker { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-right: -16px; }
+    .picker a { flex: none; } }
 </style>
 </head>
 <body>
@@ -194,6 +243,7 @@
     <a href="bulk.html" class="{{ 'on' if page == 'bulk' }}">Dry bulk &amp; metals</a>
     <a href="freight.html" class="{{ 'on' if page == 'freight' }}">Freight</a>
     <a href="balance.html" class="{{ 'on' if page == 'balance' }}">Supply &amp; demand</a>
+    {% if news %}<a href="news.html" class="{{ 'on' if page == 'news' }}">News</a>{% endif %}
     <a href="ideas.html" class="{{ 'on' if page == 'ideas' }}">Trade ideas</a>
     {% if atlas %}<a href="atlas/index.html">Atlas</a>{% endif %}
     {% if private %}<span class="badge">private build</span>{% endif %}

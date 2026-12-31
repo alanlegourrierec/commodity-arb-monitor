@@ -112,8 +112,10 @@
       {% endif %}
 
       {% set idea = ideas|selectattr('market', 'equalto', s.id)|first %}
-      {% if s.routes or idea %}
+      {% set told = news.markets|selectattr('id', 'equalto', s.id)|first if news else none %}
+      {% if s.routes or idea or told %}
       <p class="chips">
+        {% if told %}<span>News <a href="news.html#{{ s.id }}">{{ m.pushes(told) }}</a></span>{% endif %}
         {% if s.routes %}<span>On the arbitrage pages</span>{% for r in s.routes %}<span><a href="{{ r.page }}#routes">{{ r.route }}</a> <span class="pill {{ r.status|status_class }}">{{ r.status }}</span></span>{% endfor %}{% endif %}
         {% if idea %}<span>Trade idea <a href="ideas.html#{{ idea.id }}">{{ idea.title }}</a></span>{% endif %}
       </p>
