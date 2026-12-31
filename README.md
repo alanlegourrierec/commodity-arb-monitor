@@ -1,14 +1,15 @@
 # Commodity Arbitrage Monitor
 
-Every weekday morning this checks whether moving a cargo from one region to another still pays once the ship, the allowances, the duties and the forward curve are paid for. It is built the way a physical desk looks at its book, in six pages and an atlas.
+Every weekday morning this checks whether moving a cargo from one region to another still pays once the ship, the allowances, the duties and the forward curve are paid for. It is built the way a physical desk looks at its book, in seven pages and an atlas.
 
 | Page | What it answers |
 |---|---|
-| Overview | What the site is, in six numbers that each open a page. Then the arbs a trader can put on by desk, the call on each market and today's result on the trade ideas |
+| Overview | What is open this morning, since when, and how far freight can rise before it shuts. Then one tile per page, the arbs a trader can put on by desk, the call on each market and today's result on the trade ideas |
 | Energy | Does US crude pay into Europe or China, do products cross the Atlantic, and should a US LNG cargo go to Europe or Asia |
 | Dry bulk & metals | Where a Richards Bay coal cargo should go, the cheapest delivered energy into India, coking coal, the coal-to-gas switch in German power, iron ore and scrap netbacks, imported coil against local prices, copper and aluminium out of LME Rotterdam |
 | Freight | Chokepoint traffic from IMF PortWatch, which trades can pay more for ships, what a day at sea costs, curve structure and floating storage |
 | Supply & demand | Why the spreads are where they are. One line and one call per market and per ship class. Opening a line shows the slope of the curve, port loadings from IMF PortWatch, the US weekly balance from the EIA and dated, sourced facts |
+| News | What pushes each price up or down. News about the market on one side, and on the other what reaches it through its raw material, its energy bill, its ships or its buyers. Events are typed by hand with their source and headlines are sorted by a rule every morning |
 | Trade ideas | One physical trade per desk, laid out from the purchase to the sale, with the P&L per cargo today, if it works and if it goes wrong |
 | Atlas | Which ship carries each raw material, from where to where, and why that ship. 1,186 trades of 2025 in 11 commodity chains, from crude oil and iron ore to tin and lithium, plus a freight page with 39 benchmark routes, two container rates and a voyage calculator. In English and French |
 
@@ -28,8 +29,10 @@ shipping.py  PortWatch chokepoints, vessel day costs, curve table, storage check
 flows.py     PortWatch port loadings and arrivals, grouped by trade (data/port_flows.json)
 eia.py       US weekly petroleum and gas storage reports (data/us_weekly.json)
 balance.py   supply and demand by market: curve slope, measured flows, dated facts (data/balance.json)
+news.py      events typed by hand (data/news.json), press headlines (data/news_feed.json) and the chain that links the markets
+opened.py    the box of open arbs at the top of the overview
 ideas.py     trade ideas, a live deal sheet behind dated text
-tools/       LSEG pull for the private build, Windows scheduling
+tools/       the check behind the nightly runs, LSEG pull for the private build, Windows scheduling
 history.py   one row per route per run (data/history.csv)
 report.py    static HTML pages with Plotly (templates/)
 run.py       ties it together
@@ -85,7 +88,7 @@ A monthly contract often stops trading before its month starts, while cargoes of
 
 A fetched price outside its sanity bounds is dropped and the manual level in `data/market_inputs.csv` takes over. Petcoke and RINs have no public feed and are typed in by hand. Any manual price older than ten days is flagged on the page.
 
-Regulatory inputs are taken from the texts and computed, not guessed. That means the EU anti-dumping and countervailing duty on Chinese hot-rolled coil (Regulations 2023/1122 and 2023/1123), CBAM certificates per tonne (Implementing Regulation 2025/2621) priced at the live EUA, the US import duty on gasoline and distillate, and the EPA renewable fuel standards for 2026 and 2027.
+Regulatory inputs are taken from the texts and computed, not guessed. That means the EU anti-dumping and countervailing duty on Chinese hot-rolled coil (Regulations 2023/1122 and 2023/1123), CBAM certificates per tonne (Implementing Regulations 2025/2620 and 2025/2621) priced at the live EUA, the US import duty on gasoline and distillate, and the EPA renewable fuel standards for 2026 and 2027. The CBAM rates and the US tariff on copper step up every 1 January, so the model takes those of the day the cargo lands.
 
 ### Supply and demand
 
@@ -95,12 +98,22 @@ The page reads each market three ways and keeps them apart, because they do not 
 - **Physical flows** are measured. IMF PortWatch estimates from AIS and draught how many tonnes each ship class loads and discharges in a port. `arb/flows.py` groups ports by the trade they are known for, so dry bulk leaving Port Hedland reads as iron ore supply and dry bulk landing at Mundra as Indian coal demand, and compares the last four weeks with the same weeks a year earlier. It does not know the cargo, and it does not see a ship that sails with its transponder off, which is why Gulf and Russian loadings are labelled as seen by AIS. The EIA weekly reports give US stocks, production, trade, refinery runs and gas storage. Both are fetched without a key and kept in `data/`, so a failed fetch leaves the last reading.
 - **Dated facts** are typed by hand into `data/balance.json`, each with its source and link, under Supply, Demand, Stocks and Watch. The state of a market, tight or long, is a judgment written with them. The daily run does not touch them, and the page says how old they are once they pass ten days. A test checks that every curve, port group, route and rate the file names still exists, and that the prose keeps to the site's punctuation.
 
+### News
+
+An arrow says what a piece of news should do to a price if nothing else moves. Direct news is about the market itself. Indirect news reaches it through one link of the chain, such as crude into diesel, gas into power and power into aluminium, or a closed strait into freight.
+
+- **Events** are typed in `data/news.json`. Each one has its source, its link, the prices it pushes and one sentence that says why. An event leaves the page after four weeks. The daily run does not touch the file, and the page says how old it is once it passes ten days.
+- **Headlines** come from the public RSS feeds of the trade press, listed in `arb/news.py`. Only the title, the link, the source and the date are kept, for ten days, in `data/news_feed.json`. A feed that fails leaves its older headlines.
+- **The rule** splits a title into clauses, looks for the subject, then for a move and the noun it applies to. Output that falls lifts a price and stocks that rise weigh on it. A title that does not say both is dropped, as are company news, tariffs, forecasts for 2029 and later, and the daily levels of the Baltic indices, which are licensed. `tests/fixtures/headlines.csv` holds real titles with the reading a trader would give.
+- **The chain** is the `CHAIN` table in `arb/news.py`. It does not pass a push on twice. Steel output that falls lifts steel and weighs on iron ore, so some links follow the activity and not the price.
+
 ### Atlas
 
 The atlas is a snapshot of 30 December 2026, not a daily page. The daily run copies the `atlas/` folder and does not touch its data.
 
 - **Trades.** Tonnes and values between countries in 2025 are a small extract of UN Comtrade, read through its free public API and credited on the page. The importer comes first and the exporter fills in when the importer does not publish. Pipeline gas, coking coal and a few hidden trades, such as Iranian oil to China, come from operators, national statistics and the press.
 - **Ships and ports.** Each route carries the ship class, the ports, the reason for that ship and its sources. It is marked documented when a source gives the ship, the cargo size or the limit of the terminal, and deduced otherwise. A doubtful customs figure says so on its sheet.
+- **Main routes.** Each map opens on the 12 largest routes of every product. A button draws all of them and a slider goes from 3 routes a product to the full set. The header of each product gives the smallest tonnage drawn.
 - **Freight.** The voyage model is the one of this site, with the hire printed in the free weekly reports of 18 December 2026. On C3 it lands at 34.9 $/t against 35.3 published, on C5 at 13.2 against 15.1.
 - **Files.** One JSON file per commodity in `atlas/data/`, with the texts of the page, the events of 2026, the routes and the lines of the map. `tests/test_atlas.py` checks that they hold together. To open the page on a computer it needs a local server, for example `python -m http.server` in the folder.
 
@@ -135,11 +148,11 @@ The codes in use are the Baltic tanker routes and C3/C5, the Capesize 5TC FFA, P
 ```
 pip install -r requirements-dev.txt
 pytest
-python run.py                        # fetch prices, PortWatch and the EIA, update history, build site/
+python run.py                        # fetch prices, PortWatch, the EIA and headlines, update history, build site/
 python run.py --prices-file tests/fixtures/prices_2026-11-12.json --no-history
 ```
 
-`.github/workflows/daily.yml` does the same on weekdays at 06:40 UTC. It runs the tests, builds, commits the history, the PortWatch and EIA data and the settled contracts, and deploys to GitHub Pages.
+`.github/workflows/daily.yml` does the same every weekday. It runs the tests, builds, commits the history, the PortWatch and EIA data, the headlines and the settled contracts, and deploys to GitHub Pages. GitHub starts scheduled runs hours late, so the workflow is called several times over the evening and the night. `tools/due.sh` lets the first one after midnight UTC do the work and stops the others.
 
 ## Limits
 
@@ -149,6 +162,8 @@ python run.py --prices-file tests/fixtures/prices_2026-11-12.json --no-history
 - The 30 days between the deal and loading are one assumption for every commodity.
 - There are no vessel positions, fixture lists or port line-ups, so nothing on how many ships are open in a loading area.
 - The supply and demand page builds no balance sheet and forecasts nothing in barrels or tonnes. Its port flows are estimates by port, not by cargo, and its dated facts go stale until someone rewrites them.
+- The news rule reads titles and not articles, so an arrow can be wrong. It does not know what is already in the price.
+- Tariffs and duties are typed by hand. A new one has to be entered the day it is signed, or the arb it shuts stays open on the page.
 - Default TCEs are rough. In a stressed market like the 2026 Hormuz crisis they can be far off, which is what the rate overrides are for.
 - Terminal fees, the cost of bringing coil to a ship, the discounts on imported coil and on South African coal in Japan, and the dry bulk handling loss are assumptions.
 - Quality is not priced. That covers Brazilian 65% ore, coal sulphur and ash, and petcoke sulphur.
