@@ -81,6 +81,30 @@ def test_the_events_point_to_routes_and_sources(chain):
         assert n["src"] and n["d"].startswith("2026"), n["id"]
 
 
+def test_every_mine_and_plant_has_a_place_a_number_and_a_source():
+    book = json.loads((DATA / "sites.json").read_text(encoding="utf-8"))
+    kinds, count = {"mine", "field", "plant", "lng_in", "lng_out"}, len(book["words"])
+    assert set(book["sites"]) == set(CHAINS) - {"freight"}
+    for chain, sites in book["sites"].items():
+        stages = {s["k"] for s in load(chain)["page"]["st"]}
+        ids = [s["i"] for s in sites]
+        assert len(ids) == len(set(ids)) and all(re.fullmatch(r"[a-z0-9-]+", i) for i in ids), chain
+        for s in sites:
+            assert s["k"] in kinds and s["s"] and set(s["s"]) <= stages, s["i"]
+            assert -180 <= s["x"] <= 180 and -60 <= s["y"] <= 80 and re.fullmatch(r"[A-Z]{2}", s["c"]), s["i"]
+            assert s["q"] >= 0 and 0 <= s["z"] <= 1 and 0 <= s.get("w", 0) < 0.5, s["i"]
+            assert max(s["nm"], s["un"], s.get("wn", 0)) < count, s["i"]
+            assert s["src"] and all(url.startswith("http") for _, _, url in s["src"]), s["i"]
+            for text in words([s["n"], s.get("op", ""), s.get("t", "")]):
+                assert not re.search(r"[:;—–]", text), text
+
+
+@pytest.mark.parametrize("chain", [c for c in CHAINS if c != "alloys"])
+def test_no_trade_is_larger_than_what_the_world_makes(chain):
+    shares = [(r["id"], r["w"]) for r in load(chain)["routes"] if r.get("w") is not None]
+    assert shares and all(0 <= w < 0.6 for _, w in shares), max(shares, key=lambda x: x[1])
+
+
 def test_the_index_matches_the_routes():
     rows = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
     known = {(c, r["id"]) for c in CHAINS if c != "freight" for r in load(c)["routes"]}
