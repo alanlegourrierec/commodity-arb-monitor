@@ -1,6 +1,6 @@
 {
  "fetched": "2026-12-31",
- "feeds": 15,
+ "feeds": 14,
  "items": [
   {
    "title": "U.S. Rig Count Posts First Annual Gain Since 2022",
@@ -24,6 +24,12 @@
    "title": "Italian rebar consumption hits highest level since 2012",
    "url": "https://eurometal.net/italian-rebar-consumption-hits-highest-level-since-2012/",
    "source": "Eurometal",
+   "date": "2026-12-31"
+  },
+  {
+   "title": "China’s LNG Imports Set For Eight-Year Low as War Curbs Demand",
+   "url": "https://gcaptain.com/chinas-lng-imports-set-for-eight-year-low-as-war-curbs-demand/",
+   "source": "gCaptain",
    "date": "2026-12-31"
   },
   {
