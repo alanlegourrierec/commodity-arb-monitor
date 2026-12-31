@@ -8,10 +8,10 @@
    "chain": "oil",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply fell back in November as attacks on tankers cut Gulf exports. Stocks on land are being rebuilt and are still far below their level before the war.",
+   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply fell in November as attacks cut output, mostly in the Gulf, then exports from the Middle East rose to their highest of the war in December. Stocks on land are being rebuilt and are still far below their level before the war.",
    "supply": [
     1,
-    "Attacks on tankers cut Gulf exports"
+    "World supply fell by 2.3 mb/d in November"
    ],
    "demand": [
     -1,
@@ -31,7 +31,7 @@
     "US_GULF",
     "RUSSIA_WEST"
    ],
-   "flows_note": "Only ships that keep their signal on are counted. The IEA puts Gulf exports at 74% of their level before the war, so most of that oil sails unseen.",
+   "flows_note": "Only ships that keep their signal on are counted. The IEA put Gulf exports 28% below their level before the war in November, so most of that oil sails unseen.",
    "weekly": [
     "crude_stocks",
     "cushing",
@@ -53,9 +53,9 @@
       "url": "https://www.greenbuildingafrica.co.za/oil-supply-slides-as-attacks-cloud-recovery-outlook-iea-reports/"
      },
      {
-      "text": "Saudi exports through the Red Sea fell under the Houthi embargo. That is the drop in the Yanbu and Fujairah line of the chart from late July.",
-      "source": "BIMCO, Aug 2026",
-      "url": "https://cyprusshippingnews.com/2026/08/31/export-disruptions-increasingly-hurting-tanker-demand-bimcos-tanker-shipping-market-overview-outlook-august-2026-is-out/"
+      "text": "Saudi crude loadings in the Red Sea averaged 2.0 mb/d in the first half of December, half of their peak of June.",
+      "source": "Signal Ocean via AJOT, Dec 2026",
+      "url": "https://www.ajot.com/news/signal-ocean-weekly-tanker-market-monitor-weeks-49-51"
      }
     ],
     "Demand": [
@@ -73,20 +73,20 @@
      },
      {
       "text": "Governments had released 349 Mbbl of reserves by mid November, with 71 Mbbl still to come by the end of February.",
-      "source": "IEA, 13 Nov 2026",
+      "source": "IEA via Energy News Beat, 14 Nov 2026",
       "url": "https://energynewsbeat.co/crude-oil/oil-swings-back-to-surplus-diesel-doesnt/"
      }
     ],
     "Watch": [
      {
-      "text": "Brent settled at 90.80 $/bbl on 24 December, up 0.9% on the week, after 95.44 on 27 November. Its low of the month was 83.17 on 15 December.",
-      "source": "Global Oil Shock, 25 Dec 2026",
-      "url": "https://globaloilshock.com/en/news/brent-crude-price-tanker-hit-jubail-ras-isa-25-december-2026/"
+      "text": "Brent settled at 84.32 $/bbl on 30 December. It was up 6% to about 89.50 the next day, as Washington weighed new strikes on Iran.",
+      "source": "EnergyNow, 31 Dec 2026",
+      "url": "https://energynow.com/2026/12/oil-prices-surge-more-than-6-as-potential-u-s-strikes-on-iran-fuel-supply-fears-on-final-trading-day-of-2026/"
      },
      {
-      "text": "Exports from seven Arab Gulf producers fell by 2.7 mb/d to 14 mb/d between 1 and 16 December on Vortexa's count, the lowest since August. Iraq lost the most.",
-      "source": "Vortexa via Enterprise, 22 Dec 2026",
-      "url": "https://enterpriseam.com/infrastructure/2026/12/22/gulf-oil-exports-slip-as-irans-attacks-reach-the-routes-around-hormuz"
+      "text": "The counts do not agree on December. Kpler sees 23.8 mb/d of crude and fuel leaving the Middle East, the most since the war began. Vortexa sees a little less than in November, at about 90% of the level before the war.",
+      "source": "Bloomberg via gCaptain, 30 Dec 2026",
+      "url": "https://gcaptain.com/vast-network-of-gulf-oil-transfers-shifts-to-evade-iran-attacks/"
      },
      {
       "text": "Iran said on 25 December that Hormuz reopens only once the US stops its attacks and the war ends. Flows averaged 11.9 mb/d in the week to 22 December, about 70% of pre-war.",
@@ -155,15 +155,15 @@
       "url": "https://www.spglobal.com/energy/en/news-research/latest-news/crude-oil/121826-commodities-2027-european-diesel-market-faces-further-supply-risks"
      },
      {
-      "text": "US retail diesel averaged 4.95 $/gal on 26 December, against 5.70 a month earlier and 3.58 a year earlier.",
-      "source": "AAA, 26 Dec 2026",
-      "url": "https://gasprices.aaa.com/?state=us"
+      "text": "US retail diesel averaged 4.95 $/gal on 26 December, against 5.72 a month earlier and 3.58 a year earlier.",
+      "source": "AAA via Energy News Beat, 26 Dec 2026",
+      "url": "https://energynewsbeat.co/crude-oil/christmas-gas-prices-are-up-about-50-cents-a-gallon-from-last-year-aaa-data-show/"
      }
     ],
     "Stocks": [
      {
-      "text": "US distillate stocks rose 1.7 Mbbl to 115.0 Mbbl in the week to 18 December. That is 9.4 Mbbl more than four weeks earlier.",
-      "source": "EIA, 23 Dec 2026",
+      "text": "US distillate stocks rose 4.4 Mbbl to 119.4 Mbbl in the week to 25 December. That is 12.6 Mbbl more than four weeks earlier and 4.3 Mbbl less than a year earlier.",
+      "source": "EIA, 30 Dec 2026",
       "url": "https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm"
      },
      {
@@ -219,9 +219,9 @@
    "facts": {
     "Supply": [
      {
-      "text": "US refineries ran 17.5 mb/d of crude in the week to 18 December, at 98.2% of capacity. Every extra barrel run for diesel makes gasoline too.",
-      "source": "EIA via Oil & Gas 360, 23 Dec 2026",
-      "url": "https://www.oilandgas360.com/crude-inventories-12-18/"
+      "text": "US refineries ran 17.3 mb/d of crude in the week to 25 December, at 97.3% of capacity. Every barrel run for diesel makes gasoline too.",
+      "source": "EIA via Oil & Gas Journal, 30 Dec 2026",
+      "url": "https://www.ogj.com/general-interest/economics-markets/news/55427669/eia-us-refinery-rates-fall-225000-b-d"
      },
      {
       "text": "ARA gasoline stocks fell 4.2% on the week to 959 kt on 24 December.",
@@ -231,9 +231,9 @@
     ],
     "Demand": [
      {
-      "text": "US gasoline demand averaged 8.6 mb/d over the four weeks to 18 December, down 0.8% on the year.",
-      "source": "EIA via Oil & Gas 360, 23 Dec 2026",
-      "url": "https://www.oilandgas360.com/crude-inventories-12-18/"
+      "text": "US gasoline demand averaged 8.6 mb/d over the four weeks to 25 December, down 1.4% on the year.",
+      "source": "EIA via Oil & Gas Journal, 30 Dec 2026",
+      "url": "https://www.ogj.com/general-interest/economics-markets/news/55427669/eia-us-refinery-rates-fall-225000-b-d"
      },
      {
       "text": "Gasoline margins have weakened sharply in Europe and Asia as stocks recovered. Some Asian refiners are weighing output cuts from January.",
@@ -242,14 +242,14 @@
      },
      {
       "text": "Regular gasoline averaged 3.35 $/gal at the pump on 26 December, against 2.85 a year earlier.",
-      "source": "AAA, 26 Dec 2026",
-      "url": "https://gasprices.aaa.com/?state=us"
+      "source": "AAA via Energy News Beat, 26 Dec 2026",
+      "url": "https://energynewsbeat.co/crude-oil/christmas-gas-prices-are-up-about-50-cents-a-gallon-from-last-year-aaa-data-show/"
      }
     ],
     "Stocks": [
      {
-      "text": "US gasoline stocks rose 0.9 Mbbl to 227.2 Mbbl in the week to 18 December. That is 9.5 Mbbl more than four weeks earlier.",
-      "source": "EIA, 23 Dec 2026",
+      "text": "US gasoline stocks fell 0.5 Mbbl to 226.8 Mbbl in the week to 25 December. That is 7.9 Mbbl more than four weeks earlier and 3% less than a year earlier.",
+      "source": "EIA, 30 Dec 2026",
       "url": "https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm"
      }
     ]
@@ -262,14 +262,14 @@
    "chain": "gas",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Europe is in winter with storage about 19 points under normal, and Qatar still ships far less than before the war. Prices fell for six weeks before Christmas on record LNG arrivals. The US has too much gas at home, which is why it ships so much.",
+   "read": "Europe is in winter with storage about 19 points under normal, and Qatar still ships far less than before the war. Prices were near a four-month low before Christmas because US cargoes keep coming. LNG plants in the US take more gas than ever.",
    "supply": [
     1,
     "Qatar still ships far less LNG"
    ],
    "demand": [
     1,
-    "Europe imports a record in December"
+    "Europe is on course for a record in December"
    ],
    "stocks": [
     1,
@@ -295,9 +295,9 @@
       "url": "https://egyptoil-gas.com/news/qatarenergy-extends-force-majeure-on-13-lng-shipments-to-edison/"
      },
      {
-      "text": "Two trains at Ras Laffan were hit in March. That takes out 12.8 Mt a year, about 17% of Qatar's capacity, for three to five years.",
-      "source": "Enterprise, 12 Oct 2026",
-      "url": "https://enterpriseam.com/logistics/2026/10/12/qatarenergy-is-lining-up-new-lng-capacity-and-a-dozen-empty-carriers-as-hormuz-traffic-picks-up/"
+      "text": "Two of the 14 trains at Ras Laffan were damaged in March. They make 17% of the LNG of Qatar and stay shut until mid to late 2029.",
+      "source": "Euronews, 16 Dec 2026",
+      "url": "https://euronews.com/2026/12/16/qatar-appears-to-restart-nearly-all-undamaged-lng-units-as-another-tanker-is-hit-in-hormuz"
      },
      {
       "text": "Qatar had loaded 40 LNG cargoes in December by the 23rd, against 44 in all of November.",
@@ -331,9 +331,9 @@
       "url": "https://www.aa.com.tr/en/energy/natural-gas/european-gas-prices-hit-four-month-low-on-easing-iran-tensions/61718"
      },
      {
-      "text": "Satellites have seen activity at ten trains at Ras Laffan since mid December, against eleven at the start of the month.",
-      "source": "oEnergetice, 23 Dec 2026",
-      "url": "https://oenergetice.cz/en/natural-gas/qatar-keeps-lng-exports-flowing-despite-escalating-attacks-retired-tankers-originally-slated-for-scrapping-are-also-helping"
+      "text": "Satellites saw activity at 11 of the 12 trains of Ras Laffan that can run on 14 December, the most since the attacks of March.",
+      "source": "Oil & Gas Journal, 15 Dec 2026",
+      "url": "https://www.ogj.com/general-interest/economics-markets/news/55425289/qatar-lng-recovery-strong-european-imports-improve-gas-supply-outlook"
      },
      {
       "text": "The EU bans Russian LNG under long-term contracts from 1 January.",
@@ -354,14 +354,14 @@
    "chain": "coal",
    "state": "Tight in Asia",
    "tone": "tight",
-   "read": "Indonesia ships about a tenth less than last year and China mines less. India has rebuilt its stocks and buys less. Coal is also the cheap fuel while gas costs what it does.",
+   "read": "Indonesia ships about a tenth less than last year and China mines less. India has rebuilt its stocks and buys less, China too, while Korea buys more. The loss of LNG from Hormuz makes gas dear and lifts world coal use to a record.",
    "supply": [
     1,
     "Indonesia exports 11% less, China mines less"
    ],
    "demand": [
     -1,
-    "India, China and Korea buy less"
+    "India and China import less, Korea more"
    ],
    "stocks": [
     -1,
@@ -401,12 +401,12 @@
     ],
     "Demand": [
      {
-      "text": "The IEA expects India to import 158 Mt of thermal coal this year, 8 Mt less than last year.",
+      "text": "The IEA expects India to import 158 Mt of thermal coal this year, 8 Mt less than last year, and China 293 Mt by sea, against 331. Imports of Korea should grow by 13%.",
       "source": "IEA, 17 Dec 2026",
       "url": "https://www.iea.org/reports/coal-2026/trade"
      },
      {
-      "text": "South Korea imported 8.95 Mt of coal of all kinds in November, 7% less than a year earlier.",
+      "text": "South Korea imported 8.95 Mt of coal of all kinds in November, 7% less than a year earlier. Over the year so far it is ahead of 2025.",
       "source": "Mysteel, 24 Dec 2026",
       "url": "https://www.mysteel.net/news/5154732-south-koreas-nov-coal-imports-slide-yet-cumulative-inflows-outpace-last-yr"
      },
@@ -414,6 +414,11 @@
       "text": "China took 14.62 Mt of coal from Indonesia in November, down 28% on the year. It took 9.15 Mt from Australia, after 9.92 Mt in October.",
       "source": "Reuters via Indonesian Mining Association, 21 Dec 2026",
       "url": "https://ima-api.org/chinas-coal-imports-from-australia-and-russia-fall-in-november-from-recent-highs/"
+     },
+     {
+      "text": "The IEA sees the world burning a record 8.9 Bt of coal in 2026, 65 Mt more than in 2025, as the loss of LNG from Hormuz drives energy prices up.",
+      "source": "IEA via Safety4Sea, 22 Dec 2026",
+      "url": "https://safety4sea.com/iea-hormuz-crisis-pushes-global-coal-demand-to-record-levels/"
      }
     ],
     "Watch": [
@@ -448,7 +453,7 @@
    ],
    "stocks": [
     -1,
-    "159 Mt in Chinese ports, and rising"
+    "160 Mt in Chinese ports, and rising"
    ],
    "curves": [
     "IRON_ORE_62"
@@ -479,14 +484,14 @@
     ],
     "Demand": [
      {
-      "text": "China imported 105.7 Mt in October, down 5.0% on the year, and 1,060.6 Mt in ten months, up 3.1%.",
-      "source": "Chinese customs via SMM, 13 Nov 2026",
-      "url": "https://news.metal.com/newscontent/K3474JV2GCUJIRVEAJC2ZHHP4KK56QNMWKDLGVY-smm-iron-ore-import-analysis-oct-imports-down-379-mom-turn-lower-yoy-nov-arrivals-recover-imports-may-rebound"
+      "text": "China imported 109.8 Mt in November and 1,170.2 Mt in eleven months, up 2.8% on the year.",
+      "source": "Chinese customs via SMM, 8 Dec 2026",
+      "url": "https://www.hellenicshippingnews.com/wp-content/uploads/2026/12/io20261208-en.pdf"
      },
      {
-      "text": "Chinese blast furnaces made 2.307 Mt of iron a day on 23 December, against 2.336 a month earlier.",
-      "source": "SMM, 23 Dec 2026",
-      "url": "https://news.metal.com/newscontent/NXKOJK37AQG3TDKCVJDPJB37IGPLFZH52VNCO3Q-smm-blast-furnace-operating-rate-maintenance-significantly-increases-hot-metal-production-declines-notably"
+      "text": "Chinese blast furnaces made 2.286 Mt of iron a day in the last week of December, 0.9% less than a week earlier.",
+      "source": "SMM, 30 Dec 2026",
+      "url": "https://news.metal.com/newscontent/XT2DTXIBV6ZCGM43LVZ3X34NQHYGCDAWGYSZFTY-smm-blast-furnace-operating-rate-steel-mill-losses-impact-hot-metal-production-continues-to-decline"
      },
      {
       "text": "China made 67.88 Mt of crude steel in November, down 2.9% on the year, and 864.01 Mt in eleven months, down 3.1%.",
@@ -496,9 +501,9 @@
     ],
     "Stocks": [
      {
-      "text": "Stocks at 35 Chinese ports were 159.03 Mt on 25 December, up 2.32 Mt on the week and 5.6 Mt in four weeks.",
-      "source": "SMM, 25 Dec 2026",
-      "url": "https://news.metal.com/en/newscontent/YE5JMB3JXUMFEBEY2TSV6BJ6OB23SJIZF5DYA3I-smm-iron-ore-daily-review-port-inventories-continue-to-accumulate-pressuring-iron-ore-prices-to-move-sideways"
+      "text": "Stocks of imported ore at 35 Chinese ports rose above 160 Mt in the last week of December, from 156 Mt at the start of the month.",
+      "source": "SMM, 31 Dec 2026",
+      "url": "https://news.metal.com/newscontent/LJJV4BV3MQD4TSZHAODM2FEKIKSVREWF4PHDBLQ-smm-analysis-supply-demand-looseness-pressures-iron-ore-prices-which-remain-weak-under-pressure"
      }
     ],
     "Watch": [
@@ -517,7 +522,7 @@
    "chain": "steel",
    "state": "Tight",
    "tone": "tight",
-   "read": "China lost supply at home and now buys Australian coal that used to go to India.",
+   "read": "China lost supply at home and now buys twice as much Australian coal, while India takes less.",
    "supply": [
     1,
     "Mine cuts in Shanxi, trucks stuck in Mongolia"
@@ -559,9 +564,9 @@
       "url": "https://cyprusshippingnews.com/2026/11/27/china-drives-australias-coking-coal-export-growth-but-can-demand-hold/"
      },
      {
-      "text": "India took 27.94 Mt in ten months, down 14.6%, and its share of Australian exports fell from 27% to 22%.",
-      "source": "GMK Center, 4 Nov 2026",
-      "url": "https://gmk.center/en/news/australia-increased-coking-coal-exports-by-1-8-y-y-in-october/"
+      "text": "India took 2.0 Mt less Australian coking coal in the year to 24 November, a fall of 6.1%.",
+      "source": "Signal Ocean, 27 Nov 2026",
+      "url": "https://cyprusshippingnews.com/2026/11/27/china-drives-australias-coking-coal-export-growth-but-can-demand-hold/"
      },
      {
       "text": "China imported 12.64 Mt of coking coal in October, up 19.3% on the year, and 119.67 Mt in ten months, up 27.1%.",
@@ -602,7 +607,7 @@
    "facts": {
     "Supply": [
      {
-      "text": "China exported 106.2 Mt of steel in eleven months, down 1.4% on the year. November alone was 10.72 Mt, up 7.4%.",
+      "text": "China exported 106.2 Mt of finished steel in eleven months, down 1.4% on the year. November alone was 10.72 Mt, up 7.4%.",
       "source": "Chinese customs via GMK Center, 24 Dec 2026",
       "url": "https://gmk.center/en/news/cisa-forecasts-a-decline-in-china-s-steel-demand-over-the-next-decade/"
      },
@@ -614,8 +619,8 @@
     ],
     "Demand": [
      {
-      "text": "US coil reached 1,493 $/st on 24 December, its highest since April 2022.",
-      "source": "Trading Economics, 24 Dec 2026",
+      "text": "US coil was at 1,490 $/st on 31 December, about its highest since April 2022.",
+      "source": "Trading Economics, 31 Dec 2026",
       "url": "https://tradingeconomics.com/commodity/hrc-steel"
      },
      {
@@ -643,9 +648,9 @@
     ],
     "Watch": [
      {
-      "text": "The EU plans to restrict scrap exports to non-OECD countries from May 2027.",
-      "source": "GMK Center, 11 Nov 2026",
-      "url": "https://gmk.center/en/news/average-hms-1-2-scrap-prices-in-turkey-fell-by-4-t-in-october/"
+      "text": "From 21 May 2027 scrap from the EU can leave the OECD only for approved countries. India, Pakistan, Egypt and Morocco are on the list for steel scrap. Bangladesh and Vietnam are not.",
+      "source": "Eurometal, 18 Dec 2026",
+      "url": "https://eurometal.net/eu-approves-ferrous-scrap-exports-to-11-non-oecd-countries/"
      },
      {
       "text": "The EU put anti-dumping duties of up to 27.9% on cold-rolled steel from India, Japan, Taiwan, Turkey and Vietnam from 17 November.",
@@ -662,14 +667,14 @@
    "chain": "alloys",
    "state": "Long",
    "tone": "long",
-   "read": "Southern Africa ships more chrome than ever, because its own smelters cannot pay for power. Stocks in China are high and starting to fall. Zimbabwe closes its door on 1 January.",
+   "read": "Southern Africa ships more chrome than ever, because its own smelters cannot pay for power. Stocks in China are high and starting to fall. Zimbabwe stops exports of concentrates too on 1 January.",
    "supply": [
     -1,
     "Record chrome shipments from southern Africa"
    ],
    "demand": [
-    -1,
-    "China bought 5% less chrome in November"
+    0,
+    "China took 5% less chrome ore in November, but more alloy"
    ],
    "stocks": [
     -1,
@@ -683,7 +688,7 @@
       "url": "https://splash247.com/south-africas-smelter-crisis-fuels-record-chrome-ore-trades/"
      },
      {
-      "text": "South Africa shipped a record 26.2 Mt of manganese ore in 2025, about 10 Mt of it by road.",
+      "text": "South Africa shipped about 26 Mt of manganese ore in 2025, about 10 Mt of it by road.",
       "source": "Engineering News, from Reuters, 25 Sep 2026",
       "url": "https://www.engineeringnews.co.za/article/south-africas-transnet-begins-process-to-expand-manganese-export-capacity-2026-09-25"
      }
@@ -692,7 +697,7 @@
      {
       "text": "China imported about 2.29 Mt of chrome ore in November, 4.9% less than in October.",
       "source": "SMM, 21 Dec 2026",
-      "url": "https://news.metal.com/newscontent/ITH5T4P5IDKKLWHSTIX4J3RZEPF6EILCAAAHOOY-smm-chromium-flash-china-november-hc-fecr-imports-surge-608-mom-to-242941-t-south-africa-edges-past-kazakhstan"
+      "url": "https://news.metal.com/newscontent/RMXSENHMF3QVMESJKH7KDNPBWE5LBSZLZCEFFOA-smm-chromium-flash-china-november-chrome-ore-imports-fall-49-mom-to-229-mt-turkey-shipments-jump-719"
      },
      {
       "text": "China imported about 243,000 t of high carbon ferrochrome in November, the most since at least June. South Africa sent 90,000 t.",
@@ -714,7 +719,7 @@
       "url": "https://news.metal.com/newscontent/NGUPRQDSD4KF5QYZJQVZ4TV5RZBWQAWLYDLR35Y-smm-chromium-flash-zimbabwe-chrome-producers-form-interim-committee-ahead-of-january-2027-export-ban"
      },
      {
-      "text": "Fewer than a dozen of the 66 ferrochrome furnaces of South Africa were running in October, because power costs too much.",
+      "text": "Fewer than a dozen of the 66 ferrochrome smelters of South Africa were running in October, because power costs too much.",
       "source": "Splash247, 11 Dec 2026",
       "url": "https://splash247.com/south-africas-smelter-crisis-fuels-record-chrome-ore-trades/"
      }
@@ -728,10 +733,10 @@
    "chain": "copper",
    "state": "In the wrong place",
    "tone": "mixed",
-   "read": "There is enough copper in the world and it sits in the wrong place. Most visible stock is in the US, while China pays a near record premium to import. The US tariff of 1 January freezes the copper that is already there.",
+   "read": "There is enough copper in the world and it sits in the wrong place. Most visible stock is in the US, while China pays a near record premium to import. The US tariff of 1 January is likely to keep that copper in the US.",
    "supply": [
     1,
-    "Grasberg at two thirds, Chile down 8%"
+    "Grasberg at two thirds, Chile seen down 8%"
    ],
    "demand": [
     1,
@@ -759,8 +764,8 @@
      },
      {
       "text": "Anglo American keeps its Los Bronces mine in Chile shut for 15 business days from 24 December. It made 164,600 t of copper in 2025.",
-      "source": "The Northern Miner, 24 Dec 2026",
-      "url": "https://www.northernminer.com/news/anglo-extends-los-bronces-halt-for-15-business-days/1003903895/"
+      "source": "Business Day, 24 Dec 2026",
+      "url": "https://www.businessday.co.za/companies/earnings/2026-12-24-anglo-extends-suspension-of-los-bronces-copper-mine-operations/"
      }
     ],
     "Demand": [
@@ -777,8 +782,8 @@
     ],
     "Stocks": [
      {
-      "text": "LME stocks were 349,800 t on 23 December, up from 341,700 t a week earlier.",
-      "source": "LME via Westmetall, 23 Dec 2026",
+      "text": "LME stocks were 350,525 t on 30 December, up from 334,325 t on the 14th.",
+      "source": "LME via Westmetall, 30 Dec 2026",
       "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Cu_cash"
      },
      {
@@ -794,9 +799,9 @@
       "url": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/"
      },
      {
-      "text": "On the morning of 31 December copper was up 16% on COMEX and 8% on the LME, which touched 13,029.50 $/t. COMEX stood about 1,000 $/t over the LME, half of what the tariff costs.",
-      "source": "SMM, 31 Dec 2026",
-      "url": "https://news.metal.com/newscontent/2OULCWSOKGYUVKGTKXQA5TZRBF2NX3UXC4VNTKA-smm-copper-us-refined-copper-tariffs-drive-comex%E2%80%93lme-spread-wider-reshaping-global-copper-trade-flows"
+      "text": "On 31 December copper rose as much as 18.6% on COMEX and 9% on the LME, then gave a part back. At midday in London the gains were 9% and 1%, and COMEX stood 8.6% above the LME, a little over half of the tariff.",
+      "source": "Reuters via Business Recorder, 31 Dec 2026",
+      "url": "https://www.brecorder.com/news/40456191/copper-surges-on-trump-tariffs-as-more-metal-due-to-move-to-us"
      }
     ]
    }
@@ -808,10 +813,10 @@
    "chain": "aluminium",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Gulf smelters are coming back, but a good part of their output is still missing. Premiums have dropped in the US and Europe, and the squeeze on the LME is fading.",
+   "read": "Gulf smelters are coming back, but a good part of their output is still missing. Premiums have dropped in the US and in Europe, and the squeeze on the LME is almost over.",
    "supply": [
     1,
-    "Gulf smelters made 30% less this year"
+    "Gulf smelters made 30% less in eleven months"
    ],
    "demand": [
     -1,
@@ -819,7 +824,7 @@
    ],
    "stocks": [
     0,
-    "224,000 t on the LME, the squeeze fades"
+    "222,000 t on the LME, the squeeze is almost over"
    ],
    "curves": [
     "LME_ALU"
@@ -852,16 +857,21 @@
       "text": "The US Midwest premium fell to 0.86 $/lb on 10 December, a 52-week low and 28% below its peak of late May.",
       "source": "CRU via AlCircle, 23 Dec 2026",
       "url": "https://www.alcircle.com/news/us-midwest-premium-falls-to-0-86-lb-despite-50-aluminium-tariff-122467"
+     },
+     {
+      "text": "The duty-paid premium in Rotterdam fell to 470 to 500 $/t on 13 November, from 540 to 570 three days earlier.",
+      "source": "Fastmarkets, 16 Nov 2026",
+      "url": "https://www.fastmarkets.com/insights/european-aluminium-premiums-falter-under-historic-backwardation/"
      }
     ],
     "Stocks": [
      {
-      "text": "LME stocks were 223,925 t on 23 December. Cash settled 101 $/t over three months, against 234.50 a week earlier.",
-      "source": "LME via Westmetall, 23 Dec 2026",
+      "text": "LME stocks were 221,975 t on 30 December. Cash settled 6 $/t over three months, against 234.50 two weeks earlier.",
+      "source": "LME via Westmetall, 30 Dec 2026",
       "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Al_cash"
      },
      {
-      "text": "The LME cut its daily cap on backwardation to 0.25% of the cash price on 24 December. It was its fourth step in a month against the squeeze.",
+      "text": "The LME halved its cap on one-day backwardation to 0.25% of the cash price on 24 December. It was its fourth step in a month against the squeeze.",
       "source": "AlCircle, 25 Dec 2026",
       "url": "https://www.alcircle.com/news/lme-halves-aluminium-tom-next-backwardation-cap-to-0-25-on-dec-24-122516"
      }
@@ -875,7 +885,7 @@
    "chain": "zinc",
    "state": "Zinc tight, lead long",
    "tone": "mixed",
-   "read": "Zinc is dear and lead is cheap. A Dutch smelter stops and Antamina treats copper ore instead, so zinc for delivery now costs more than zinc in three months. Lead fills the warehouses of Singapore.",
+   "read": "Zinc is tight and lead is plentiful. A Dutch smelter stops, Antamina treats copper ore instead, and zinc for delivery now costs more than zinc in three months. Lead still sits in Singapore, though LME stocks have halved since July.",
    "supply": [
     1,
     "Budel stops, Antamina turns to copper"
@@ -886,7 +896,7 @@
    ],
    "stocks": [
     0,
-    "139,000 t of zinc, 221,000 t of lead"
+    "131,500 t of zinc, 219,400 t of lead"
    ],
    "curves": [
     "LME_ZINC",
@@ -901,8 +911,8 @@
      },
      {
       "text": "Antamina made 54,000 t of zinc in the second quarter, against 142,000 a year earlier, because it treated mostly copper ore.",
-      "source": "Fastmarkets, 13 Jul 2026",
-      "url": "https://www.fastmarkets.com/insights/key-developments-zinc-concentrate-participants-are-watching-from-record-kipushi-output-to-korea-smelter-fire/"
+      "source": "Fastmarkets, 29 Jul 2026",
+      "url": "https://www.fastmarkets.com/insights/teck-antamina-shifts-to-copper-only-ore-in-q2-cuts-zinc-output-by-62/"
      },
      {
       "text": "Kipushi made a record 70,177 t of zinc in the second quarter and aims for 240,000 to 290,000 t this year.",
@@ -912,28 +922,33 @@
     ],
     "Demand": [
      {
-      "text": "China imported 4.81 Mt of zinc concentrate in eleven months, down 1.3%, and 1.24 Mt of lead concentrate, down 1.2%.",
+      "text": "China imported 4.81 Mt of zinc concentrate in eleven months, down 1.3% on the year.",
       "source": "SMM, from Chinese customs, 21 Dec 2026",
       "url": "https://news.metal.com/newscontent/5EC6T2SF6FHRD2EA6VD3X7Q3XF6BZWYBNG6MGJI-smelter-losses-on-production-widen-november-china-imported-zinc-concentrates-volume-below-expectations-smm-analysis"
+     },
+     {
+      "text": "China imported 1.24 Mt of lead concentrate in eleven months, down 1.2% on the year.",
+      "source": "SMM, from Chinese customs, 21 Dec 2026",
+      "url": "https://news.metal.com/newscontent/4NJQSUBJEIX6W6RUMZP75MV3QK74COC4Z6CIOZA-nov-lead-concentrate-imports-fall-both-mom-and-yoy-import-losses-widensmm-analysis"
      }
     ],
     "Stocks": [
      {
-      "text": "LME warehouses held 139,225 t of zinc on 24 December. Zinc for delivery now cost about 55 $ a tonne more than zinc in three months.",
-      "source": "SMM, morning meeting, Dec 2026",
-      "url": "https://news.metal.com/fr/newscontent/KWBA746MNZ623JM7BKGK6FI22AL5KDSHOBEDDTQ-le-d%C3%A9port-ex-chine-s%C3%A9largit-le-zinc-au-lme-poursuit-sa-hausse-compte-rendu-de-la-r%C3%A9union-matinale-smm"
+      "text": "LME warehouses held 131,500 t of zinc on 30 December, down from 147,500 t on the 14th. Zinc for delivery now cost 36 $ a tonne more than zinc in three months.",
+      "source": "LME via Westmetall, 30 Dec 2026",
+      "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Zn_cash"
      },
      {
-      "text": "LME lead stocks were 221,275 t on 24 December, after a jump of 171,175 t in two days in July.",
-      "source": "SMM, 28 Dec 2026",
-      "url": "https://news.metal.com/newscontent/NO5YINHP75OBFSKXSXQ3DGSYPNQOWM3BMMCVS6A-indias-lead-export-window-closes-southeast-asia-faces-potential-shortage-risk-smm-analysis"
+      "text": "LME lead stocks were 219,400 t on 30 December, after a peak of 456,575 t on 15 July.",
+      "source": "LME via Westmetall, 30 Dec 2026",
+      "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Pb_cash"
      }
     ],
     "Watch": [
      {
-      "text": "India sent 85% less lead to Singapore between July and October, as it sold more to China and at home.",
-      "source": "SMM, Dec 2026",
-      "url": "https://news.metal.com/newscontent/R6CDKH4VOP5IETBVDT7YF4IPSHNLHORNW5BZCPA-ex-china-enters-holiday-mode-lead-prices-will-move-around-chinas-fundamentals-smm-lead-morning-meeting-summary"
+      "text": "India sent 85% less refined lead to Singapore from July to October than a year earlier, because it sells better at home.",
+      "source": "SMM, 28 Dec 2026",
+      "url": "https://news.metal.com/newscontent/NO5YINHP75OBFSKXSXQ3DGSYPNQOWM3BMMCVS6A-indias-lead-export-window-closes-southeast-asia-faces-potential-shortage-risk-smm-analysis"
      }
     ]
    }
@@ -947,16 +962,16 @@
    "tone": "long",
    "read": "The world makes more nickel than it uses, so the price ends the year under 15,000 dollars. Indonesia answers with a smaller ore quota for 2027.",
    "supply": [
-    1,
-    "Indonesia plans a smaller ore quota"
+    -1,
+    "Output is 109,000 t above use in ten months"
    ],
    "demand": [
-    -1,
-    "109,000 t too much in ten months"
+    1,
+    "The world uses 4% more nickel"
    ],
    "stocks": [
     -1,
-    "260,000 t in exchange warehouses"
+    "251,500 t in LME warehouses"
    ],
    "curves": [
     "LME_NICKEL"
@@ -964,24 +979,29 @@
    "facts": {
     "Supply": [
      {
-      "text": "Indonesia speaks of an ore quota of 225 to 250 Mt for 2027. The quota of 2026 ended near 300 Mt.",
+      "text": "The Indonesian ministry speaks of an ore quota of 225 to 250 Mt for 2027.",
       "source": "The Star, from The Jakarta Post, 2 Dec 2026",
       "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/02/indonesia-to-slash-nickel-ore-quota-to-250-million-tonnes-next-year"
      },
      {
-      "text": "The Weda Bay mine, the largest in the world, had used all its quota of 12 Mt by the end of May.",
-      "source": "SMM, from Eramet, 11 Feb 2026",
-      "url": "https://news.metal.com/newscontent/103767194-SMM-Nickel-Flash-NewsPT-Weda-Bay-Nickels-2026-Quota-Slashed-to-12-Mwmt-Amid-Tightened-RKAB-Policy"
+      "text": "The quota of 2026 started at 260 to 270 Mt of ore and was raised to 290 to 300 Mt at the end of October.",
+      "source": "Indonesia Business Post, 30 Oct 2026",
+      "url": "https://indonesiabusinesspost.com/7711/energy-and-resources/energy-ministry-approves-raising-nickel-ore-quota-to-300mmt-for-the-rest-of-2026"
      },
      {
-      "text": "A shortage of sulphur made Huayou idle half of its Huafei plant from 1 May.",
+      "text": "The Weda Bay mine, the largest in the world, used up its first quota of 12 Mt and stopped in May. It started again in September.",
+      "source": "Reuters via Mining Weekly, 10 Sep 2026",
+      "url": "https://www.miningweekly.com/article/eramet-restarts-nickel-mine-in-indonesia-2026-09-10"
+     },
+     {
+      "text": "The high cost of sulphur made Huayou idle half of its Huafei plant from 1 May.",
       "source": "Argus Media, free news, 29 Apr 2026",
       "url": "https://www.argusmedia.com/en/news-and-insights/latest-market-news/2820208-indonesia-s-huafei-to-cut-mhp-output-on-sulphur-costs"
      }
     ],
     "Demand": [
      {
-      "text": "The world made 109,000 t more nickel than it used in the first ten months of 2026.",
+      "text": "The world made 109,000 t more nickel than it used in the first ten months of 2026, although use grew by 4%.",
       "source": "S&P Global, from the nickel study group, 18 Dec 2026",
       "url": "https://www.spglobal.com/energy/en/news-research/latest-news/metals/121826-global-nickel-market-achieved-109000-mt-surplus-jan-oct-insg"
      },
@@ -993,9 +1013,9 @@
     ],
     "Stocks": [
      {
-      "text": "Exchange stocks held 260,472 t on 23 December.",
-      "source": "The Vault Report, from LME data, 23 Dec 2026",
-      "url": "https://thevaultreport.com/lme/nickel/2026-12"
+      "text": "LME stocks were 251,532 t on 30 December, down from 286,470 t at the end of January.",
+      "source": "LME via Westmetall, 30 Dec 2026",
+      "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Ni_cash"
      }
     ],
     "Watch": [
@@ -1014,7 +1034,7 @@
    "chain": "cobalt",
    "state": "Tight",
    "tone": "tight",
-   "read": "DR Congo digs three quarters of the world's cobalt and has let none out since 30 November. The price of hydroxide in China almost doubled between October and mid December. More than half a year of output waits at the mines.",
+   "read": "DR Congo digs three quarters of the world's cobalt and has let none out since 30 November. The price of hydroxide in China rose by about 80% between early November and mid December. At the end of June CMOC alone held more than half a year of world output.",
    "supply": [
     1,
     "Congo blocks every export since 30 November"
@@ -1022,7 +1042,7 @@
    "demand": null,
    "stocks": [
     -1,
-    "168,000 t wait at the mines of CMOC"
+    "168,000 t held by CMOC at the end of June"
    ],
    "curves": [
     "LME_COBALT"
@@ -1040,25 +1060,23 @@
       "url": "https://www.ctvnews.ca/edmonton/article/sherritt-shutting-down-alberta-refinery-as-feed-from-moa-mine-in-cuba-runs-out/"
      }
     ],
-    "Demand": [
-     {
-      "text": "Hydroxide in China went from 10.50 $ a pound in October to 19 on 18 December, when refined cobalt was at 22.50.",
-      "source": "MeltValue, 18 Dec 2026",
-      "url": "https://meltvalue.com/cobalt-price-on/2026-12-18"
-     }
-    ],
     "Stocks": [
      {
-      "text": "CMOC produced 65,300 t in the first half and sold 5,700. Its stock reached 168,400 t, more than half a year of world output.",
+      "text": "CMOC produced 65,300 t in the first half and sold 5,700. Its stock reached 168,400 t at the end of June, more than half a year of world output.",
       "source": "SMM, half year reports of nine companies, on 10jqka, 8 Sep 2026",
       "url": "https://news.10jqka.com.cn/20260908/c679695961.shtml"
      }
     ],
     "Watch": [
      {
-      "text": "The first cobalt went to Lobito by rail in February. The train takes about seven days from Kolwezi, against 25 by truck to Durban.",
-      "source": "Trafigura, 9 Feb 2026",
-      "url": "https://www.trafigura.com/news-and-insights/press-releases/2026/egc-and-trafigura-ship-copper-and-cobalt-to-global-markets-via-the-lobito-atlantic-railway/"
+      "text": "The low price of cobalt hydroxide delivered to China went from 10.50 $ a pound on 2 November to 19 on 18 December.",
+      "source": "SMM, 21 Dec 2026",
+      "url": "https://news.metal.com/newscontent/CY3WZ4LKEX65F4RC5RZE5QTLFBORWJNSNRN575Q-smm-analysis-chinas-cobalt-hydrometallurgical-intermediate-product-imports-fell-27-mom-in-november-2026"
+     },
+     {
+      "text": "A first cargo of cobalt went to Lobito by rail in February. The train takes about seven days from Kolwezi, against 25 by truck to Durban.",
+      "source": "Fastmarkets, 12 Feb 2026",
+      "url": "https://www.fastmarkets.com/insights/entreprise-generale-du-cobalt-announces-shipments-to-swiss-traders/"
      }
     ]
    }
@@ -1070,25 +1088,28 @@
    "chain": "tin",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Tin costs more than last year because Indonesia ships less and changes its export rules. The price has slipped in December, and China sold more refined tin than it bought in November.",
+   "read": "Indonesia ships less and changes its export rules, and LME stocks are close to their lowest of the year. Even so the price ends the year a little under its level of last December, far from its peak of June.",
    "supply": [
     1,
-    "Indonesia ships 18% less"
+    "Indonesia shipped 9% less in ten months"
    ],
    "demand": [
-    -1,
-    "China sells more tin than it buys"
+    0,
+    "China sold more than it bought in November"
    ],
-   "stocks": null,
+   "stocks": [
+    1,
+    "3,100 t on the LME, against 9,000 in June"
+   ],
    "curves": [
     "LME_TIN"
    ],
    "facts": {
     "Supply": [
      {
-      "text": "Indonesia exported 3,970 t of refined tin in September, 18% less than a year earlier.",
-      "source": "The Oregon Group, from trade ministry data, 30 Oct 2026",
-      "url": "https://theoregongroup.com/latest-news/indonesia-refined-tin-exports-fall-18-september-2026/2/"
+      "text": "Indonesia exported 36,567 t of refined tin from January to October, 8.9% less than a year earlier.",
+      "source": "SMM, 29 Dec 2026",
+      "url": "https://news.metal.com/newscontent/A5RKSAHJEIWOJ77QMUPBXHXHXBOGARSVVNKKFLY-smm-analysis-tin-after-a-30-slide-wa-state-lags-indonesia-wavers-ai-premium-fades-whats-next-in-2027"
      },
      {
       "text": "China took 7,395 t of tin ore from Myanmar in August, three and a half times the level of a year earlier.",
@@ -1101,21 +1122,33 @@
       "text": "China exported 1,974 t of refined tin in November and imported 1,519.",
       "source": "SMM, from Chinese customs, 21 Dec 2026",
       "url": "https://news.metal.com/newscontent/SUDROZURXUJT624H7M6IOGTRKHGI4BSJJ7SIORY-gacc-chinas-nov-refined-tin-exports-up-132-yoy-breakdown-of-import-and-export-data"
-     },
+     }
+    ],
+    "Stocks": [
      {
-      "text": "The LME cash price was 41,290 $ a tonne on 17 December, against about 33,000 on average in 2025.",
-      "source": "MeltValue, LME official cash prices, 17 Dec 2026",
-      "url": "https://meltvalue.com/lme-prices-on/2026-12-17"
+      "text": "LME stocks were 3,095 t on 30 December, down from 9,025 t in mid June.",
+      "source": "LME via Westmetall, 30 Dec 2026",
+      "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Sn_cash"
      }
     ],
     "Watch": [
      {
-      "text": "Indonesia wants to ban exports that change ship in Singapore. The current rules hold until the end of December and new ones are expected in January.",
+      "text": "Three-month tin was at 39,645 $ a tonne in London on 29 December, about 4% under its level of the end of 2025.",
+      "source": "SMM, 29 Dec 2026",
+      "url": "https://news.metal.com/newscontent/A5RKSAHJEIWOJ77QMUPBXHXHXBOGARSVVNKKFLY-smm-analysis-tin-after-a-30-slide-wa-state-lags-indonesia-wavers-ai-premium-fades-whats-next-in-2027"
+     },
+     {
+      "text": "Indonesia wants to ban exports that change ship in Singapore. New rules are expected in January.",
       "source": "Indonesia Business Post, 10 Dec 2026",
       "url": "https://indonesiabusinesspost.com/8034/markets-and-finance/timah-urges-review-of-planned-ban-on-mineral-exports-via-singapore"
      },
      {
-      "text": "Alphamin will sell up to 3,600 t of tin a year from DR Congo to a new smelter in Virginia.",
+      "text": "An oral instruction of November had already stopped these cargoes and kept about 3,000 t of tin in a port of Bangka until early December.",
+      "source": "SMM, 29 Dec 2026",
+      "url": "https://news.metal.com/newscontent/A5RKSAHJEIWOJ77QMUPBXHXHXBOGARSVVNKKFLY-smm-analysis-tin-after-a-30-slide-wa-state-lags-indonesia-wavers-ai-premium-fades-whats-next-in-2027"
+     },
+     {
+      "text": "Alphamin has a preliminary deal to sell up to 3,600 t of tin a year from DR Congo to a smelter planned in Virginia.",
       "source": "SMM, 10 Nov 2026",
       "url": "https://news.metal.com/newscontent/MRCYMFOMTBABP3P2QDJNVFFH432YA7XKLMGN2WQ-alphamin-to-supply-up-to-3600-tonnes-of-congo-tin-to-new-us-smelter"
      }
@@ -1127,27 +1160,35 @@
    "group": "Non-ferrous",
    "name": "Lithium",
    "chain": "lithium",
-   "state": "Long",
-   "tone": "long",
-   "read": "Ore ends the year far below its price of January. Closed Australian mines start again while China imports more than ever. Zimbabwe stops exports of concentrate on 1 January.",
+   "state": "Tight, easing",
+   "tone": "tight",
+   "read": "The world used more lithium than it made in 2026, but forecasts turn to a surplus for 2027 and the price has more than halved since May. Closed Australian mines start again and China imports more ore than ever. Zimbabwe may delay the ban on concentrates due on 1 January.",
    "supply": [
     -1,
     "Closed Australian mines start again"
    ],
    "demand": [
     1,
-    "China imports 54% more ore"
+    "China imports 44% more ore, but poorer ore"
    ],
-   "stocks": null,
+   "stocks": [
+    1,
+    "Chinese stocks have fallen since October"
+   ],
    "curves": [
     "LME_LITHIUM"
    ],
    "facts": {
     "Supply": [
      {
-      "text": "Mineral Resources restarted Bald Hill after 18 months and Core Lithium reopened Finniss, closed since July 2024.",
-      "source": "SMM, 28 Nov 2026",
-      "url": "https://news.metal.com/en/newscontent/7LRXMPRVURGJO3WPKZ75BQBGVC4BG6UJIWQR7DQ-brazil-spodumene-falls-to-1105t-as-lithium-carbonate-slips-below-cost"
+      "text": "Mineral Resources decided in May to restart its Bald Hill mine, stopped since November 2024.",
+      "source": "Mineral Resources, 19 May 2026",
+      "url": "https://www.mineralresources.com.au/news/company-updates/minres-to-restart-bald-hill-lithium-mine/"
+     },
+     {
+      "text": "Core Lithium makes concentrate again at Finniss, which had been closed since mid 2024.",
+      "source": "Engineering News, 8 Sep 2026",
+      "url": "https://www.engineeringnews.co.za/print-version/core-lithium-restarts-spodumene-concentrate-production-at-finniss-after-two-year-hiatus-2026-09-08"
      },
      {
       "text": "China took 189,800 t of Nigerian ore in September, more than from Zimbabwe.",
@@ -1157,9 +1198,19 @@
     ],
     "Demand": [
      {
-      "text": "China imported 1.004 Mt of spodumene in October, 54% more than a year earlier.",
-      "source": "S&P Global, 24 Nov 2026",
-      "url": "https://www.spglobal.com/energy/en/news-research/latest-news/metals/112426-oct-china-spodumene-imports-at-record-high-as-supply-outlook-weighs-on-lithium-markets"
+      "text": "Figures of Chile's copper commission put the market 79,000 t short in 2026 and 42,000 t long in 2027.",
+      "source": "S&P Global, 8 Dec 2026",
+      "url": "https://www.spglobal.com/energy/en/news-research/latest-news/metals/120826-commodities-2027-lithium-market-seen-heading-toward-surplus-as-supply-rises"
+     },
+     {
+      "text": "China imported a record 1.0475 Mt of lithium ore in November. SMM counts the equivalent of 80,400 t of carbonate in it.",
+      "source": "SMM, 26 Dec 2026",
+      "url": "https://news.metal.com/newscontent/2ODH6FJO2ROGX32S5DUWCTYWZYTJKUKB24UJXPI-november-battery-materials-trade-data-released-lithium-carbonate-imports-continued-to-grow-yoy-what-about-other-segments-smm-special-report"
+     },
+     {
+      "text": "In November 2025 China had imported 729,000 t of ore, for the equivalent of 81,000 t of carbonate. The ore of today is poorer.",
+      "source": "SMM, 31 Dec 2025",
+      "url": "https://news.metal.com/newscontent/103701130-smm-breakdown-of-chinas-november-spodumene-import-data"
      },
      {
       "text": "China took 57,046 t of lithium hydroxide in ten months, nearly five times as much as a year earlier.",
@@ -1167,16 +1218,23 @@
       "url": "https://www.spglobal.com/energy/en/news-research/latest-news/metals/112426-oct-china-spodumene-imports-at-record-high-as-supply-outlook-weighs-on-lithium-markets"
      }
     ],
+    "Stocks": [
+     {
+      "text": "Stocks of lithium carbonate in China fell for a tenth week in a row, to 47,145 t in mid December.",
+      "source": "SMM, 15 Dec 2026",
+      "url": "https://news.metal.com/newscontent/NU2OT6UCTRERRDZYMWDWI7TY3TBPTQ5VSZX3XXI-smm-cobalt-lithium-morning-meeting-summary-lithium-prices-rebound-cobalt-prices-pull-back-nickel-salts-remain-weak-downstream-demand-continues-to-diverge"
+     }
+    ],
     "Watch": [
      {
-      "text": "Only lithium sulphate may leave Zimbabwe from 1 January 2027, the cabinet confirmed on 15 December.",
-      "source": "The Rio Times, 16 Dec 2026",
-      "url": "https://riotimesonline.com/zimbabwe-keeps-raw-mineral-export-ban-lithium-2027"
+      "text": "Only lithium sulphate may leave Zimbabwe from 1 January, the cabinet confirmed on 15 December. On the 24th the chamber of mines said that the government may delay the ban and grant quotas.",
+      "source": "Reuters via CNBC Africa, 24 Dec 2026",
+      "url": "https://www.cnbcafrica.com/2026/zimbabwe-may-delay-lithium-concentrate-export-ban-grant-quotas"
      },
      {
-      "text": "Brazilian concentrate was at 1,205 $ a tonne in China on 23 December, against about 2,000 in January.",
-      "source": "SMM, 24 Dec 2026",
-      "url": "https://news.metal.com/newscontent/ZKFRF6LR4RBA3UOVNGVSFI76MK4KCTQCWKGJXXQ-china-lithium-converter-margin-turns-positive-as-carbonate-rises"
+      "text": "Battery-grade carbonate averaged 88,600 yuan a tonne in China on 28 December, against 200,500 on 13 May.",
+      "source": "SMM via CarbonCredits.com, 30 Dec 2026",
+      "url": "https://carboncredits.com/lithium-prices-crash-supply-fears-market-outlook-2027-lixx/"
      }
     ]
    }
@@ -1191,7 +1249,7 @@
    "read": "Rates are off their October record and still about ten times normal. War risk sets the price in the Gulf, while empty ships are plentiful in the East.",
    "supply": [
     -1,
-    "359 new tankers this year"
+    "359 new tankers of all kinds this year"
    ],
    "demand": [
     1,
@@ -1199,7 +1257,7 @@
    ],
    "stocks": [
     -1,
-    "59 VLCCs sail empty, up from 39"
+    "59 VLCCs head west empty, up from 39"
    ],
    "straits": [
     "Hormuz",
@@ -1213,16 +1271,11 @@
       "text": "Seaborne arrivals of crude and condensate reached a record 47.5 mb/d in November on Kpler's count. December ran at 45.8 mb/d by the 18th.",
       "source": "Kpler via Transport Topics, 18 Dec 2026",
       "url": "https://ttnews.com/articles/world-imported-record-crude"
-     },
-     {
-      "text": "VLCC freight from the Gulf to China fell to 20.00 $/bbl in mid December, from 28.44 on 10 December.",
-      "source": "Kpler, 18 Dec 2026",
-      "url": "https://www.kpler.com/blog/meg-vlccs-slide-to-pre-petroline-attack-levels-as-usg-mrs-hit-fresh-peaks"
      }
     ],
     "Supply": [
      {
-      "text": "59 VLCCs were sailing empty in mid December, up from 39 a month earlier, and 50 of them came from the Far East. 84% of the fleet was in the East, against 75% in normal times.",
+      "text": "59 VLCCs were heading west or changing area empty on 13 December, up from 39 a month earlier, and 50 of them came from the Far East. 84% of the fleet was in the East, against 75% in normal times.",
       "source": "Signal Ocean, 17 Dec 2026",
       "url": "https://www.thesignalgroup.com/weekly-market-monitor/weekly-tanker-market-monitor-weeks-49-51-2026"
      },
@@ -1237,6 +1290,11 @@
       "text": "The Gulf to China route set 30 records this year and peaked above 1.4 M$ a day in early October. The US Gulf to China route passed 630,000 $ a day.",
       "source": "Gibson, 18 Dec 2026",
       "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/"
+     },
+     {
+      "text": "VLCC freight from the Gulf to China fell to 20.00 $/bbl in mid December, from 28.44 on 10 December.",
+      "source": "Kpler, 18 Dec 2026",
+      "url": "https://www.kpler.com/blog/meg-vlccs-slide-to-pre-petroline-attack-levels-as-usg-mrs-hit-fresh-peaks"
      }
     ],
     "Watch": [
@@ -1260,14 +1318,14 @@
    "chain": "freight",
    "state": "Split",
    "tone": "mixed",
-   "read": "Tankers that carry fuel out of the Gulf earn far more than those of the Atlantic, because the risk is in the Gulf. The trips have become shorter, so there is less work for the fleet.",
+   "read": "Rates are strong on the Atlantic, where MRs of the US Gulf earned more than 100,000 $ a day in mid December. Over the year the fleet has 14% less work, because the large LR2s lost the exports of the Gulf.",
    "supply": [
     1,
-    "LR2s leave for crude, 145 are left"
+    "LR2s leave for crude, 145 still carry fuel"
    ],
    "demand": [
     -1,
-    "Tonne-miles are down 14%"
+    "Tonne-miles are down 14% this year"
    ],
    "stocks": [
     -1,
@@ -1293,7 +1351,7 @@
     ],
     "Supply": [
      {
-      "text": "116 MRs and 73 LR2s were delivered this year. Another 163 MRs and 82 LR2s are due by the end of 2027, 8% and 11% of their fleets.",
+      "text": "116 MRs and 73 LR2s had been delivered this year by 20 November. Another 163 MRs and 82 LR2s were then due by the end of 2027, 8% and 11% of their fleets.",
       "source": "Gibson, 20 Nov 2026",
       "url": "https://www.gibsons.co.uk/report/cracks-are-showing/"
      },
@@ -1308,9 +1366,16 @@
       "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/"
      }
     ],
+    "Rates": [
+     {
+      "text": "MRs of the US Gulf set a new record above 100,000 $ a day in the week of 18 December.",
+      "source": "Gibson, 18 Dec 2026",
+      "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/"
+     }
+    ],
     "Watch": [
      {
-      "text": "The US did not take the diesel Russia shipped in the autumn, so that long haul for MRs has not come. Russia says it has found other buyers.",
+      "text": "The US did not take the diesel Russia shipped in the autumn. Russia says it has found other buyers.",
       "source": "OilPrice, 16 Dec 2026",
       "url": "https://oilprice.com/latest-energy-news/world-news/russia-finds-new-buyers-for-diesel-rejected-by-the-us.html"
      }
@@ -1324,14 +1389,14 @@
    "chain": "freight",
    "state": "Long",
    "tone": "long",
-   "read": "There are too many LNG ships. A carrier on the Atlantic earns less than it costs to run even with record cargoes into Europe, because the voyages are short.",
+   "read": "There are too many LNG ships. A carrier on the Atlantic earns less than it costs to run even with record cargoes expected in Europe, because the voyages are short.",
    "supply": [
     -1,
     "About 100 new ships this year"
    ],
    "demand": [
     -1,
-    "Record cargoes, but on short trips"
+    "Record cargoes expected, but on short trips"
    ],
    "stocks": [
     -1,
@@ -1340,9 +1405,14 @@
    "facts": {
     "Demand": [
      {
-      "text": "The EU and the UK are on course for a record of almost 13 Mt of LNG in December. Short voyages bring the ships back to the prompt market quickly.",
+      "text": "The EU and the UK are on course for a record of almost 13 Mt of LNG in December.",
       "source": "Kpler via bne IntelliNews, 24 Dec 2026",
       "url": "https://www.intellinews.com/european-gas-falls-for-a-sixth-week-as-us-lng-pours-in-intellinews-lambda/"
+     },
+     {
+      "text": "About 72% of US LNG was heading to Europe in the week of Christmas, a short trip for the ships.",
+      "source": "Reuters via gCaptain, 29 Dec 2026",
+      "url": "https://gcaptain.com/two-lng-tankers-divert-away-from-florida-straits-after-u-s-strikes-on-cuba/"
      }
     ],
     "Supply": [
@@ -1413,7 +1483,7 @@
    "facts": {
     "Demand": [
      {
-      "text": "With the strait closed, BIMCO sees ship demand growing 0.5 to 2.5% in 2027 and coal shipments falling.",
+      "text": "With the strait closed, BIMCO sees ship demand growing by 0.5 to 2.5% in 2027.",
       "source": "BIMCO, 2 Nov 2026",
       "url": "https://cyprusshippingnews.com/2026/11/02/bimco-dry-bulk-shipping-market-overview-outlook-3/"
      },
@@ -1430,7 +1500,7 @@
     ],
     "Supply": [
      {
-      "text": "Supply grows 3 to 4% in 2027 as deliveries pick up, Capesizes above all.",
+      "text": "With the strait closed, BIMCO expects supply to grow by 3 to 4% in 2027, as deliveries pick up, Capesizes above all.",
       "source": "BIMCO, 2 Nov 2026",
       "url": "https://cyprusshippingnews.com/2026/11/02/bimco-dry-bulk-shipping-market-overview-outlook-3/"
      },
@@ -1447,7 +1517,7 @@
     ],
     "Watch": [
      {
-      "text": "The Panama Canal cuts the maximum draft of its larger locks from 50 to 49 feet on 27 December. It expects at least 32 ships a day until mid 2027, against 36 to 38 in normal times.",
+      "text": "The Panama Canal cut the maximum draft of its larger locks from 50 to 49 feet on 27 December. It expects at least 32 ships a day until mid 2027, against 36 to 38 in normal times.",
       "source": "Global Oil Shock, 25 Dec 2026",
       "url": "https://globaloilshock.com/en/news/oil-price-week-52-2026"
      }

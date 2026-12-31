@@ -5,9 +5,9 @@
    "id": "iran-strikes",
    "date": "2026-12-31",
    "title": "Washington weighs new strikes on Iran",
-   "text": "The New York Times and Axios reported it on 31 December, with no decision made. Brent rose more than 4% that morning, to about 88 $/bbl.",
-   "source": "Al Jazeera, 31 Dec 2026",
-   "url": "https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran",
+   "text": "No decision was announced on 31 December. Brent rose by about 6% that day, to about 89.50 $/bbl, after a close of 84.32 the day before.",
+   "source": "EnergyNow, 31 Dec 2026",
+   "url": "https://energynow.com/2026/12/oil-prices-surge-more-than-6-as-potential-u-s-strikes-on-iran-fuel-supply-fears-on-final-trading-day-of-2026/",
    "place": [
     "Tehran",
     51.4,
@@ -56,9 +56,9 @@
    "id": "copper-tariff",
    "date": "2026-12-30",
    "title": "The US taxes refined copper from 1 January",
-   "text": "The proclamation of 30 December sets 15% from 1 January 2027 and 30% from 2028. The next morning copper was up 16% in New York and 8% in London.",
-   "source": "SMM, 31 Dec 2026",
-   "url": "https://news.metal.com/newscontent/2OULCWSOKGYUVKGTKXQA5TZRBF2NX3UXC4VNTKA-smm-copper-us-refined-copper-tariffs-drive-comex%E2%80%93lme-spread-wider-reshaping-global-copper-trade-flows",
+   "text": "It is 15% from 1 January 2027 and 30% from 2028. On 31 December copper jumped by up to 18.6% in New York and 9% in London, then gave a part of it back.",
+   "source": "Reuters via Business Recorder, 31 Dec 2026",
+   "url": "https://www.brecorder.com/news/40456191/copper-surges-on-trump-tariffs-as-more-metal-due-to-move-to-us",
    "place": [
     "Washington",
     -77.04,
@@ -168,29 +168,6 @@
    ]
   },
   {
-   "id": "iraq-syria",
-   "date": "2026-12-30",
-   "title": "Iraq trucks crude to Syria to avoid Hormuz",
-   "text": "A second Aframax cargo left Tartous in mid December. The crude came from Iraq by road, a trip of up to six days, and one ship takes more than 5,000 trucks.",
-   "source": "Bloomberg via gCaptain, 30 Dec 2026",
-   "url": "https://gcaptain.com/iraq-tests-hormuz-bypass-with-second-oil-cargo-through-syria/",
-   "place": [
-    "Tartous",
-    35.87,
-    34.9
-   ],
-   "touches": "logistics",
-   "push": [
-    {
-     "market": "crude",
-     "dir": "down",
-     "kind": "direct",
-     "stage": "Supply",
-     "why": "Every barrel that finds another way out adds to supply."
-    }
-   ]
-  },
-  {
    "id": "eu-lng-ban",
    "date": "2026-12-30",
    "title": "Europe stops buying Russian LNG on 1 January",
@@ -227,6 +204,129 @@
      "kind": "indirect",
      "stage": "Cargoes",
      "why": "Yamal needs more ships to take the same cargoes to Asia."
+    }
+   ]
+  },
+  {
+   "id": "nickel-price",
+   "date": "2026-12-30",
+   "title": "Nickel ends the year below 15,000 dollars",
+   "text": "Three-month nickel was at 14,575 $/t in London on 30 December, after 18,975 on 29 January. LME stocks were 251,532 t.",
+   "source": "LME via Westmetall, 30 Dec 2026",
+   "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Ni_cash",
+   "same": [
+    "nickel:price"
+   ],
+   "push": [
+    {
+     "market": "nickel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "The market had 109,000 t too much in the first ten months."
+    }
+   ]
+  },
+  {
+   "id": "zinc-price",
+   "date": "2026-12-30",
+   "title": "Zinc is short and lead is not",
+   "text": "The LME cash price was 3,660 $/t for zinc and 1,884 for lead on 30 December. Zinc for delivery now cost 36 dollars more than zinc in three months.",
+   "source": "LME via Westmetall, 30 Dec 2026",
+   "url": "https://www.westmetall.com/en/markdaten.php?action=table&field=LME_Zn_cash",
+   "same": [
+    "zinc:prices"
+   ],
+   "push": [
+    {
+     "market": "zinc",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "Buyers who need zinc today pay more than those who can wait."
+    }
+   ]
+  },
+  {
+   "id": "lithium-price",
+   "date": "2026-12-30",
+   "title": "Lithium has lost more than half of its price since May",
+   "text": "Battery-grade carbonate was at 88,600 yuan a tonne in China on 28 December, against 200,500 on 13 May.",
+   "source": "SMM via CarbonCredits.com, 30 Dec 2026",
+   "url": "https://carboncredits.com/lithium-prices-crash-supply-fears-market-outlook-2027-lixx/",
+   "same": [
+    "lithium:prices"
+   ],
+   "push": [
+    {
+     "market": "lithium",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "Closed mines start again, and some forecasts see a surplus in 2027."
+    }
+   ]
+  },
+  {
+   "id": "gulf-exports",
+   "date": "2026-12-30",
+   "title": "Middle East oil exports are at their highest of the war",
+   "text": "Kpler counted 23.8 mb/d of crude and fuel in December. Tankers now pass their cargo to other ships off Sohar and even off India, further from the attacks.",
+   "source": "Bloomberg via gCaptain, 30 Dec 2026",
+   "url": "https://gcaptain.com/vast-network-of-gulf-oil-transfers-shifts-to-evade-iran-attacks/",
+   "place": [
+    "Sohar",
+    56.9,
+    24.6
+   ],
+   "touches": "logistics",
+   "same": [
+    "oil:detours"
+   ],
+   "push": [
+    {
+     "market": "crude",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "The oil still gets out in spite of the attacks."
+    },
+    {
+     "market": "diesel",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Crude is most of what a refinery pays for."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "A cargo that changes ship ties up two tankers."
+    }
+   ]
+  },
+  {
+   "id": "iraq-syria",
+   "date": "2026-12-29",
+   "title": "Iraq trucks crude to Syria to avoid Hormuz",
+   "text": "A second Aframax cargo left Tartous in mid December. The crude came from Iraq by road, a trip of up to six days, and one ship takes more than 5,000 trucks.",
+   "source": "Bloomberg via gCaptain, 30 Dec 2026",
+   "url": "https://gcaptain.com/iraq-tests-hormuz-bypass-with-second-oil-cargo-through-syria/",
+   "place": [
+    "Tartous",
+    35.87,
+    34.9
+   ],
+   "touches": "logistics",
+   "push": [
+    {
+     "market": "crude",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Every barrel that finds another way out adds to supply."
     }
    ]
   },
@@ -305,56 +405,6 @@
    ]
   },
   {
-   "id": "iran-exports",
-   "date": "2026-12-28",
-   "title": "Iran has shipped no crude since July",
-   "text": "Its exports averaged about 1.7 mb/d in 2025 and are close to zero under the US blockade. Tankers in the Gulf hold about 43 Mbbl.",
-   "source": "New York Times via Hellenic Shipping News, 28 Dec 2026",
-   "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
-   "place": [
-    "Kharg Island",
-    50.3,
-    29.2
-   ],
-   "touches": "logistics",
-   "push": [
-    {
-     "market": "crude",
-     "dir": "up",
-     "kind": "direct",
-     "stage": "Supply",
-     "why": "These barrels went mostly to China, which now buys elsewhere."
-    },
-    {
-     "market": "tankers",
-     "dir": "up",
-     "kind": "direct",
-     "stage": "Supply",
-     "why": "A tanker used for storage carries nothing else."
-    }
-   ]
-  },
-  {
-   "id": "nickel-price",
-   "date": "2026-12-28",
-   "title": "Nickel ends the year below 15,000 dollars",
-   "text": "Three-month nickel was at 14,880 $/t in London before Christmas, after 18,750 on 29 January. Exchange stocks held 260,472 t on 23 December.",
-   "source": "SMM, 28 Dec 2026",
-   "url": "https://news.metal.com/newscontent/I3GLLFPFG3JUMQ5LH2YWWAGAMWJAWIQZVTKOSLY-smm-nickel-morning-meeting-summary-nickel-prices-consolidate-under-pressure-at-low-levels-watch-indonesian-quotas-and-downstream-stocking",
-   "same": [
-    "nickel:price"
-   ],
-   "push": [
-    {
-     "market": "nickel",
-     "dir": "down",
-     "kind": "direct",
-     "stage": "Price",
-     "why": "The market had 109,000 t too much in the first ten months."
-    }
-   ]
-  },
-  {
    "id": "panama-draft",
    "date": "2026-12-27",
    "title": "The Panama Canal cuts the depth of its large locks",
@@ -424,7 +474,7 @@
    "id": "lme-cap",
    "date": "2026-12-25",
    "title": "The LME tightens its limit on aluminium backwardation",
-   "text": "The daily cap went down to 0.25% of the cash price on 24 December, the fourth step in a month.",
+   "text": "The cap on the one-day spread went down to 0.25% of the cash price on 24 December, the fourth step in a month.",
    "source": "AlCircle, 25 Dec 2026",
    "url": "https://www.alcircle.com/news/lme-halves-aluminium-tom-next-backwardation-cap-to-0-25-on-dec-24-122516",
    "push": [
@@ -441,7 +491,7 @@
    "id": "chrome-stocks",
    "date": "2026-12-25",
    "title": "Chrome ore stocks fall in Chinese ports",
-   "text": "Stocks went from a record of 5.68 Mt on 13 November to 4.94 Mt on 25 December. China imported 4.9% less chrome in November than in October.",
+   "text": "They fell by 6% in one week, to 4.94 Mt on 25 December. The record was 5.68 Mt on 13 November.",
    "source": "SMM, 25 Dec 2026",
    "url": "https://news.metal.com/newscontent/XSWLNYIBBAQNMT6Q73EJZVB5WRDZ4Y4O7BJJ6YY-smm-analysis-chrome-ore-rally-slows-mill-tenders-keep-pressing-ferrochrome-spot-edges-up",
    "same": [
@@ -462,8 +512,8 @@
    "date": "2026-12-24",
    "title": "Anglo American keeps its Los Bronces mine shut",
    "text": "The halt in Chile lasts 15 more business days from 24 December. The mine made 164,600 t of copper in 2025.",
-   "source": "The Northern Miner, 24 Dec 2026",
-   "url": "https://www.northernminer.com/news/anglo-extends-los-bronces-halt-for-15-business-days/1003903895/",
+   "source": "Business Day, 24 Dec 2026",
+   "url": "https://www.businessday.co.za/companies/earnings/2026-12-24-anglo-extends-suspension-of-los-bronces-copper-mine-operations/",
    "place": [
     "Los Bronces",
     -70.28,
@@ -484,7 +534,7 @@
    "id": "us-lng",
    "date": "2026-12-24",
    "title": "US LNG plants take more gas than ever",
-   "text": "They used 21.0 Bcf/d on average in December, above the November record of 20.5.",
+   "text": "They used 21.0 Bcf/d on average in December up to the 24th, above the November record of 20.5.",
    "source": "NGI, 24 Dec 2026",
    "url": "https://naturalgasintel.com/news/us-lng-export-records-mount-as-global-supply-disruptions-drag-on/",
    "place": [
@@ -552,7 +602,7 @@
    "id": "china-steel-exports",
    "date": "2026-12-24",
    "title": "China exports almost as much steel as last year",
-   "text": "It sold 106.2 Mt abroad in eleven months, down 1.4%. November alone was up 7.4%, to 10.72 Mt.",
+   "text": "It sold 106.2 Mt of finished steel abroad in eleven months, down 1.4%. November alone was up 7.4%, to 10.72 Mt.",
    "source": "Chinese customs via GMK Center, 24 Dec 2026",
    "url": "https://gmk.center/en/news/cisa-forecasts-a-decline-in-china-s-steel-demand-over-the-next-decade/",
    "push": [
@@ -569,7 +619,7 @@
    "id": "lng-orders",
    "date": "2026-12-24",
    "title": "LNG carriers on order equal a third of the fleet",
-   "text": "The order book was about 36% of the large carriers in early December. Close to 100 were due in 2026 and about 95 in 2027.",
+   "text": "The order book was about 36% of the large carriers in early December, after record deliveries in 2026.",
    "source": "Ship Universe, 24 Dec 2026",
    "url": "https://www.shipuniverse.com/10-lng-shipping-markets-positioned-for-growth-in-2027/",
    "push": [
@@ -583,22 +633,58 @@
    ]
   },
   {
-   "id": "zinc-price",
+   "id": "lithium-zimbabwe",
    "date": "2026-12-24",
-   "title": "Zinc is dear and lead is cheap",
-   "text": "The LME cash price was 3,545 $/t for zinc and 1,863 for lead on 17 December. Zinc for delivery now cost about 55 dollars more than zinc in three months.",
-   "source": "MeltValue, LME official cash prices, 17 Dec 2026",
-   "url": "https://meltvalue.com/lme-prices-on/2026-12-17",
+   "title": "Zimbabwe may delay its ban on lithium concentrate",
+   "text": "Only lithium sulphate may leave from 1 January, the cabinet said on 15 December. On the 24th the chamber of mines said that the government may wait and grant quotas.",
+   "source": "Reuters via CNBC Africa, 24 Dec 2026",
+   "url": "https://www.cnbcafrica.com/2026/zimbabwe-may-delay-lithium-concentrate-export-ban-grant-quotas",
+   "place": [
+    "Zimbabwe mines",
+    30.9,
+    -18.5
+   ],
+   "touches": "policy",
    "same": [
-    "zinc:prices"
+    "lithium:zimbabwe"
    ],
    "push": [
     {
-     "market": "zinc",
+     "market": "lithium",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "If the ban waits, Zimbabwean ore keeps leaving for China."
+    }
+   ]
+  },
+  {
+   "id": "iran-exports",
+   "date": "2026-12-23",
+   "title": "Iran has shipped no crude since July",
+   "text": "Its exports averaged about 1.7 mb/d in 2025 and are close to zero under the US blockade. Tankers in the Gulf hold about 43 Mbbl.",
+   "source": "New York Times via Hellenic Shipping News, 28 Dec 2026",
+   "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
+   "place": [
+    "Kharg Island",
+    50.3,
+    29.2
+   ],
+   "touches": "logistics",
+   "push": [
+    {
+     "market": "crude",
      "dir": "up",
      "kind": "direct",
-     "stage": "Price",
-     "why": "Buyers who need zinc today pay more than those who can wait."
+     "stage": "Supply",
+     "why": "These barrels went mostly to China, which now buys elsewhere."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "A tanker used for storage carries nothing else."
     }
    ]
   },
@@ -680,26 +766,6 @@
      "kind": "direct",
      "stage": "Supply",
      "why": "Empty ships compete for the next cargo."
-    }
-   ]
-  },
-  {
-   "id": "lithium-price",
-   "date": "2026-12-23",
-   "title": "Lithium ore ends the year far below January",
-   "text": "Concentrate delivered to China cost about 2,000 $/t in January. The Brazilian grade was at 1,205 on 23 December.",
-   "source": "SMM, 24 Dec 2026",
-   "url": "https://news.metal.com/newscontent/ZKFRF6LR4RBA3UOVNGVSFI76MK4KCTQCWKGJXXQ-china-lithium-converter-margin-turns-positive-as-carbonate-rises",
-   "same": [
-    "lithium:prices"
-   ],
-   "push": [
-    {
-     "market": "lithium",
-     "dir": "down",
-     "kind": "direct",
-     "stage": "Price",
-     "why": "The world mines more ore than the plants need."
     }
    ]
   },
@@ -789,9 +855,9 @@
    "id": "nickel-dsi",
    "date": "2026-12-21",
    "title": "Nickel pig iron exports need a state check",
-   "text": "From 1 January, exporters of nickel pig iron and ferronickel file each contract with the state company DSI before customs. The fee is 0.5%.",
-   "source": "SMM, 24 Dec 2026",
-   "url": "https://news.metal.com/newscontent/7RX5J2RRKC5LBGSNJRK7FO5PBNIWLWNV3DFYB4I-smm-analysis-indonesia-finalises-dsi-export-rules-adding-hs-720150-npi-and-letting-coal-companies-export-beyond-2026",
+   "text": "From 1 January exporters of nickel pig iron and ferronickel file each contract with the state company DSI. The fee is 0.5% of the value plus 2.5 million rupiah per contract.",
+   "source": "SMM, 22 Dec 2026",
+   "url": "https://news.metal.com/newscontent/7XJQMAQMETLPHZUFJNMF5GJ55ADNOLSFL7UTM7A-smm-nickel-flash-news-indonesias-dsi-sets-05-export-verification-fee-for-ferroalloys",
    "place": [
     "Jakarta",
     106.8,
@@ -826,8 +892,8 @@
      "market": "tin",
      "dir": "down",
      "kind": "direct",
-     "stage": "Demand",
-     "why": "China has more refined tin than it needs."
+     "stage": "Supply",
+     "why": "China sent 455 t more to the world than it took."
     }
    ]
   },
@@ -871,7 +937,7 @@
      "dir": "down",
      "kind": "direct",
      "stage": "Supply",
-     "why": "116 MRs and 73 LR2s were delivered by mid November."
+     "why": "123 MRs had been delivered this year by 18 December."
     }
    ]
   },
@@ -920,7 +986,7 @@
      "dir": "up",
      "kind": "direct",
      "stage": "Refining",
-     "why": "Russia shipped 410 kb/d of diesel in November, against 900 on average in 2025."
+     "why": "Russia shipped 410 kb/d of diesel by sea in November, against 900 on average in 2025."
     },
     {
      "market": "gasoline",
@@ -1031,32 +1097,6 @@
    ]
   },
   {
-   "id": "lithium-zimbabwe",
-   "date": "2026-12-15",
-   "title": "Zimbabwe keeps its ban for 1 January",
-   "text": "Only lithium sulphate may leave the country from 1 January, the cabinet confirmed on 15 December. Miners had asked for a delay to July.",
-   "source": "The Rio Times, 16 Dec 2026",
-   "url": "https://riotimesonline.com/zimbabwe-keeps-raw-mineral-export-ban-lithium-2027",
-   "place": [
-    "Zimbabwe mines",
-    30.9,
-    -18.5
-   ],
-   "touches": "policy",
-   "same": [
-    "lithium:zimbabwe"
-   ],
-   "push": [
-    {
-     "market": "lithium",
-     "dir": "up",
-     "kind": "direct",
-     "stage": "Policy",
-     "why": "Chinese plants lose one of their suppliers of ore."
-    }
-   ]
-  },
-  {
    "id": "chrome-record",
    "date": "2026-12-11",
    "title": "Southern Africa ships record amounts of chrome",
@@ -1104,7 +1144,7 @@
      "dir": "up",
      "kind": "direct",
      "stage": "Policy",
-     "why": "Most cargoes of Indonesian tin pass by Singapore today."
+     "why": "Tin for Europe still changes ship in Singapore, and a stop delays it."
     }
    ]
   },
@@ -1112,7 +1152,7 @@
    "id": "nickel-quota",
    "date": "2026-12-01",
    "title": "Indonesia plans an even smaller ore quota",
-   "text": "The ministry speaks of 225 to 250 Mt of ore for 2027. The quota of 2026 ended near 300 Mt.",
+   "text": "The ministry speaks of 225 to 250 Mt of ore for 2027. The quota of 2026 was raised to 290 to 300 Mt in October.",
    "source": "The Star, from The Jakarta Post, 2 Dec 2026",
    "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/02/indonesia-to-slash-nickel-ore-quota-to-250-million-tonnes-next-year",
    "place": [
@@ -1138,9 +1178,9 @@
    "id": "cobalt-ban",
    "date": "2026-11-30",
    "title": "Congo stops all cobalt exports again",
-   "text": "The regulator froze every shipment from 30 November, with a review at the end of March. Hydroxide in China went from 10.50 $/lb in October to 19 on 18 December.",
-   "source": "MeltValue, 18 Dec 2026",
-   "url": "https://meltvalue.com/cobalt-price-on/2026-12-18",
+   "text": "No cobalt leaves since 30 November, with a review at the end of March. The low price of hydroxide in China went from 10.50 $/lb on 2 November to 19 on 18 December.",
+   "source": "SMM, 21 Dec 2026",
+   "url": "https://news.metal.com/newscontent/CY3WZ4LKEX65F4RC5RZE5QTLFBORWJNSNRN575Q-smm-analysis-chinas-cobalt-hydrometallurgical-intermediate-product-imports-fell-27-mom-in-november-2026",
    "place": [
     "Kolwezi",
     25.45,
@@ -1162,11 +1202,11 @@
   },
   {
    "id": "lithium-restarts",
-   "date": "2026-11-28",
+   "date": "2026-11-27",
    "title": "Closed Australian mines start up again",
-   "text": "Bald Hill is back after 18 months and Finniss has already shipped 20,000 t.",
-   "source": "SMM, 28 Nov 2026",
-   "url": "https://news.metal.com/en/newscontent/7LRXMPRVURGJO3WPKZ75BQBGVC4BG6UJIWQR7DQ-brazil-spodumene-falls-to-1105t-as-lithium-carbonate-slips-below-cost",
+   "text": "Bald Hill in Western Australia was restarted after 18 months. Finniss in the Northern Territory has already shipped 20,000 t.",
+   "source": "SMM, 27 Nov 2026",
+   "url": "https://news.metal.com/en/newscontent/WHPCTPFV44LNKFZKQIQVTEX7FWRWLNT3QDJED2Y-smm-news-core-lithium-ships-20000-wet-tonnes-of-51-li2o-concentrate-from-restarted-finniss-mine",
    "place": [
     "Western Australia",
     121.2,
