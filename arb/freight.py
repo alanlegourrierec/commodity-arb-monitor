@@ -178,6 +178,7 @@ class Ships:
     def __init__(self, file, rates, market):
         data = json.loads(Path(file).read_text(encoding="utf-8"))
         self.ship, self.bench, self.handy = data["ship"], data["bench"], data["handy"]
+        self.margin, self.fee = data["margin"], data["fee"]     # time lost to weather at sea, commission of the brokers
         self.rates, self.market = rates, market
 
     def fuel(self, hub, days=30):
@@ -199,13 +200,14 @@ class Ships:
         if v is None or not b:
             return v
         s, fuel = self.ship[b["m"]], self.fuel(b["f"], ahead)
-        sea = b["nm"] / s["kn"] / 12
-        return None if fuel is None else max(0.0, (v * b["cargo"] - sea * s["fuel"] * fuel - s["cost"]) / (sea + s["port"]))
+        sea = b["nm"] / s["kn"] / 12 * self.margin
+        paid = v * b["cargo"] * (1 - self.fee) - s["cost"] - b.get("canal", 0)
+        return None if fuel is None else max(0.0, (paid - sea * s["fuel"] * fuel) / (sea + s["port"]))
 
     def voyage(self, model, nm, cargo, hire, hub="sg", canal=0.0, carbon=False, ahead=30):
         """Cost of a tonne carried, the days paid and the days at sea with the cargo. Large ships pay the way back empty."""
         s, fuel = self.ship[model], self.fuel(hub, ahead)
-        laden = nm / s["kn"] / 24
+        laden = nm / s["kn"] / 24 * self.margin
         sea = laden if s.get("ow") else 2 * laden
         burnt = sea * s["fuel"]
         fixed = burnt * fuel + s["cost"] + canal
@@ -213,4 +215,4 @@ class Ships:
         if carbon and self.market.at("EUA", 30) is not None:   # half of the emissions of a voyage into or out of Europe
             ets = burnt * 3.114 * .5 * (self.market.usd(self.market.at("EUA", 30)) or 0)
         days = sea + s["port"]
-        return dict(per_t=None if hire is None else (hire * days + fixed) / cargo, ets=ets / cargo, days=days, laden=laden, fixed=fixed + ets, cargo=cargo)
+        return dict(per_t=None if hire is None else (hire * days + fixed) / (1 - self.fee) / cargo, ets=ets / cargo, days=days, laden=laden, fixed=fixed + ets, cargo=cargo)

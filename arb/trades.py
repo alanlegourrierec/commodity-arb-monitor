@@ -210,7 +210,7 @@ def crude_asia(d):
 def lng(d, to):
     """US LNG, for a buyer who pays the liquefaction fee."""
     europe = to == "eu"
-    nm, canal = (4974, 0) if europe else (9328, 800_000)
+    nm, canal = (4974, 0) if europe else (9328, 2 * d.ships.ship["lng"]["panama"])      # the canal is paid both ways
     v = d.sea("lng", nm, 1.0, None, canal=canal, carbon=False)
     loaded = 174_000 * .985 * 22.6                         # MMBtu in a full ship
     hh = d.m.at("HENRY_HUB", LOAD)

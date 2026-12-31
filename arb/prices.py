@@ -78,6 +78,8 @@ CURVES = {
     "HRC_US": dict(exchange="COMEX", root="HRC", basis="month", unit="$/st", label="Steel coil, US"),
     "HRC_NWE": dict(exchange="LME", root="HN", basis="month", unit="$/t", label="Steel coil, Europe"),
     "HRC_CHINA": dict(exchange="LME", root="HC", basis="month", unit="$/t", label="Steel coil, China"),
+    "SCRAP": dict(exchange="LME", root="SC", basis="month", unit="$/t", label="Scrap, Turkey"),
+    "SIMN": dict(exchange="ZCE", root="SM", basis="month", unit="CNY/t", label="Silicomanganese, China"),
     "LME_COPPER": dict(exchange="LME", root="CA", basis="expiry", unit="$/t", label="Copper, London"),
     "COMEX_COPPER": dict(exchange="COMEX", root="HG", basis="expiry", unit="$/lb", label="Copper, New York"),
     "LME_ALU": dict(exchange="LME", root="AH", basis="expiry", unit="$/t", label="Aluminium"),
@@ -136,21 +138,20 @@ QUOTE = ["name", "close", "close[1]", "time", "close[2]", "time[1]", "Perf.W", "
          "price_52_week_high", "price_52_week_low"]
 
 
+def change(price, live, perf):
+    """The feed's change in %, moved from its live price to the settlement."""
+    return None if perf is None or perf <= -100 else round((price / (live / (1 + perf / 100)) - 1) * 100, 1)
+
+
 def quote(row, today):
     """One line of the board. The changes are put on the settlement, since the feed counts them from its live price."""
     d = dict(zip(QUOTE, row["d"]))
     if d["close"] is None:
         return None
     price, day, move = settlement(today, d["close"], d["close[1]"], d["time"], d["close[2]"], d["time[1]"])
-
-    def change(perf):
-        if perf is None or perf <= -100:
-            return None
-        return round((price / (d["close"] / (1 + perf / 100)) - 1) * 100, 1)
-
     low, high = d["price_52_week_low"], d["price_52_week_high"]
     return dict(v=price, d=day, day=None if move is None or price == move else round(move / (price - move) * 100, 1),
-                w=change(d["Perf.W"]), m=change(d["Perf.1M"]), y=change(d["Perf.Y"]),
+                w=change(price, d["close"], d["Perf.W"]), m=change(price, d["close"], d["Perf.1M"]), y=change(price, d["close"], d["Perf.Y"]),
                 lo=None if low is None else min(low, price), hi=None if high is None else max(high, price))
 
 
@@ -186,7 +187,7 @@ def fetch_euro(today, post=requests.post):
 
 # ---- forward curves
 
-COLUMNS = ["name", "close", "expiration", "close[1]", "time", "close[2]", "time[1]"]
+COLUMNS = ["name", "close", "expiration", "close[1]", "time", "close[2]", "time[1]", "Perf.W", "Perf.1M"]
 
 
 def month_of(contract):
@@ -215,12 +216,13 @@ def read_curve(data, today):
     """Every contract the feed lists for one curve, nearest first."""
     rows = []
     for row in data:
-        name, close, expiry, previous, bar, before, previous_bar = ((row.get("d") or []) + [None] * 7)[:7]
+        name, close, expiry, previous, bar, before, previous_bar, week, month = ((row.get("d") or []) + [None] * 9)[:9]
         if close is None or not expiry:
             continue
         expiry = str(expiry)
         price, day, move = settlement(today, close, previous, bar, before, previous_bar)
-        rows.append(dict(contract=name, close=float(price), expiry=f"{expiry[:4]}-{expiry[4:6]}-{expiry[6:8]}", day=day, move=move))
+        rows.append(dict(contract=name, close=float(price), expiry=f"{expiry[:4]}-{expiry[4:6]}-{expiry[6:8]}", day=day, move=move,
+                         w=change(price, close, week), m=change(price, close, month)))
     return align(sorted(rows, key=lambda r: r["expiry"]))
 
 
@@ -250,7 +252,26 @@ def fetch_curves(today, post=requests.post):
         except (requests.RequestException, ValueError) as exc:
             log.warning("curve %s failed: %s", key, exc)
     follow(raw)
-    return {k: [dict(contract=r["contract"], close=round(r["close"], 6), expiry=r["expiry"], day=r["day"]) for r in rows] for k, rows in raw.items() if rows}
+    return {k: [dict(r, close=round(r["close"], 6)) for r in rows] for k, rows in raw.items() if rows}
+
+
+def one_contract(board, curves):
+    """Puts the changes of the day, the week and the month on the contract shown.
+
+    The feed follows the nearest contract of each day. When a month ends it jumps to the next one, and the gap between
+    the two reads as a move of the price. The change over a year stays between the nearest contracts of the two dates.
+    """
+    root = {(c["exchange"], c["root"]): key for key, c in CURVES.items()}
+    symbol = {key: s for rows in BOARD.values() for key, s, *_ in rows}
+    for rows in board.values():
+        for r in rows:
+            exchange, name = symbol[r["k"]].removesuffix("1!").split(":")
+            mine = curves.get(root.get((exchange, name))) or []
+            c = next((c for c in mine if c.get("move") is not None and c["day"] == r["d"] and abs(c["close"] - r["v"]) < 1e-6 * max(1, abs(r["v"]))), None)
+            if c and c["close"] != c["move"]:
+                r["day"] = round(c["move"] / (c["close"] - c["move"]) * 100, 1) + 0.0
+                r["w"], r["m"] = (r[k] if c.get(k) is None else c[k] for k in ("w", "m"))
+    return board
 
 
 def with_settled(curves, path, today):
