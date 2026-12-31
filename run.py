@@ -1,155 +1,116 @@
-"""Build the commodity arbitrage dashboard.
+"""Builds the site.
 
-    python run.py                          # live prices, public inputs, writes site/
-    python run.py --prices-file prices.json
-    python run.py --private private        # adds private/freight.csv and private/trade_ideas.json
+    python run.py                       reads every source and writes site/
+    python run.py --offline             the same with the files of tests/fixtures, no network needed
+
+The pages in web/ never change. Each run writes site/today.json, which holds every number of the day, and keeps in data/
+what the next run needs.
 """
 
 import argparse
 import json
 import logging
-from datetime import date, datetime, timedelta, timezone
+import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
-from arb import balance, bulk, calc, eia, flows, history, ideas, inputs, news, prices, report, shipping, terms
-from arb.config import (FREIGHT_KEY, LICENCE_NOTE, LICENSED, LOAD_LEAD_DAYS, PRICE_BOUNDS, PRIVATE_NOTE,
-                        SUPRAMAX_LEGS)
+import requests
 
-ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "data"
-PRICE_GROUPS = {
-    "energy": ["WTI_CUSHING", "WTI_HOUSTON", "BRENT", "DATED_BRENT", "MURBAN", "RBOB", "ULSD_NYH",
-               "ULSD_USGC_UPDOWN", "GASOIL_ICE", "EUROBOB", "HENRY_HUB", "TTF_EUR", "TTF_USD", "EURUSD", "JKM",
-               "RIN_D6", "RIN_D4", "RIN_D5", "RIN_D3"],
-    "bulk": ["IRON_ORE_62", "API2", "API4", "NEWC", "COKING_COAL", "INDO_4200", "PETCOKE_USG", "EUA", "DE_POWER",
-             "TTF_EUR", "EURUSD", "HRC_CHINA", "HRC_NWE", "HRC_US", "SCRAP_TURKEY", "SCRAP_INDIA", "SCRAP_TAIWAN",
-             "REBAR_TURKEY", "LME_COPPER", "COMEX_COPPER", "LME_ALU", "MIDWEST_PREMIUM", "JAPAN_PREMIUM",
-             "ALU_DUP_RDM"],
-    "freight": ["VLSFO_SG", "VLSFO_RDM", "HSFO_SG", "TC20_FUT", "EUA", "EURUSD", "BRENT"],
-}
+from arb import balance, freight, news, ports, prices, stocks, trades
 
+ROOT = Path(__file__).parent
+DATA, WEB, OUT = ROOT / "data", ROOT / "web", ROOT / "site"
 
-def mark_public_substitutes(routes, price_rows):
-    """In the public build, flag every number whose private version comes from licensed data."""
-    for r in routes:
-        key = FREIGHT_KEY.get(r.get("leg"), r.get("leg"))
-        if key in LICENSED or r.get("fuel") in LICENSED:
-            r["private_note"] = PRIVATE_NOTE
-    for p in price_rows:
-        if p["key"] in LICENSED:
-            p["private_note"] = PRIVATE_NOTE
+# Voyages of the freight page. Cargo, from, to, route of the map, price of the cargo and its units in a tonne. The ship, the
+# miles and the cargo are those of the map. A voyage that the map does not price has its own (ship, miles, tonnes, rate, fuel port).
+VOYAGES = [
+    ("Iron ore", "Australia", "China", "steel-s1-au-cn", "ore", 1, None),
+    ("Iron ore", "Tubarão in Brazil", "China", "steel-s1-br-cn", "ore", 1, ("cape", 11155, 170_000, "cape", "sg")),
+    ("Bauxite", "Guinea", "China", "aluminium-s1-gn-cn", None, 1, None),
+    ("Steam coal", "South Africa", "Europe", "coal-c-za", "api2", 1, ("cape", 7136, 150_000, "cape", "rt")),
+    ("Steam coal", "Australia", "Japan", "coal-s1-au-jp", "newc", 1, None),
+    ("Steam coal", "Indonesia", "India", "coal-s1-id-in", "newc", 1, None),
+    ("Nickel ore", "Philippines", "China", "nickel-s1-ph-cn", None, 1, None),
+    ("Crude oil", "Saudi Arabia", "China", "oil-s1-sa-cn", "brent", 7.33, None),
+    ("Crude oil", "West Africa", "Europe", "oil-c-ng", "brent", 7.33, (None, 4440, 130_000, "td20", "rt")),
+    ("Diesel", "Kuwait", "France", "oil-s3-kw-fr", "gasoil", 1, None),
+]
 
 
-def mark_licence_gaps(routes):
-    """In the private build, flag the Supramax legs LSEG did not price. Returns True if there is one."""
-    gap = False
-    for r in routes:
-        if (FREIGHT_KEY.get(r.get("leg"), r.get("leg")) in SUPRAMAX_LEGS
-                and not r.get("freight_source", "").startswith("LSEG")):
-            r["private_note"] = LICENCE_NOTE
-            gap = True
-    return gap
+def voyages(ships, rates, board, web=WEB):
+    """What a tonne pays to sail today, and its share of the price of the cargo."""
+    value = {r["k"]: r["v"] for rows in board.values() for r in rows}
+    maps, out = {}, []
+    for name, frm, to, route, price, unit, own in VOYAGES:
+        if own is None:
+            chain, key = route.split("-", 1)
+            if chain not in maps:
+                maps[chain] = {r["id"]: r for r in json.loads((web / "data" / f"{chain}.json").read_text(encoding="utf-8"))["routes"]}
+            r = maps[chain][key]
+            own = (r["m"], r["nm"], r["cargo"], r["h"], r.get("f", "sg"))
+        model, nm, cargo, key, hub = own
+        rate = rates.get(key)
+        if not rate:
+            continue
+        month = tuple(int(x) for x in rate["m"].split("-"))
+        cost = rate["v"] if model is None else ships.voyage(model, nm, cargo, ships.hire(key, month, 15), hub, ahead=15)["per_t"]
+        if cost is None:
+            continue
+        worth = value.get(price)
+        out.append(dict(n=name, frm=frm, to=to, ship=rate["n"], nm=nm, v=round(cost, 1), pct=None if worth is None else round(cost / (worth * unit) * 100, 1), route=route, rate=key))
+    return out
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description="Commodity arbitrage dashboard")
-    ap.add_argument("--prices-file", help="use saved prices instead of fetching them")
-    ap.add_argument("--private", help="folder with freight.csv / trade_ideas.json (kept out of git)")
-    ap.add_argument("--out", help="output folder (default site/, or build_private/ with --private)")
-    ap.add_argument("--no-history", action="store_true", help="do not write the history file")
-    ap.add_argument("--offline", action="store_true", help="do not call PortWatch, the EIA or the news feeds, use the files in data/")
-    args = ap.parse_args(argv)
-    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
-
-    manual = inputs.read_manual_prices(DATA / "market_inputs.csv")
-    if args.prices_file:
-        asof, fetched, curves = prices.load_prices_file(args.prices_file)
-        today = date.fromisoformat(asof[:10])
-        pricing = curves
-    else:
-        fetched = {**prices.fetch_yahoo(), **prices.fetch_tradingview()}
-        curves, expired = prices.fetch_curves()
-        asof = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-        today = datetime.now(timezone.utc).date()
-        # contracts that stopped trading still price the cargoes of their month
-        pricing = prices.with_settled(curves, expired, DATA / "settled.csv", today, save=not args.no_history)
-    px = prices.assemble(prices.name_fronts(fetched, curves), manual)
-
-    private = Path(args.private) if args.private else None
-    override_files = [DATA / "freight_assumptions.csv"]
-    if private:
-        override_files.append(private / "freight.csv")
-    overrides = inputs.read_overrides(*override_files)
-    for key, o in overrides.items():           # e.g. petcoke or Eurobob from the private rate file
-        typed_in = key in px and px[key].get("symbol") == "manual"
-        if o["type"] == "price" and key in PRICE_BOUNDS and (key not in px or typed_in):
-            px[key] = dict(value=o["value"], unit=o["unit"], label=o["label"], symbol="override",
-                           source=f"{o['source']} ({o['date']})", date=o["date"])
-
-    result = calc.evaluate(px, overrides, pricing, today)
-    routes = result["routes"]
-    dry = bulk.evaluate(px, overrides, pricing, today)
-    all_routes = routes + dry["routes"]
-    for r in all_routes:
-        r["ladder"] = terms.ladder(r)
-        r["buyer_side"] = terms.beyond(r)
-
-    offline = args.offline or args.prices_file
-    choke_file, flows_file, weekly_file = DATA / "chokepoints.json", DATA / "port_flows.json", DATA / "us_weekly.json"
-    feed_file = DATA / "news_feed.json"
+def build(today, out, scan=requests.post, funds=requests.get, feeds=requests.get, session=None, history=None, data=DATA, offline=False):
+    day = today.isoformat()
+    board = prices.fetch_board(day, scan)
+    if sum(len(rows) for rows in board.values()) < 10:
+        raise SystemExit("too few prices came back, so the last pages stay online")
+    market = prices.Market(prices.with_settled(prices.fetch_curves(day, scan), data / "settled.csv", today), today, prices.fetch_euro(day, scan))
+    rates = freight.summary(freight.update(data / "freight.csv", market, today, funds), today)
+    ships = freight.Ships(WEB / "data" / "market.json", rates, market)
     if offline:
-        chokepoints = shipping.load_chokepoints(choke_file)
-        port_flows, us_weekly = flows.load_flows(flows_file), eia.load_weekly(weekly_file)
-        feed = news.load_feed(feed_file)
+        straits_file, flows_file = ports.load(data / "chokepoints.json"), ports.load(data / "port_flows.json")
+        weeks, gas = stocks.load(data / "us_stocks.csv"), ports.load(data / "us_gas.json")
     else:
-        chokepoints = shipping.update_chokepoints(choke_file, today)
-        port_flows, us_weekly = flows.update_flows(flows_file, today), eia.update_weekly(weekly_file, today)
-        feed = news.update_feed(feed_file, today)
-    freight = dict(chokepoints=shipping.chokepoint_summary(chokepoints), chokepoint_weeks=chokepoints,
-                   vessels=shipping.vessel_costs(px, overrides, all_routes), curves=shipping.curve_table(curves),
-                   storage=shipping.storage_check(curves, px), headroom=shipping.headroom(all_routes))
-
-    price_rows = prices.price_table(px, today)
-    supramax_gap = mark_licence_gaps(all_routes) if private else True
-    if not private:
-        mark_public_substitutes(all_routes, price_rows)
-
-    # benchmark prices for the day a cargo bought today loads, for the figures quoted on the pages
-    ctx = calc.Context(px, overrides, pricing, today)
-    forward = {key: ctx.at(key, LOAD_LEAD_DAYS) for key in px}
-    load_date = (today + timedelta(days=LOAD_LEAD_DAYS)).isoformat()
-
-    # supply and demand: the curve, the measured flows and the dated facts, market by market
-    markets = balance.assemble(balance.load_notes(DATA / "balance.json"), ctx, curves, flows.summary(port_flows),
-                               us_weekly, all_routes, overrides, freight["chokepoints"])
-
-    stories = news.assemble(news.load_events(DATA / "news.json"), feed, markets["sections"], today) if markets else None
-
-    snapshot = dict(
-        prices_asof=asof, load_date=load_date, forward=forward,
-        port_flows=dict(latest_day=(port_flows or {}).get("latest_day"), fetched=(port_flows or {}).get("fetched")),
-        routes=routes, spreads=result["spreads"], assumptions=result["assumptions"],
-        bulk=dry, freight=freight, prices=price_rows, price_keys=PRICE_GROUPS, supramax_gap=supramax_gap,
-        summary=dict(routes=len(routes), open=sum(r["status"] == "Open" for r in routes),
-                     freight_overrides=sum(1 for r in routes if r["freight_source"] != "Model")),
+        straits_file, flows_file = ports.update_straits(data / "chokepoints.json", today, session), ports.update_flows(data / "port_flows.json", today, session)
+        weeks, gas = stocks.update(data / "us_stocks.csv", data / "us_gas.json", session)
+    straits, flows = ports.straits(straits_file), ports.flows(flows_file)
+    full, half = trades.evaluate(market, ships)
+    feed = news.load_feed(data / "news_feed.json") if offline else news.update_feed(data / "news_feed.json", today, feeds)
+    sessions = [r["d"] for rows in board.values() for r in rows if r["d"]]
+    page = dict(
+        day=day, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), session=max(sorted(set(sessions)), key=sessions.count),
+        board=board,
+        trades=trades.remember(data / "trades.csv", full, day), ceilings=half, assumed=[list(v) for v in trades.ASSUMED.values()], rules=[list(r) for r in trades.RULES],
+        freight=dict(d=max((r["d"] for r in rates.values()), default=None), rates=rates, voyages=voyages(ships, rates, board),
+                     fuel={hub: dict(v=round(ships.fuel(hub, 15), 1), d=market.day("VLSFO_RDM" if hub == "rt" else "VLSFO_SG")) for hub in ("sg", "rt") if ships.fuel(hub, 15)},
+                     funds=freight.with_last(freight.fetch_funds_history(history), data / "funds.json")),
+        straits=straits,
+        balance=balance.assemble(balance.load(data / "balance.json"), market, flows, weeks, gas, straits),
+        news=news.assemble(news.load_events(data / "news.json"), feed, today),
     )
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(WEB, out)
+    (out / "today.json").write_text(json.dumps(page, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    return page
 
-    hist_path = (private / "history.csv") if private else DATA / "history.csv"
-    rows = (history.load(hist_path) if args.no_history
-            else history.update(hist_path, all_routes, today.isoformat()))
 
-    out = Path(args.out) if args.out else ROOT / ("build_private" if private else "site")
-    freight_ideas = ideas.load_freight_ideas(private / "trade_ideas.json") if private else []
-    desk_ideas = ideas.load_commodity_ideas(DATA / "commodity_ideas.json", all_routes, curves, today)
-    page = report.build(snapshot, rows, out, freight_ideas=freight_ideas, desk_ideas=desk_ideas,
-                        private=bool(private), balance=markets, news=stories)
-    (out / "snapshot.json").write_text(json.dumps(snapshot, indent=1, ensure_ascii=False, default=str),
-                                       encoding="utf-8")
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--offline", action="store_true", help="use the feeds saved in tests/fixtures")
+    args = ap.parse_args()
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    today = datetime.now(timezone.utc).date()
+    if args.offline:
+        from datetime import date
 
-    for r in all_routes:
-        margin = "" if r.get("margin") is None else f"{r['margin']:+.2f} {r['unit']}"
-        logging.info("%-36s %-14s %16s  %s", r["route"], r["status"], margin, r.get("freight_source", ""))
-    logging.info("wrote %s", page)
+        from tests import fakes
+        page = build(date.fromisoformat(fakes.MARKET["day"]), OUT, fakes.scanner, fakes.funds, history=fakes.history, offline=True)
+    else:
+        page = build(today, OUT)
+    print(f"{page['day']}, prices of {page['session']}, {len(page['trades'])} trades, {len(page['freight']['rates'])} freight rates, {len(page['news']['heads'])} headlines, {len(page['news']['map'])} of them on the map")
 
 
 if __name__ == "__main__":
