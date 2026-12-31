@@ -38,7 +38,6 @@ FEEDS = [
     ("GMK Center", "https://gmk.center/en/feed/"),
     ("Eurometal", "https://eurometal.net/feed/"),
     ("The Northern Miner", "https://www.northernminer.com/feed/"),
-    ("Mining.com", "https://www.mining.com/feed/"),
     ("Splash247", "https://splash247.com/feed/"),
     ("EIA", "https://www.eia.gov/rss/todayinenergy.xml"),
 ]
@@ -96,7 +95,7 @@ SHIPS = ("tankers", "product-tankers", "lng-carriers", "dry-bulk")
 
 # Company, finance and conference news, explainers and tariffs. None of them says plainly where a price goes.
 SKIP = re.compile(
-    r"\b(podcast|webinar|opinion|q&a|sponsored|symposium|interview|shares?|stake|ipo|buyback|takeover|bidder|bids? for|acqui\w+|merger"
+    r"\b(podcast|webinar|opinion|q&a|sponsored|symposium|interview|shares?|stake|ipo|buyback|takeover|bidder|bids? (?:for|submitted)|explor(?:es|ing)|roadmap|gasification|acqui\w+|merger"
     r"|charter|newbuild\w*|auction|appoints?|promotes|ceo|president|financing|loan|lawsuit|settlement|invest(?:s|ed|ing|ments?)?|funding"
     r"|spa|offtake|supply (?:deal|agreement|contract)|\d+-year|signs?|inks|contract|construction of|ship ?building|scholarship|salary"
     r"|stainless|pipes?|galvani[sz]ed|wire rods?|coated|green steel|tariffs?|dut(?:y|ies)|anti-dumping|countervailing|cbam"
@@ -122,8 +121,8 @@ LEVELS = re.compile(r"\b(?:(?P<up>elevated|highs?|highest|records?|above \$?\d+)
 
 OBJECTS = [(name, re.compile(rf"\b(?:{words})\b")) for name, words in (
     ("price", r"prices?|futures|premiums?|rates?|costs?|index|gains?"),
-    ("supply", r"output|production|exports?|shipments?|suppl(?:y|ies)|loadings?|capacity|rigs?|rig count|quotas?|flows?|transits?|traffic|draft"),
-    ("demand", r"demand|imports?|consumption|buying|purchases|orders"),
+    ("supply", r"output|production|producing|pumping|exports?|exporting|shipments?|suppl(?:y|ies)|loadings?|capacity|rigs?|rig count|quotas?|flows?|transits?|traffic|draft"),
+    ("demand", r"demand|imports?|importing|consumption|buying|purchases|orders"),
     ("stocks", r"stocks?|stockpiles?|inventor(?:y|ies)|storage|surplus|glut"),
     ("other", r"deficit|regulations?|safety|fees?|value|taxes|concerns|fears|rupee|dollar|tensions|laws?"),
 )]
@@ -145,6 +144,7 @@ PHRASES = [(re.compile(p), stage, push) for p, stage, push in (
     (r"\b(?:rais|increas|expand|lift)\w* .*\bquotas?\b", "Policy", -1),
     (r"\b(?:cut|reduc|lower|shrink|tighten)\w* .*\bquotas?\b", "Policy", 1),
     (r"\bballasters? (?:build|rise|grow)", "Supply", -1),
+    (r"\bexpand\w* .*\bdemand\b", "Demand", 1),
     (r"\bseeks? .*\b(?:cargo|cargoes|tender)", "Demand", 1),
     (r"\bfirst (?:\w+ )?cargo|\bback online|\breturns? to service", "Supply", -1),
 )]
@@ -177,9 +177,9 @@ def _move(clause, words, topic):
     if not m:
         return None
     up = 1 if m.group("up") else -1
-    near = [(_gap(m.span(), n.span()), name) for name, rx in OBJECTS for n in rx.finditer(clause)]
-    if near:
-        name = min(near)[1]
+    near = [(_gap(m.span(), n.span()), name, n.start() < m.end() and m.start() < n.end()) for name, rx in OBJECTS for n in rx.finditer(clause)]
+    if near:                                               # "gain" is both a move and a price, so another noun comes first
+        name = min([x for x in near if not x[2]] or near)[1]
         if name == "other":
             return None
         return name.capitalize(), up * SIGN[name]
