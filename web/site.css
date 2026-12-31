@@ -69,7 +69,7 @@ td a{text-decoration:none}td a:hover{text-decoration:underline}
 .arb .state{justify-self:end;display:flex;align-items:center;gap:8px}
 .arrow{width:9px;height:9px;border-right:2px solid var(--soft);border-bottom:2px solid var(--soft);transform:rotate(45deg) translate(-2px,-2px);flex:none}[aria-expanded=true] .arrow{transform:rotate(225deg) translate(-2px,-2px)}
 .more{padding:4px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px 40px;font-size:15px}
-.sum{width:100%}.sum td{border:0;padding:3px 0;white-space:normal}.sum td:first-child,.sum td:last-child{padding-inline:0}.sum tr:hover td{background:none}.sum .line td{border-top:1px solid var(--line);font-weight:700}.sum i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-inline-end:8px}
+.sum{width:100%}.sum td{border:0;padding:3px 0;white-space:normal}.sum td:first-child,.sum td:last-child{padding-inline:0}.sum td:last-child{white-space:nowrap;padding-inline-start:12px}.sum tr:hover td{background:none}.sum .line td{border-top:1px solid var(--line);font-weight:700}.sum i{display:inline-block;width:9px;height:9px;border-radius:2px;background:var(--c);margin-inline-end:8px}
 .btn{display:inline-block;border:1px solid var(--ink);border-radius:4px;padding:7px 13px;font-weight:600;font-size:14.5px;text-decoration:none;margin-top:10px}.btn:hover{background:var(--hover)}
 
 /* supply and demand */

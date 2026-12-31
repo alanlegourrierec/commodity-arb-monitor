@@ -599,7 +599,7 @@ function nav() {
 $('#top').addEventListener('click', e => { const b = e.target.closest('[data-ch]'); if (b) location.hash = b.dataset.ch; });
 $('#top').addEventListener('change', e => { if (e.target.id === 'pick') location.hash = e.target.value; });
 function heads() {
-  const P = CH.page; document.documentElement.lang = lang; document.title = `${tr(P.n)}, ${tr(T.site)}`; $('#h1').textContent = tr(P.title); $('#sub').textContent = tr(P.sub); $('#q').placeholder = tr(T.search); $('#q').setAttribute('aria-label', tr(T.searchL));
+  const P = CH.page; document.documentElement.lang = lang; document.title = `${tr(P.n)}, ${$('.brand')?.textContent || tr(T.site)}`; $('#h1').textContent = tr(P.title); $('#sub').textContent = tr(P.sub); $('#q').placeholder = tr(T.search); $('#q').setAttribute('aria-label', tr(T.searchL));
   $('#stages').className = ST.length > 3 ? 'four' : '';
   $('#stages').innerHTML = ST.map(s => {
     const all = R.filter(r => r.s === s), a = all.filter(r => !r.dom), n = all.length, few = !make && !ship && n > lim, g = {}, X = S[s].w, w = make && P.make.w[s]; a.forEach(r => g[r.g] = (g[r.g] || 0) + r.kt);
