@@ -1,8 +1,12 @@
 name: daily build
 
+# GitHub starts a scheduled run late, by 7 to 11 hours most days in December 2026. The hours below are spread
+# over the evening and the night, so that one of them starts between midnight and the European morning.
+# The first run of the day that finds nothing built yet does the work, and the others stop at once.
 on:
   schedule:
-    - cron: "40 6 * * 1-5"   # 07:40 Paris in winter, 08:40 in summer
+    - cron: "20 17,19,21 * * 0-4"
+    - cron: "20 0,2,4,6 * * 1-5"
   workflow_dispatch:
 
 permissions:
@@ -15,10 +19,27 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main              # the branch as it is now, not as it was when a late run was queued
+          fetch-depth: 30
+      - id: check
+        name: Is there anything to build
+        run: echo "build=$(bash tools/due.sh "${{ github.event_name }}")" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: check
+    if: needs.check.outputs.build == 'yes'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       - uses: actions/setup-python@v5
         with:
