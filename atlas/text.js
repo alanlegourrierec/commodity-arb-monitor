@@ -13,9 +13,13 @@ window.TEXT = {
   viewL: ['What the map shows', 'Ce que montre la carte'], flows: ['Routes', 'Trajets'], output: ['Output', 'Production'],
   lim: { main: ['Main routes', 'Principaux trajets'], all: ['All routes', 'Tous les trajets'], aria: ['Number of routes drawn for each product', 'Nombre de trajets dessinés par produit'],
     per: [n => `${n} per product`, n => `${n} par produit`], perF: [n => `${n} per type of ship`, n => `${n} par type de navire`], every: [n => `all ${n}`, n => `les ${n}`],
-    from: [(n, m, k) => `${n}\u00a0of\u00a0${m}\u00a0routes, from\u00a0${k}`, (n, m, k) => `${n}\u00a0trajets\u00a0sur\u00a0${m}, dès\u00a0${k}`], few: [(n, m) => `${n} of ${m} routes`, (n, m) => `${n} trajets sur ${m}`],
+    from: [k => `The smallest one drawn carries ${k}.`, k => `Le plus petit dessiné porte ${k}.`], few: [(n, m) => `${n} of ${m} routes`, (n, m) => `${n} trajets sur ${m}`],
     hid: [(n, h) => `The ${n} largest routes of each product. ${h} smaller ones are hidden.`, (n, h) => `Les ${n} plus gros trajets de chaque produit. ${h} plus petits sont masqués.`] },
-  cape: ['the Cape', 'le Cap'], suez: ['Suez', 'Suez'], redsea: ['Asia to Europe by', 'Asie Europe par'],
+  suez: ['Suez', 'Suez'],
+  /* share of world output */
+  w_world: [p => `${p} of the world`, p => `${p} du monde`], w_h: ['World output behind the percentages', 'La production mondiale derrière les pourcentages'],
+  w_p: ['A percentage is the tonnes of the route divided by what the world produced in 2025. The sign ≈ marks an estimate.', 'Un pourcentage est le tonnage du trajet divisé par ce que le monde a produit en 2025. Le signe ≈ marque une estimation.'],
+  n_pc: ['Percentages are shares of world output.', 'Les pourcentages sont des parts de la production mondiale.'],
   zin: ['Zoom in', 'Zoomer'], zout: ['Zoom out', 'Dézoomer'], zall: ['Whole world', 'Monde entier'], play: ['Move the ships', 'Faire avancer les navires'], pause: ['Stop the ships', 'Arrêter les navires'],
   n_w: ['Width follows tonnage.', 'La largeur suit le tonnage.'], n_l: ['Dashes go by train, truck or barge.', 'Les tirets passent par train, camion ou barge.'], n_p: ['Hollow lines are pipelines.', 'Les lignes creuses sont des pipelines.'], n_pl: ['Dashes go by train, truck or barge and hollow lines are pipelines.', 'Les tirets passent par train, camion ou barge et les lignes creuses sont des pipelines.'],
   n_s: [n => `One ship drawn is about ${n === 1 ? 'one' : n} at sea, with at least one on each route.`, n => `Un navire dessiné vaut environ ${n === 1 ? 'un navire' : n} en mer, avec au moins un par trajet.`],
@@ -60,7 +64,7 @@ window.TEXT = {
   noprod: ['No separate output figure for this country.', 'Pas de chiffre de production séparé pour ce pays.'], elsewhere: ['In the other chains', 'Dans les autres chaînes'],
 
   /* lists */
-  sortL: ['Sort by', 'Trier par'], sorts: { kt: ['Tonnage', 'Tonnage'], nm: ['Distance', 'Distance'], cargo: ['Cargo size', 'Taille de cargaison'] },
+  sortL: ['Sort by', 'Trier par'], sorts: { kt: ['Tonnage', 'Tonnage'], w: ['Share of world output', 'Part de la production mondiale'], nm: ['Distance', 'Distance'], cargo: ['Cargo size', 'Taille de cargaison'] },
   copy: ['Copy as CSV', 'Copier en CSV'], copied: ['Copied', 'Copié'], nocopy: ['Copy was blocked by the browser', 'Copie bloquée par le navigateur'],
   h_ships: ['Every way to move it, drawn to one scale', 'Toutes les façons de le transporter, à la même échelle'], p_ships: ['Each route counts under its main ship. The blue part of the hull is under water when loaded.', 'Chaque trajet compte dans son navire principal. La partie bleue de la coque est sous l’eau quand le navire est chargé.'],
   see: ['Show on the map', 'Voir sur la carte'], scale: ['drawn larger', 'agrandi'],
@@ -128,7 +132,7 @@ window.METHOD = [`
 <h3>How the ship was chosen</h3>
 <p>Documented means that a source gives the ship, the cargo size or the limit of the terminal for that trade. Deduced means that the ship comes from port limits, distance and the usual size of the lots. Many routes use several sizes, so the main one is drawn and the others are listed. Likely ports are marked as such.</p>
 <h3>Distance, days and ships at sea</h3>
-<p>Distances follow a public network of sea lanes. They are estimates and can differ from a real voyage by a few percent. Days use 10.7 knots for dry bulk ships, the average loaded speed that Ursa Shipbrokers measured in June 2026, and round figures for the others, 12 knots for tankers, 16 for gas carriers, 14 for container and ro-ro ships. Port calls are not counted. In 2025 most ships avoided the Red Sea, so the map opens on the Cape. The switch at the top left shows the Suez way. Russian oil kept using Suez and is drawn that way.</p>
+<p>Distances follow a public network of sea lanes. They are estimates and can differ from a real voyage by a few percent. Days use 10.7 knots for dry bulk ships, the average loaded speed that Ursa Shipbrokers measured in June 2026, and round figures for the others, 12 knots for tankers, 16 for gas carriers, 14 for container and ro-ro ships. Port calls are not counted. In 2025 most ships avoided the Red Sea, so they are drawn by the Cape. The sheet of a route gives the distance by Suez. Russian oil kept using Suez and is drawn that way.</p>
 <p>Trips are tonnage divided by cargo size. Ships at sea are trips multiplied by days. They are orders of magnitude, not a count.</p>
 <h3>Freight estimates</h3>
 <p>The voyage model is the one of the Commodity Arbitrage Monitor. Cost is hire times days, plus fuel, ports and canal, divided by the cargo. Large ships pay the way back empty, Supramax and Handysize pay one way. The hire is the one printed in the free weekly reports of 18 December 2026, and the fuel price is the one of 28 December. War risk premiums and European carbon allowances are left out.</p>
@@ -148,7 +152,7 @@ window.METHOD = [`
 <h3>Comment le navire est choisi</h3>
 <p>Documenté veut dire qu’une source donne le navire, la cargaison ou la limite du terminal pour ce flux. Déduit veut dire que le navire vient des limites des ports, de la distance et de la taille habituelle des lots. Beaucoup de trajets utilisent plusieurs tailles, donc la principale est dessinée et les autres sont citées. Les ports probables sont signalés.</p>
 <h3>Distance, jours et navires en mer</h3>
-<p>Les distances suivent un réseau public de routes maritimes. Ce sont des estimations, qui peuvent s’écarter de quelques pour cent d’un vrai voyage. Les jours sont comptés à 10,7 nœuds pour les vraquiers, la vitesse moyenne en charge mesurée par Ursa Shipbrokers en juin 2026, et avec des chiffres ronds pour les autres, 12 nœuds pour les pétroliers, 16 pour les gaziers, 14 pour les porte-conteneurs et les rouliers. Les escales ne sont pas comptées. En 2025 la plupart des navires évitaient la mer Rouge, donc la carte s’ouvre sur le Cap. Le bouton en haut à gauche montre le passage par Suez. Le pétrole russe a continué de passer par Suez et il est dessiné ainsi.</p>
+<p>Les distances suivent un réseau public de routes maritimes. Ce sont des estimations, qui peuvent s’écarter de quelques pour cent d’un vrai voyage. Les jours sont comptés à 10,7 nœuds pour les vraquiers, la vitesse moyenne en charge mesurée par Ursa Shipbrokers en juin 2026, et avec des chiffres ronds pour les autres, 12 nœuds pour les pétroliers, 16 pour les gaziers, 14 pour les porte-conteneurs et les rouliers. Les escales ne sont pas comptées. En 2025 la plupart des navires évitaient la mer Rouge, donc ils sont dessinés par le Cap. La fiche d’un trajet donne la distance par Suez. Le pétrole russe a continué de passer par Suez et il est dessiné ainsi.</p>
 <p>Les voyages sont le tonnage divisé par la cargaison. Les navires en mer sont les voyages multipliés par les jours. Ce sont des ordres de grandeur, pas un comptage.</p>
 <h3>Estimations de fret</h3>
 <p>Le modèle de voyage est celui du Commodity Arbitrage Monitor. Le coût est le loyer fois les jours, plus le carburant, les ports et le canal, divisé par la cargaison. Les grands navires paient le retour à vide, les Supramax et les Handysize paient l’aller simple. Le loyer est celui des rapports hebdomadaires gratuits du 18 décembre 2026, et le prix du carburant celui du 28 décembre. Les primes de guerre et les quotas carbone européens ne sont pas comptés.</p>
