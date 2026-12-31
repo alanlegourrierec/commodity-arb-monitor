@@ -25,7 +25,7 @@ param,LME_LOADOUT,LME load-out and delivery to port,$/t,,,,,Empty: 50
 param,COPPER_FREIGHT_US,Cathode freight Rotterdam → US,$/t,,,,,Empty: 90
 param,ALU_FREIGHT_US,Aluminium freight Rotterdam → US Midwest,$/t,,,,,Empty: 120
 param,ALU_FREIGHT_JAPAN,Aluminium freight Rotterdam → Japan,$/t,,,,,Empty: 140
-param,COPPER_US_TARIFF,US tariff on copper cathode,% of value,,,,,Empty: 0% (cathodes exempt since Aug 2025)
+param,COPPER_US_TARIFF,US tariff on copper cathode,% of value,,,,,"Empty: 15% (proclamation of 30 Dec 2026, from 1 January 2027, then 30% from 2028)"
 param,ALU_US_TARIFF,US Section 232 tariff on aluminium,% of value,,,,,Empty: 50%
 param,ALU_ORIGIN_PREMIUM,Aluminium duty-unpaid premium in warehouse Rotterdam,$/t,,,,,Empty: 500
 freight,HP_CHINA,Capesize 150kt Hay Point → China,$/day,45759,,2026-12-18,"Baltic Exchange bulk report, week 51",BCI 5TC close
