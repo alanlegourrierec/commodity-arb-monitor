@@ -1,0 +1,9 @@
+date,id,left,state
+2026-12-31,alu-eu-jp,-280.824,shut
+2026-12-31,alu-eu-us,165.258,open
+2026-12-31,coal-za-eu,-33.052,shut
+2026-12-31,coal-za-jp,7.462,open
+2026-12-31,copper-eu-us,-1978.859,shut
+2026-12-31,crude-us-eu,-1.09,near
+2026-12-31,steel-cn-eu,-58.648,shut
+2026-12-31,steel-eu-us,156.815,open

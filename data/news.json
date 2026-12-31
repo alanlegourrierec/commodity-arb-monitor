@@ -1,232 +1,1216 @@
 {
  "written": "2026-12-31",
  "events": [
-  {"id": "iran-strikes", "date": "2026-12-31",
+  {
+   "id": "iran-strikes",
+   "date": "2026-12-31",
    "title": "Washington weighs new strikes on Iran",
    "text": "The New York Times and Axios reported it on 31 December, with no decision made. Brent rose more than 4% that morning, to about 88 $/bbl.",
-   "source": "Al Jazeera, 31 Dec 2026", "url": "https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran",
+   "source": "Al Jazeera, 31 Dec 2026",
+   "url": "https://www.aljazeera.com/economy/2026/12/31/oil-prices-spike-after-reports-trump-considering-new-strikes-on-iran",
+   "place": [
+    "Tehran",
+    51.4,
+    35.7
+   ],
+   "touches": "policy",
    "push": [
-    {"market": "crude", "dir": "up", "kind": "direct", "stage": "Supply", "why": "New strikes would keep Gulf exports below normal for longer."},
-    {"market": "diesel", "dir": "up", "kind": "indirect", "stage": "Raw material", "why": "Crude is most of what a refinery pays for."},
-    {"market": "gasoline", "dir": "up", "kind": "indirect", "stage": "Raw material", "why": "Crude is most of what a refinery pays for."},
-    {"market": "gas", "dir": "up", "kind": "indirect", "stage": "Logistics", "why": "Qatar ships its LNG through the same strait."},
-    {"market": "tankers", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "War risk cover is priced again after every strike."}
-   ]},
-  {"id": "copper-tariff", "date": "2026-12-30",
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "New strikes would keep Gulf exports below normal for longer."
+    },
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Crude is most of what a refinery pays for."
+    },
+    {
+     "market": "gasoline",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Crude is most of what a refinery pays for."
+    },
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Logistics",
+     "why": "Qatar ships its LNG through the same strait."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "War risk cover is priced again after every strike."
+    }
+   ]
+  },
+  {
+   "id": "copper-tariff",
+   "date": "2026-12-30",
    "title": "The US taxes refined copper from 1 January",
    "text": "The proclamation of 30 December sets 15% from 1 January 2027 and 30% from 2028. The next morning copper was up 16% in New York and 8% in London.",
-   "source": "SMM, 31 Dec 2026", "url": "https://news.metal.com/newscontent/2OULCWSOKGYUVKGTKXQA5TZRBF2NX3UXC4VNTKA-smm-copper-us-refined-copper-tariffs-drive-comex%E2%80%93lme-spread-wider-reshaping-global-copper-trade-flows",
+   "source": "SMM, 31 Dec 2026",
+   "url": "https://news.metal.com/newscontent/2OULCWSOKGYUVKGTKXQA5TZRBF2NX3UXC4VNTKA-smm-copper-us-refined-copper-tariffs-drive-comex%E2%80%93lme-spread-wider-reshaping-global-copper-trade-flows",
+   "place": [
+    "Washington",
+    -77.04,
+    38.9
+   ],
+   "touches": "policy",
+   "same": [
+    "copper:tariff"
+   ],
    "push": [
-    {"market": "copper", "dir": "up", "kind": "direct", "stage": "Policy", "why": "Buyers in the US pay the duty or draw on stocks, so New York rises more than London."},
-    {"market": "aluminium", "dir": "up", "kind": "indirect", "stage": "Substitute", "why": "Cable makers turn to aluminium when copper is dear."}
-   ]},
-  {"id": "redsea-ports", "date": "2026-12-30",
+    {
+     "market": "copper",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Buyers in the US pay the duty or draw on stocks, so New York rises more than London."
+    },
+    {
+     "market": "aluminium",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Substitute",
+     "why": "Cable makers turn to aluminium when copper is dear."
+    }
+   ]
+  },
+  {
+   "id": "redsea-ports",
+   "date": "2026-12-30",
    "title": "The Houthis tell seven Saudi Red Sea ports to evacuate",
    "text": "Jeddah, Yanbu and Jizan are on the list. Hours later a tanker was hit at the Aramco refinery in Jizan.",
-   "source": "Splash247, 30 Dec 2026", "url": "https://splash247.com/houthis-demand-evacuation-of-saudi-red-sea-ports/",
+   "source": "Splash247, 30 Dec 2026",
+   "url": "https://splash247.com/houthis-demand-evacuation-of-saudi-red-sea-ports/",
+   "place": [
+    "Jeddah and Yanbu",
+    38.7,
+    22.6
+   ],
+   "touches": "logistics",
    "push": [
-    {"market": "crude", "dir": "up", "kind": "direct", "stage": "Supply", "why": "Yanbu is the main outlet for Saudi crude that avoids Hormuz."},
-    {"market": "diesel", "dir": "up", "kind": "indirect", "stage": "Logistics", "why": "The refineries of Yanbu and Jizan ship their diesel from these ports."},
-    {"market": "aluminium", "dir": "up", "kind": "indirect", "stage": "Logistics", "why": "Bahrain sends part of its aluminium out through Jeddah."},
-    {"market": "tankers", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "A ship that still calls there pays more for war risk cover."},
-    {"market": "product-tankers", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "A ship that still calls there pays more for war risk cover."}
-   ]},
-  {"id": "us-stocks", "date": "2026-12-30",
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Yanbu is the main outlet for Saudi crude that avoids Hormuz."
+    },
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Logistics",
+     "why": "The refineries of Yanbu and Jizan ship their diesel from these ports."
+    },
+    {
+     "market": "aluminium",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Logistics",
+     "why": "Bahrain sends part of its aluminium out through Jeddah."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "A ship that still calls there pays more for war risk cover."
+    },
+    {
+     "market": "product-tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "A ship that still calls there pays more for war risk cover."
+    }
+   ]
+  },
+  {
+   "id": "us-stocks",
+   "date": "2026-12-30",
    "title": "US crude and diesel stocks rise more than expected",
    "text": "In the week to 25 December crude stocks rose 5.0 Mbbl to 428.3 and distillates 4.4 Mbbl to 119.4. Gasoline fell 0.5 Mbbl when a rise was expected.",
-   "source": "EIA via BOE Report, 30 Dec 2026", "url": "https://boereport.com/2026/12/30/us-crude-stocks-and-distillate-inventories-rise-gasoline-inventories-fall-eia-says/",
+   "source": "EIA via BOE Report, 30 Dec 2026",
+   "url": "https://boereport.com/2026/12/30/us-crude-stocks-and-distillate-inventories-rise-gasoline-inventories-fall-eia-says/",
    "push": [
-    {"market": "crude", "dir": "down", "kind": "direct", "stage": "Stocks", "why": "Analysts expected stocks to fall by 2.1 Mbbl."},
-    {"market": "diesel", "dir": "down", "kind": "direct", "stage": "Stocks", "why": "US diesel stocks have grown every week since mid November."},
-    {"market": "gasoline", "dir": "up", "kind": "direct", "stage": "Stocks", "why": "Analysts expected stocks to rise by 3.3 Mbbl."}
-   ]},
-  {"id": "iraq-syria", "date": "2026-12-30",
+    {
+     "market": "crude",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "Analysts expected stocks to fall by 2.1 Mbbl."
+    },
+    {
+     "market": "diesel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "US diesel stocks have grown every week since mid November."
+    },
+    {
+     "market": "gasoline",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "Analysts expected stocks to rise by 3.3 Mbbl."
+    }
+   ]
+  },
+  {
+   "id": "iraq-syria",
+   "date": "2026-12-30",
    "title": "Iraq trucks crude to Syria to avoid Hormuz",
    "text": "A second Aframax cargo left Tartous in mid December. The crude came from Iraq by road, a trip of up to six days, and one ship takes more than 5,000 trucks.",
-   "source": "Bloomberg via gCaptain, 30 Dec 2026", "url": "https://gcaptain.com/iraq-tests-hormuz-bypass-with-second-oil-cargo-through-syria/",
+   "source": "Bloomberg via gCaptain, 30 Dec 2026",
+   "url": "https://gcaptain.com/iraq-tests-hormuz-bypass-with-second-oil-cargo-through-syria/",
+   "place": [
+    "Tartous",
+    35.87,
+    34.9
+   ],
+   "touches": "logistics",
    "push": [
-    {"market": "crude", "dir": "down", "kind": "direct", "stage": "Supply", "why": "Every barrel that finds another way out adds to supply."}
-   ]},
-  {"id": "eu-lng-ban", "date": "2026-12-30",
+    {
+     "market": "crude",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Every barrel that finds another way out adds to supply."
+    }
+   ]
+  },
+  {
+   "id": "eu-lng-ban",
+   "date": "2026-12-30",
    "title": "Europe stops buying Russian LNG on 1 January",
    "text": "The EU took about 80% of what Yamal exported in eleven months. On 29 December six of its fourteen icebreaking carriers waited off northern Norway.",
-   "source": "gCaptain, 30 Dec 2026", "url": "https://gcaptain.com/russian-lng-tankers-pile-up-off-norway-as-sanctions-threaten-moscows-arctic-gas-exports/",
+   "source": "gCaptain, 30 Dec 2026",
+   "url": "https://gcaptain.com/russian-lng-tankers-pile-up-off-norway-as-sanctions-threaten-moscows-arctic-gas-exports/",
+   "place": [
+    "Yamal LNG, Sabetta",
+    72.1,
+    71.28
+   ],
+   "touches": "policy",
+   "same": [
+    "gas:euban"
+   ],
    "push": [
-    {"market": "gas", "dir": "up", "kind": "direct", "stage": "Policy", "why": "Europe has to replace these cargoes in the middle of winter."},
-    {"market": "steel", "dir": "up", "kind": "indirect", "stage": "Energy", "why": "Electric furnaces pay for power, and gas often sets its price in Europe."},
-    {"market": "lng-carriers", "dir": "up", "kind": "indirect", "stage": "Cargoes", "why": "Yamal needs more ships to take the same cargoes to Asia."}
-   ]},
-  {"id": "qatar-fleet", "date": "2026-12-29",
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Europe has to replace these cargoes in the middle of winter."
+    },
+    {
+     "market": "steel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Energy",
+     "why": "Electric furnaces pay for power, and gas often sets its price in Europe."
+    },
+    {
+     "market": "lng-carriers",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "Yamal needs more ships to take the same cargoes to Asia."
+    }
+   ]
+  },
+  {
+   "id": "qatar-fleet",
+   "date": "2026-12-29",
    "title": "A sixth Qatari LNG carrier is hit in the war",
    "text": "The Bu Samra was struck in Hormuz on 28 December and no one was hurt. Six LNG carriers were hit in December, against four in the nine months before.",
-   "source": "gCaptain, 29 Dec 2026", "url": "https://gcaptain.com/qatars-lng-fleet-comes-under-mounting-attack-as-hormuz-shipping-crisis-deepens/",
+   "source": "gCaptain, 29 Dec 2026",
+   "url": "https://gcaptain.com/qatars-lng-fleet-comes-under-mounting-attack-as-hormuz-shipping-crisis-deepens/",
+   "place": [
+    "Strait of Hormuz",
+    56.4,
+    26.5
+   ],
+   "touches": "logistics",
    "push": [
-    {"market": "gas", "dir": "up", "kind": "direct", "stage": "Supply", "why": "Qatar loads less when its ships cannot pass."},
-    {"market": "coal", "dir": "up", "kind": "indirect", "stage": "Substitute", "why": "Power plants burn more coal when gas is dear."},
-    {"market": "aluminium", "dir": "up", "kind": "indirect", "stage": "Energy", "why": "Gas often sets the price of power in Europe, and power is about a third of the cost of a smelter."},
-    {"market": "lng-carriers", "dir": "down", "kind": "indirect", "stage": "Cargoes", "why": "With fewer cargoes from Qatar its ships look for other work."}
-   ]},
-  {"id": "florida", "date": "2026-12-29",
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Qatar loads less when its ships cannot pass."
+    },
+    {
+     "market": "coal",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Substitute",
+     "why": "Power plants burn more coal when gas is dear."
+    },
+    {
+     "market": "aluminium",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Energy",
+     "why": "Gas often sets the price of power in Europe, and power is about a third of the cost of a smelter."
+    },
+    {
+     "market": "lng-carriers",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "With fewer cargoes from Qatar its ships look for other work."
+    }
+   ]
+  },
+  {
+   "id": "florida",
+   "date": "2026-12-29",
    "title": "Two US LNG cargoes avoid the Florida Straits",
    "text": "They turned to the Yucatan Channel after US strikes on Cuba on 28 December. The detour to Europe adds about 500 miles and a day and a half.",
-   "source": "Reuters via gCaptain, 29 Dec 2026", "url": "https://gcaptain.com/two-lng-tankers-divert-away-from-florida-straits-after-u-s-strikes-on-cuba/",
+   "source": "Reuters via gCaptain, 29 Dec 2026",
+   "url": "https://gcaptain.com/two-lng-tankers-divert-away-from-florida-straits-after-u-s-strikes-on-cuba/",
+   "place": [
+    "Florida Straits",
+    -81.0,
+    24.2
+   ],
+   "touches": "logistics",
    "push": [
-    {"market": "lng-carriers", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "A longer trip ties up the ship for longer."},
-    {"market": "gas", "dir": "up", "kind": "indirect", "stage": "Logistics", "why": "About 72% of US LNG was heading to Europe, and the detour delays it."}
-   ]},
-  {"id": "iran-exports", "date": "2026-12-28",
+    {
+     "market": "lng-carriers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "A longer trip ties up the ship for longer."
+    },
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Logistics",
+     "why": "About 72% of US LNG was heading to Europe, and the detour delays it."
+    }
+   ]
+  },
+  {
+   "id": "iran-exports",
+   "date": "2026-12-28",
    "title": "Iran has shipped no crude since July",
    "text": "Its exports averaged about 1.7 mb/d in 2025 and are close to zero under the US blockade. Tankers in the Gulf hold about 43 Mbbl.",
-   "source": "New York Times via Hellenic Shipping News, 28 Dec 2026", "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
+   "source": "New York Times via Hellenic Shipping News, 28 Dec 2026",
+   "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
+   "place": [
+    "Kharg Island",
+    50.3,
+    29.2
+   ],
+   "touches": "logistics",
    "push": [
-    {"market": "crude", "dir": "up", "kind": "direct", "stage": "Supply", "why": "These barrels went mostly to China, which now buys elsewhere."},
-    {"market": "tankers", "dir": "up", "kind": "direct", "stage": "Supply", "why": "A tanker used for storage carries nothing else."}
-   ]},
-  {"id": "panama-draft", "date": "2026-12-27",
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "These barrels went mostly to China, which now buys elsewhere."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "A tanker used for storage carries nothing else."
+    }
+   ]
+  },
+  {
+   "id": "nickel-price",
+   "date": "2026-12-28",
+   "title": "Nickel ends the year below 15,000 dollars",
+   "text": "Three-month nickel was at 14,880 $/t in London before Christmas, after 18,750 on 29 January. Exchange stocks held 260,472 t on 23 December.",
+   "source": "SMM, 28 Dec 2026",
+   "url": "https://news.metal.com/newscontent/I3GLLFPFG3JUMQ5LH2YWWAGAMWJAWIQZVTKOSLY-smm-nickel-morning-meeting-summary-nickel-prices-consolidate-under-pressure-at-low-levels-watch-indonesian-quotas-and-downstream-stocking",
+   "same": [
+    "nickel:price"
+   ],
+   "push": [
+    {
+     "market": "nickel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "The market had 109,000 t too much in the first ten months."
+    }
+   ]
+  },
+  {
+   "id": "panama-draft",
+   "date": "2026-12-27",
    "title": "The Panama Canal cuts the depth of its large locks",
    "text": "The limit went from 50 to 49 feet on 27 December. The canal expects at least 32 ships a day until mid 2027, against 36 to 38 in normal times.",
-   "source": "Global Oil Shock, 25 Dec 2026", "url": "https://globaloilshock.com/en/news/oil-price-week-52-2026",
+   "source": "Global Oil Shock, 25 Dec 2026",
+   "url": "https://globaloilshock.com/en/news/oil-price-week-52-2026",
+   "place": [
+    "Panama Canal",
+    -79.7,
+    9.1
+   ],
+   "touches": "logistics",
+   "same": [
+    "freight:panama"
+   ],
    "push": [
-    {"market": "lng-carriers", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "US cargoes to Asia go round Africa when the canal is full."},
-    {"market": "product-tankers", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "Fuel from the US Gulf to Chile or Asia waits or goes the long way."},
-    {"market": "dry-bulk", "dir": "up", "kind": "direct", "stage": "Logistics", "why": "Bulk carriers rarely book a slot, so they are the first to go round."}
-   ]},
-  {"id": "gulf-aluminium", "date": "2026-12-25",
+    {
+     "market": "lng-carriers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "US cargoes to Asia go round Africa when the canal is full."
+    },
+    {
+     "market": "product-tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "Fuel from the US Gulf to Chile or Asia waits or goes the long way."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "Bulk carriers rarely book a slot, so they are the first to go round."
+    }
+   ]
+  },
+  {
+   "id": "gulf-aluminium",
+   "date": "2026-12-25",
    "title": "Gulf smelters made 30% less aluminium this year",
    "text": "Their output was 3.93 Mt in eleven months. World output slipped 0.8% to 67.16 Mt.",
-   "source": "IAI via AlCircle, 25 Dec 2026", "url": "https://www.alcircle.com/news/global-primary-aluminium-production-falls-0-81-per-cent-in-january-november-of-2026-as-gulf-and-african-output-declines-122522",
+   "source": "IAI via AlCircle, 25 Dec 2026",
+   "url": "https://www.alcircle.com/news/global-primary-aluminium-production-falls-0-81-per-cent-in-january-november-of-2026-as-gulf-and-african-output-declines-122522",
+   "place": [
+    "Al Taweelah",
+    54.65,
+    24.8
+   ],
+   "touches": "production",
+   "same": [
+    "aluminium:gulf"
+   ],
    "push": [
-    {"market": "aluminium", "dir": "up", "kind": "direct", "stage": "Supply", "why": "The Gulf supplies aluminium to Europe, the US and Japan."}
-   ]},
-  {"id": "lme-cap", "date": "2026-12-25",
+    {
+     "market": "aluminium",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "The Gulf supplies aluminium to Europe, the US and Japan."
+    }
+   ]
+  },
+  {
+   "id": "lme-cap",
+   "date": "2026-12-25",
    "title": "The LME tightens its limit on aluminium backwardation",
    "text": "The daily cap went down to 0.25% of the cash price on 24 December, the fourth step in a month.",
-   "source": "AlCircle, 25 Dec 2026", "url": "https://www.alcircle.com/news/lme-halves-aluminium-tom-next-backwardation-cap-to-0-25-on-dec-24-122516",
+   "source": "AlCircle, 25 Dec 2026",
+   "url": "https://www.alcircle.com/news/lme-halves-aluminium-tom-next-backwardation-cap-to-0-25-on-dec-24-122516",
    "push": [
-    {"market": "aluminium", "dir": "down", "kind": "direct", "stage": "Policy", "why": "Traders who are short of aluminium pay less to wait."}
-   ]},
-  {"id": "los-bronces", "date": "2026-12-24",
+    {
+     "market": "aluminium",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Traders who are short of aluminium pay less to wait."
+    }
+   ]
+  },
+  {
+   "id": "chrome-stocks",
+   "date": "2026-12-25",
+   "title": "Chrome ore stocks fall in Chinese ports",
+   "text": "Stocks went from a record of 5.68 Mt on 13 November to 4.94 Mt on 25 December. China imported 4.9% less chrome in November than in October.",
+   "source": "SMM, 25 Dec 2026",
+   "url": "https://news.metal.com/newscontent/XSWLNYIBBAQNMT6Q73EJZVB5WRDZ4Y4O7BJJ6YY-smm-analysis-chrome-ore-rally-slows-mill-tenders-keep-pressing-ferrochrome-spot-edges-up",
+   "same": [
+    "alloys:chrome-stock"
+   ],
+   "push": [
+    {
+     "market": "alloys",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "Less ore waits in the ports."
+    }
+   ]
+  },
+  {
+   "id": "los-bronces",
+   "date": "2026-12-24",
    "title": "Anglo American keeps its Los Bronces mine shut",
    "text": "The halt in Chile lasts 15 more business days from 24 December. The mine made 164,600 t of copper in 2025.",
-   "source": "The Northern Miner, 24 Dec 2026", "url": "https://www.northernminer.com/news/anglo-extends-los-bronces-halt-for-15-business-days/1003903895/",
+   "source": "The Northern Miner, 24 Dec 2026",
+   "url": "https://www.northernminer.com/news/anglo-extends-los-bronces-halt-for-15-business-days/1003903895/",
+   "place": [
+    "Los Bronces",
+    -70.28,
+    -33.15
+   ],
+   "touches": "production",
    "push": [
-    {"market": "copper", "dir": "up", "kind": "direct", "stage": "Supply", "why": "Ore is already so short that smelters pay miners to get it."}
-   ]},
-  {"id": "us-lng", "date": "2026-12-24",
+    {
+     "market": "copper",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Ore is already so short that smelters pay miners to get it."
+    }
+   ]
+  },
+  {
+   "id": "us-lng",
+   "date": "2026-12-24",
    "title": "US LNG plants take more gas than ever",
    "text": "They used 21.0 Bcf/d on average in December, above the November record of 20.5.",
-   "source": "NGI, 24 Dec 2026", "url": "https://naturalgasintel.com/news/us-lng-export-records-mount-as-global-supply-disruptions-drag-on/",
+   "source": "NGI, 24 Dec 2026",
+   "url": "https://naturalgasintel.com/news/us-lng-export-records-mount-as-global-supply-disruptions-drag-on/",
+   "place": [
+    "Sabine Pass",
+    -93.87,
+    29.73
+   ],
+   "touches": "production",
    "push": [
-    {"market": "gas", "dir": "down", "kind": "direct", "stage": "Supply", "why": "These cargoes go mostly to Europe."},
-    {"market": "coal", "dir": "down", "kind": "indirect", "stage": "Substitute", "why": "Cheaper gas takes work from coal plants."},
-    {"market": "aluminium", "dir": "down", "kind": "indirect", "stage": "Energy", "why": "Cheaper gas means cheaper power for European smelters."},
-    {"market": "lng-carriers", "dir": "up", "kind": "indirect", "stage": "Cargoes", "why": "More cargoes need more ships."}
-   ]},
-  {"id": "india-coal", "date": "2026-12-24",
+    {
+     "market": "gas",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "These cargoes go mostly to Europe."
+    },
+    {
+     "market": "coal",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Substitute",
+     "why": "Cheaper gas takes work from coal plants."
+    },
+    {
+     "market": "aluminium",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Energy",
+     "why": "Cheaper gas means cheaper power for European smelters."
+    },
+    {
+     "market": "lng-carriers",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "More cargoes need more ships."
+    }
+   ]
+  },
+  {
+   "id": "india-coal",
+   "date": "2026-12-24",
    "title": "Indian power plants rebuild their coal stocks",
    "text": "They held 25.9 Mt on 22 December, 49% more than in October. Indian mines produced 96.6 Mt in November, up 4.2%.",
-   "source": "Indian coal ministry via INVC, 24 Dec 2026", "url": "https://www.internationalnewsandviews.com/indias-coal-stocks-at-power-plants-rise-nearly-49-from-october-low-1efa1b9dab71470c1d10/",
+   "source": "Indian coal ministry via INVC, 24 Dec 2026",
+   "url": "https://www.internationalnewsandviews.com/indias-coal-stocks-at-power-plants-rise-nearly-49-from-october-low-1efa1b9dab71470c1d10/",
    "push": [
-    {"market": "coal", "dir": "down", "kind": "direct", "stage": "Stocks", "why": "India imports less when its own piles are full."},
-    {"market": "dry-bulk", "dir": "down", "kind": "indirect", "stage": "Cargoes", "why": "India is one of the largest buyers of seaborne coal."}
-   ]},
-  {"id": "china-steel-exports", "date": "2026-12-24",
+    {
+     "market": "coal",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "India imports less when its own piles are full."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "India is one of the largest buyers of seaborne coal."
+    }
+   ]
+  },
+  {
+   "id": "china-steel-exports",
+   "date": "2026-12-24",
    "title": "China exports almost as much steel as last year",
    "text": "It sold 106.2 Mt abroad in eleven months, down 1.4%. November alone was up 7.4%, to 10.72 Mt.",
-   "source": "Chinese customs via GMK Center, 24 Dec 2026", "url": "https://gmk.center/en/news/cisa-forecasts-a-decline-in-china-s-steel-demand-over-the-next-decade/",
+   "source": "Chinese customs via GMK Center, 24 Dec 2026",
+   "url": "https://gmk.center/en/news/cisa-forecasts-a-decline-in-china-s-steel-demand-over-the-next-decade/",
    "push": [
-    {"market": "steel", "dir": "down", "kind": "direct", "stage": "Supply", "why": "This steel sets the price in Asia, the Gulf and South America."}
-   ]},
-  {"id": "lng-orders", "date": "2026-12-24",
+    {
+     "market": "steel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "This steel sets the price in Asia, the Gulf and South America."
+    }
+   ]
+  },
+  {
+   "id": "lng-orders",
+   "date": "2026-12-24",
    "title": "LNG carriers on order equal a third of the fleet",
    "text": "The order book was about 36% of the large carriers in early December. Close to 100 were due in 2026 and about 95 in 2027.",
-   "source": "Ship Universe, 24 Dec 2026", "url": "https://www.shipuniverse.com/10-lng-shipping-markets-positioned-for-growth-in-2027/",
+   "source": "Ship Universe, 24 Dec 2026",
+   "url": "https://www.shipuniverse.com/10-lng-shipping-markets-positioned-for-growth-in-2027/",
    "push": [
-    {"market": "lng-carriers", "dir": "down", "kind": "direct", "stage": "Supply", "why": "New ships arrive faster than new cargoes."}
-   ]},
-  {"id": "mongolia", "date": "2026-12-23",
+    {
+     "market": "lng-carriers",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "New ships arrive faster than new cargoes."
+    }
+   ]
+  },
+  {
+   "id": "zinc-price",
+   "date": "2026-12-24",
+   "title": "Zinc is dear and lead is cheap",
+   "text": "The LME cash price was 3,545 $/t for zinc and 1,863 for lead on 17 December. Zinc for delivery now cost about 55 dollars more than zinc in three months.",
+   "source": "MeltValue, LME official cash prices, 17 Dec 2026",
+   "url": "https://meltvalue.com/lme-prices-on/2026-12-17",
+   "same": [
+    "zinc:prices"
+   ],
+   "push": [
+    {
+     "market": "zinc",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "Buyers who need zinc today pay more than those who can wait."
+    }
+   ]
+  },
+  {
+   "id": "mongolia",
+   "date": "2026-12-23",
    "title": "Coal trucks from Mongolia are stuck at the Chinese border",
    "text": "Over 1,700 of them stood on the last 25 km. Loading for the short haul stopped on 22 December to clear the road.",
-   "source": "Mysteel, 23 Dec 2026", "url": "https://www.mysteel.net/analysis/5154455-mongolias-tsagaan-khad-halts-coal-loading-as-trucks-are-stranded",
+   "source": "Mysteel, 23 Dec 2026",
+   "url": "https://www.mysteel.net/analysis/5154455-mongolias-tsagaan-khad-halts-coal-loading-as-trucks-are-stranded",
+   "place": [
+    "Ganqimaodu border post",
+    107.58,
+    42.4
+   ],
+   "touches": "logistics",
+   "same": [
+    "coal:mongolia"
+   ],
    "push": [
-    {"market": "coking", "dir": "up", "kind": "direct", "stage": "Supply", "why": "More than half of the coking coal China imports comes from Mongolia."},
-    {"market": "steel", "dir": "up", "kind": "indirect", "stage": "Raw material", "why": "A blast furnace needs coking coal to make iron."},
-    {"market": "dry-bulk", "dir": "up", "kind": "indirect", "stage": "Cargoes", "why": "China replaces it with coal that comes by sea."}
-   ]},
-  {"id": "bauxite", "date": "2026-12-23",
+    {
+     "market": "coking",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "More than half of the coking coal China imports comes from Mongolia."
+    },
+    {
+     "market": "steel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "A blast furnace needs coking coal to make iron."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "China replaces it with coal that comes by sea."
+    }
+   ]
+  },
+  {
+   "id": "bauxite",
+   "date": "2026-12-23",
    "title": "China buys 13% more bauxite",
    "text": "It imported 211 Mt in eleven months, and almost four fifths came from Guinea.",
-   "source": "Mysteel, 23 Dec 2026", "url": "https://www.mysteel.net/analysis/5154496-china-bauxite-imports-up-13-yoy-in-jan-nov-as-guinea-supplies-stay-ample-non-mainstream-demand-lags",
+   "source": "Mysteel, 23 Dec 2026",
+   "url": "https://www.mysteel.net/analysis/5154496-china-bauxite-imports-up-13-yoy-in-jan-nov-as-guinea-supplies-stay-ample-non-mainstream-demand-lags",
    "push": [
-    {"market": "aluminium", "dir": "down", "kind": "indirect", "stage": "Raw material", "why": "Plenty of bauxite keeps alumina cheap, and alumina is about a third of the cost of aluminium."},
-    {"market": "dry-bulk", "dir": "up", "kind": "indirect", "stage": "Cargoes", "why": "Guinea is a long way from China, and bauxite fills Capesizes."}
-   ]},
-  {"id": "panamaxes", "date": "2026-12-23",
+    {
+     "market": "aluminium",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Plenty of bauxite keeps alumina cheap, and alumina is about a third of the cost of aluminium."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "Guinea is a long way from China, and bauxite fills Capesizes."
+    }
+   ]
+  },
+  {
+   "id": "panamaxes",
+   "date": "2026-12-23",
    "title": "More Panamaxes sail empty",
    "text": "767 were in ballast on 18 December, 7.1% more than a week earlier. Panamax loadings in Indonesia fell 14%.",
-   "source": "Signal Ocean, 23 Dec 2026", "url": "https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/",
+   "source": "Signal Ocean, 23 Dec 2026",
+   "url": "https://cyprusshippingnews.com/2026/12/23/panamax-ballasters-build-as-indonesian-loadings-ease/",
    "push": [
-    {"market": "dry-bulk", "dir": "down", "kind": "direct", "stage": "Supply", "why": "Empty ships compete for the next cargo."}
-   ]},
-  {"id": "indonesia-coal", "date": "2026-12-22",
+    {
+     "market": "dry-bulk",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Empty ships compete for the next cargo."
+    }
+   ]
+  },
+  {
+   "id": "lithium-price",
+   "date": "2026-12-23",
+   "title": "Lithium ore ends the year far below January",
+   "text": "Concentrate delivered to China cost about 2,000 $/t in January. The Brazilian grade was at 1,205 on 23 December.",
+   "source": "SMM, 24 Dec 2026",
+   "url": "https://news.metal.com/newscontent/ZKFRF6LR4RBA3UOVNGVSFI76MK4KCTQCWKGJXXQ-china-lithium-converter-margin-turns-positive-as-carbonate-rises",
+   "same": [
+    "lithium:prices"
+   ],
+   "push": [
+    {
+     "market": "lithium",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "The world mines more ore than the plants need."
+    }
+   ]
+  },
+  {
+   "id": "indonesia-coal",
+   "date": "2026-12-22",
    "title": "Indonesia sends its coal exports through one state company",
    "text": "From 1 January exports go through it, for a fee of 0.5% of the value plus 2.5 million rupiah per contract.",
-   "source": "CNBC Indonesia, 22 Dec 2026", "url": "https://www.cnbcindonesia.com/news/20261222103125-4-796255/fiks-pt-dsi-tetapkan-fee-ekspor-batu-bara-cs-segini-besarannya",
+   "source": "CNBC Indonesia, 22 Dec 2026",
+   "url": "https://www.cnbcindonesia.com/news/20261222103125-4-796255/fiks-pt-dsi-tetapkan-fee-ekspor-batu-bara-cs-segini-besarannya",
+   "place": [
+    "Jakarta",
+    106.8,
+    -6.2
+   ],
+   "touches": "policy",
    "push": [
-    {"market": "coal", "dir": "up", "kind": "direct", "stage": "Policy", "why": "The fee adds to the cost, and a new counter can slow the loadings."},
-    {"market": "dry-bulk", "dir": "down", "kind": "indirect", "stage": "Cargoes", "why": "Supramaxes live on Indonesian coal and wait when loadings slow."}
-   ]},
-  {"id": "lobito", "date": "2026-12-21",
+    {
+     "market": "coal",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "The fee adds to the cost, and a new counter can slow the loadings."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "Supramaxes live on Indonesian coal and wait when loadings slow."
+    }
+   ]
+  },
+  {
+   "id": "chrome-zimbabwe",
+   "date": "2026-12-22",
+   "title": "Zimbabwe closes the door on raw chrome",
+   "text": "Raw ore has been banned from export since February. On 1 January the ban extends to concentrates.",
+   "source": "SMM, 22 Dec 2026",
+   "url": "https://news.metal.com/newscontent/NGUPRQDSD4KF5QYZJQVZ4TV5RZBWQAWLYDLR35Y-smm-chromium-flash-zimbabwe-chrome-producers-form-interim-committee-ahead-of-january-2027-export-ban",
+   "place": [
+    "Great Dyke",
+    30.0,
+    -19.0
+   ],
+   "touches": "policy",
+   "same": [
+    "alloys:zimbabwe"
+   ],
+   "push": [
+    {
+     "market": "alloys",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Chinese smelters lose this ore."
+    }
+   ]
+  },
+  {
+   "id": "lobito",
+   "date": "2026-12-21",
    "title": "The Lobito railway sends its first full ship of copper to the US",
    "text": "12,000 t of cathode from the Copperbelt left Angola and reached New Orleans on 9 December.",
-   "source": "SMM, 21 Dec 2026", "url": "https://news.metal.com/newscontent/5ZWCVIFPCHYFHM2OZUCOHJOFTZBKXIFL44CTCTY-first-12000-tonne-bulk-copper-cathode-shipment-via-lobito-corridor-arrives-in-us",
+   "source": "SMM, 21 Dec 2026",
+   "url": "https://news.metal.com/newscontent/5ZWCVIFPCHYFHM2OZUCOHJOFTZBKXIFL44CTCTY-first-12000-tonne-bulk-copper-cathode-shipment-via-lobito-corridor-arrives-in-us",
+   "place": [
+    "Lobito",
+    13.54,
+    -12.35
+   ],
+   "touches": "logistics",
+   "same": [
+    "copper:lobito"
+   ],
    "push": [
-    {"market": "copper", "dir": "down", "kind": "indirect", "stage": "Logistics", "why": "A shorter way to the sea gets Congolese and Zambian copper out faster."}
-   ]},
-  {"id": "tanker-fleet", "date": "2026-12-18",
+    {
+     "market": "copper",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Logistics",
+     "why": "A shorter way to the sea gets Congolese and Zambian copper out faster."
+    }
+   ]
+  },
+  {
+   "id": "nickel-dsi",
+   "date": "2026-12-21",
+   "title": "Nickel pig iron exports need a state check",
+   "text": "From 1 January, exporters of nickel pig iron and ferronickel file each contract with the state company DSI before customs. The fee is 0.5%.",
+   "source": "SMM, 24 Dec 2026",
+   "url": "https://news.metal.com/newscontent/7RX5J2RRKC5LBGSNJRK7FO5PBNIWLWNV3DFYB4I-smm-analysis-indonesia-finalises-dsi-export-rules-adding-hs-720150-npi-and-letting-coal-companies-export-beyond-2026",
+   "place": [
+    "Jakarta",
+    106.8,
+    -6.2
+   ],
+   "touches": "policy",
+   "same": [
+    "nickel:dsi"
+   ],
+   "push": [
+    {
+     "market": "nickel",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "A contract that waits for its check keeps the cargo at the mill."
+    }
+   ]
+  },
+  {
+   "id": "tin-china",
+   "date": "2026-12-21",
+   "title": "China sells more refined tin than it buys",
+   "text": "China exported 1,974 t in November and imported 1,519. Indonesia sent it 848 t, two thirds less than in October.",
+   "source": "SMM, from Chinese customs, 21 Dec 2026",
+   "url": "https://news.metal.com/newscontent/SUDROZURXUJT624H7M6IOGTRKHGI4BSJJ7SIORY-gacc-chinas-nov-refined-tin-exports-up-132-yoy-breakdown-of-import-and-export-data",
+   "same": [
+    "tin:chinatin"
+   ],
+   "push": [
+    {
+     "market": "tin",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Demand",
+     "why": "China has more refined tin than it needs."
+    }
+   ]
+  },
+  {
+   "id": "ferrochrome-china",
+   "date": "2026-12-21",
+   "title": "South African ferrochrome returns to China",
+   "text": "China imported about 243,000 t of high carbon ferrochrome in November, the most since at least June. South Africa sent 90,000 t.",
+   "source": "SMM, 21 Dec 2026",
+   "url": "https://news.metal.com/newscontent/ITH5T4P5IDKKLWHSTIX4J3RZEPF6EILCAAAHOOY-smm-chromium-flash-china-november-hc-fecr-imports-surge-608-mom-to-242941-t-south-africa-edges-past-kazakhstan",
+   "same": [
+    "alloys:ferrochrome"
+   ],
+   "push": [
+    {
+     "market": "alloys",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "More alloy reaches the steel mills of China."
+    }
+   ]
+  },
+  {
+   "id": "tanker-fleet",
+   "date": "2026-12-18",
    "title": "359 new tankers joined the fleet this year",
    "text": "That is the most since 2009. The order book is 24% of the fleet, and 45% for VLCCs.",
-   "source": "Gibson, 18 Dec 2026", "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/",
+   "source": "Gibson, 18 Dec 2026",
+   "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/",
    "push": [
-    {"market": "tankers", "dir": "down", "kind": "direct", "stage": "Supply", "why": "More ships share the same cargoes."},
-    {"market": "product-tankers", "dir": "down", "kind": "direct", "stage": "Supply", "why": "116 MRs and 73 LR2s were delivered by mid November."}
-   ]},
-  {"id": "eu-steel-quotas", "date": "2026-12-17",
+    {
+     "market": "tankers",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "More ships share the same cargoes."
+    },
+    {
+     "market": "product-tankers",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "116 MRs and 73 LR2s were delivered by mid November."
+    }
+   ]
+  },
+  {
+   "id": "eu-steel-quotas",
+   "date": "2026-12-17",
    "title": "New EU steel quotas open on 1 January",
    "text": "Steel beyond them pays 50%. For coil the quarter gives 160.6 kt to Turkey, 153.2 to Japan, 149.3 to India and 115.2 to Vietnam.",
-   "source": "EU Regulation 2026/2819, 17 Dec 2026", "url": "https://eur-lex.europa.eu/eli/reg_impl/2026/2819/oj/eng/pdf",
+   "source": "EU Regulation 2026/2819, 17 Dec 2026",
+   "url": "https://eur-lex.europa.eu/eli/reg_impl/2026/2819/oj/eng/pdf",
+   "place": [
+    "Brussels",
+    4.35,
+    50.85
+   ],
+   "touches": "policy",
+   "same": [
+    "steel:st-euquota"
+   ],
    "push": [
-    {"market": "steel", "dir": "up", "kind": "direct", "stage": "Policy", "why": "European mills face less foreign coil."}
-   ]},
-  {"id": "russian-refineries", "date": "2026-12-17",
+    {
+     "market": "steel",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "European mills face less foreign coil."
+    }
+   ]
+  },
+  {
+   "id": "russian-refineries",
+   "date": "2026-12-17",
    "title": "Russian refineries run at half of their capacity",
    "text": "They ran 3.3 mb/d in the first half of December. About 10 of the 35 large plants had stopped.",
-   "source": "Reuters via OilPrice, 17 Dec 2026", "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Refineries-Run-at-Half-Capacity-as-Fuel-Shortages-Deepen.html",
+   "source": "Reuters via OilPrice, 17 Dec 2026",
+   "url": "https://oilprice.com/Latest-Energy-News/World-News/Russias-Refineries-Run-at-Half-Capacity-as-Fuel-Shortages-Deepen.html",
+   "place": [
+    "Russian refineries",
+    49.5,
+    53.2
+   ],
+   "touches": "production",
    "push": [
-    {"market": "diesel", "dir": "up", "kind": "direct", "stage": "Refining", "why": "Russia shipped 410 kb/d of diesel in November, against 900 on average in 2025."},
-    {"market": "gasoline", "dir": "up", "kind": "direct", "stage": "Refining", "why": "Russia bans gasoline exports when it is short at home."},
-    {"market": "crude", "dir": "down", "kind": "indirect", "stage": "Refining", "why": "Crude that is not refined at home is exported."},
-    {"market": "tankers", "dir": "up", "kind": "indirect", "stage": "Cargoes", "why": "That crude leaves by sea."},
-    {"market": "product-tankers", "dir": "down", "kind": "indirect", "stage": "Cargoes", "why": "There is less Russian diesel to carry."}
-   ]},
-  {"id": "china-steel", "date": "2026-12-16",
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Refining",
+     "why": "Russia shipped 410 kb/d of diesel in November, against 900 on average in 2025."
+    },
+    {
+     "market": "gasoline",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Refining",
+     "why": "Russia bans gasoline exports when it is short at home."
+    },
+    {
+     "market": "crude",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Refining",
+     "why": "Crude that is not refined at home is exported."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "That crude leaves by sea."
+    },
+    {
+     "market": "product-tankers",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "There is less Russian diesel to carry."
+    }
+   ]
+  },
+  {
+   "id": "china-steel",
+   "date": "2026-12-16",
    "title": "China makes less steel",
    "text": "Output was 67.88 Mt in November, 2.9% less than a year earlier. Eleven months came to 864 Mt, down 3.1%.",
-   "source": "NBS, 16 Dec 2026", "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261217_1966113.html",
+   "source": "NBS, 16 Dec 2026",
+   "url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261217_1966113.html",
    "push": [
-    {"market": "steel", "dir": "up", "kind": "direct", "stage": "Supply", "why": "Less steel is made in the country that makes half of it."},
-    {"market": "ore", "dir": "down", "kind": "indirect", "stage": "Demand from mills", "why": "China buys about three quarters of the ore that travels by sea."},
-    {"market": "coking", "dir": "down", "kind": "indirect", "stage": "Demand from mills", "why": "A mill that makes less iron burns less coke."},
-    {"market": "dry-bulk", "dir": "down", "kind": "indirect", "stage": "Cargoes", "why": "Iron ore for China is the first cargo of the Capesizes."}
-   ]},
-  {"id": "simandou", "date": "2026-12-15",
+    {
+     "market": "steel",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Less steel is made in the country that makes half of it."
+    },
+    {
+     "market": "ore",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Demand from mills",
+     "why": "China buys about three quarters of the ore that travels by sea."
+    },
+    {
+     "market": "coking",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Demand from mills",
+     "why": "A mill that makes less iron burns less coke."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "Iron ore for China is the first cargo of the Capesizes."
+    }
+   ]
+  },
+  {
+   "id": "simandou",
+   "date": "2026-12-15",
    "title": "The Simandou mine ramps up faster than expected",
    "text": "It should ship 28 to 31 Mt this year, against forecasts of 16 to 19. Ore in Singapore fell to 85.45 $/t on 14 December, a four-year low.",
-   "source": "Reuters via Mining.com.au, 15 Dec 2026", "url": "https://www.mining.com.au/simandou-ramp-up-weighs-on-iron-ore-prices/",
+   "source": "Reuters via Mining.com.au, 15 Dec 2026",
+   "url": "https://www.mining.com.au/simandou-ramp-up-weighs-on-iron-ore-prices/",
+   "place": [
+    "Simandou",
+    -8.9,
+    8.6
+   ],
+   "touches": "production",
+   "same": [
+    "steel:simandou"
+   ],
    "push": [
-    {"market": "ore", "dir": "down", "kind": "direct", "stage": "Supply", "why": "The mine can reach 120 Mt a year."},
-    {"market": "steel", "dir": "down", "kind": "indirect", "stage": "Raw material", "why": "Cheaper ore lowers the cost of a blast furnace."},
-    {"market": "dry-bulk", "dir": "up", "kind": "indirect", "stage": "Cargoes", "why": "Ore from Guinea sails 88% further than the average cargo of ore."}
-   ]}
+    {
+     "market": "ore",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "The mine can reach 120 Mt a year."
+    },
+    {
+     "market": "steel",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Cheaper ore lowers the cost of a blast furnace."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "Ore from Guinea sails 88% further than the average cargo of ore."
+    }
+   ]
+  },
+  {
+   "id": "lithium-zimbabwe",
+   "date": "2026-12-15",
+   "title": "Zimbabwe keeps its ban for 1 January",
+   "text": "Only lithium sulphate may leave the country from 1 January, the cabinet confirmed on 15 December. Miners had asked for a delay to July.",
+   "source": "The Rio Times, 16 Dec 2026",
+   "url": "https://riotimesonline.com/zimbabwe-keeps-raw-mineral-export-ban-lithium-2027",
+   "place": [
+    "Zimbabwe mines",
+    30.9,
+    -18.5
+   ],
+   "touches": "policy",
+   "same": [
+    "lithium:zimbabwe"
+   ],
+   "push": [
+    {
+     "market": "lithium",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Chinese plants lose one of their suppliers of ore."
+    }
+   ]
+  },
+  {
+   "id": "chrome-record",
+   "date": "2026-12-11",
+   "title": "Southern Africa ships record amounts of chrome",
+   "text": "South Africa and Mozambique loaded 24.7 Mt of chrome ore in eleven months, up 17%. Maputo alone shipped 13.3 Mt.",
+   "source": "Splash247, 11 Dec 2026",
+   "url": "https://splash247.com/south-africas-smelter-crisis-fuels-record-chrome-ore-trades/",
+   "place": [
+    "Maputo",
+    32.55,
+    -25.97
+   ],
+   "touches": "logistics",
+   "same": [
+    "alloys:chrome-record"
+   ],
+   "push": [
+    {
+     "market": "alloys",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "The ore that local smelters no longer use goes to China."
+    }
+   ]
+  },
+  {
+   "id": "tin-singapore",
+   "date": "2026-12-10",
+   "title": "Indonesia wants its tin to avoid Singapore",
+   "text": "The ministry wants to ban exports that change ship in Singapore. New rules are expected in January.",
+   "source": "Indonesia Business Post, 10 Dec 2026",
+   "url": "https://indonesiabusinesspost.com/8034/markets-and-finance/timah-urges-review-of-planned-ban-on-mineral-exports-via-singapore",
+   "place": [
+    "Bangka island",
+    106.15,
+    -2.1
+   ],
+   "touches": "policy",
+   "same": [
+    "tin:singapore"
+   ],
+   "push": [
+    {
+     "market": "tin",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Most cargoes of Indonesian tin pass by Singapore today."
+    }
+   ]
+  },
+  {
+   "id": "nickel-quota",
+   "date": "2026-12-01",
+   "title": "Indonesia plans an even smaller ore quota",
+   "text": "The ministry speaks of 225 to 250 Mt of ore for 2027. The quota of 2026 ended near 300 Mt.",
+   "source": "The Star, from The Jakarta Post, 2 Dec 2026",
+   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/12/02/indonesia-to-slash-nickel-ore-quota-to-250-million-tonnes-next-year",
+   "place": [
+    "Jakarta",
+    106.8,
+    -6.2
+   ],
+   "touches": "policy",
+   "same": [
+    "nickel:quota"
+   ],
+   "push": [
+    {
+     "market": "nickel",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Less ore at home means more ore to import, at a higher cost."
+    }
+   ]
+  },
+  {
+   "id": "cobalt-ban",
+   "date": "2026-11-30",
+   "title": "Congo stops all cobalt exports again",
+   "text": "The regulator froze every shipment from 30 November, with a review at the end of March. Hydroxide in China went from 10.50 $/lb in October to 19 on 18 December.",
+   "source": "MeltValue, 18 Dec 2026",
+   "url": "https://meltvalue.com/cobalt-price-on/2026-12-18",
+   "place": [
+    "Kolwezi",
+    25.45,
+    -10.7
+   ],
+   "touches": "policy",
+   "same": [
+    "cobalt:ban2"
+   ],
+   "push": [
+    {
+     "market": "cobalt",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Congo digs three quarters of the cobalt of the world."
+    }
+   ]
+  },
+  {
+   "id": "lithium-restarts",
+   "date": "2026-11-28",
+   "title": "Closed Australian mines start up again",
+   "text": "Bald Hill is back after 18 months and Finniss has already shipped 20,000 t.",
+   "source": "SMM, 28 Nov 2026",
+   "url": "https://news.metal.com/en/newscontent/7LRXMPRVURGJO3WPKZ75BQBGVC4BG6UJIWQR7DQ-brazil-spodumene-falls-to-1105t-as-lithium-carbonate-slips-below-cost",
+   "place": [
+    "Western Australia",
+    121.2,
+    -31.5
+   ],
+   "touches": "production",
+   "same": [
+    "lithium:restarts"
+   ],
+   "push": [
+    {
+     "market": "lithium",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "The mines that closed when prices fell add their tonnes again."
+    }
+   ]
+  },
+  {
+   "id": "zinc-budel",
+   "date": "2026-11-26",
+   "title": "The Budel zinc smelter stops",
+   "text": "Nyrstar stops making zinc at Budel in the Netherlands because power costs too much. The plant can make 315,000 t a year.",
+   "source": "Reuters column, on Devdiscourse, 2 Dec 2026",
+   "url": "https://www.devdiscourse.com/article/international/4015242-roi-dutch-zinc-smelter-halt-deepens-western-supply-strain-andy-home",
+   "place": [
+    "Budel",
+    5.59,
+    51.24
+   ],
+   "touches": "production",
+   "same": [
+    "zinc:budel"
+   ],
+   "push": [
+    {
+     "market": "zinc",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Europe loses one of its large zinc smelters."
+    }
+   ]
+  }
  ]
 }
