@@ -42,18 +42,21 @@ def voyages(ships, rates, board, web=WEB):
     value = {r["k"]: r["v"] for rows in board.values() for r in rows}
     maps, out = {}, []
     for name, frm, to, route, price, unit, own in VOYAGES:
+        canal = 0
         if own is None:
             chain, key = route.split("-", 1)
             if chain not in maps:
                 maps[chain] = {r["id"]: r for r in json.loads((web / "data" / f"{chain}.json").read_text(encoding="utf-8"))["routes"]}
             r = maps[chain][key]
-            own = (r["m"], r["nm"], r["cargo"], r["h"], r.get("f", "sg"))
+            if "suez" in (r.get("via2") or []):             # priced by the way its rate is quoted for
+                canal = ships.bench.get(r["h"], {}).get("canal", 0)
+            own = (r["m"], r["nm2"] if canal else r["nm"], r["cargo"], r["h"], r.get("f", "sg"))
         model, nm, cargo, key, hub = own
         rate = rates.get(key)
         if not rate:
             continue
         month = tuple(int(x) for x in rate["m"].split("-"))
-        cost = rate["v"] if model is None else ships.voyage(model, nm, cargo, ships.hire(key, month, 15), hub, ahead=15)["per_t"]
+        cost = rate["v"] if model is None else ships.voyage(model, nm, cargo, ships.hire(key, month, 15), hub, canal=canal, ahead=15)["per_t"]
         if cost is None:
             continue
         worth = value.get(price)
@@ -66,7 +69,9 @@ def build(today, out, scan=requests.post, funds=requests.get, feeds=requests.get
     board = prices.fetch_board(day, scan)
     if sum(len(rows) for rows in board.values()) < 10:
         raise SystemExit("too few prices came back, so the last pages stay online")
-    market = prices.Market(prices.with_settled(prices.fetch_curves(day, scan), data / "settled.csv", today), today, prices.fetch_euro(day, scan))
+    curves = prices.fetch_curves(day, scan)
+    prices.one_contract(board, curves)
+    market = prices.Market(prices.with_settled(curves, data / "settled.csv", today), today, prices.fetch_euro(day, scan))
     rates = freight.summary(freight.update(data / "freight.csv", market, today, funds), today)
     ships = freight.Ships(WEB / "data" / "market.json", rates, market)
     if offline:
