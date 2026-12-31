@@ -25,7 +25,7 @@
 </main>
 <script>
 const SIDE = [['tight', 'Tight', 'not enough for every buyer'], ['mixed', 'In between', 'balanced, or tight in one place only'], ['long', 'Long', 'more than the world uses']];
-const HEAD = ['Supply', 'Demand', 'Stocks'], SAY = { 1: ['p', 'Dearer now'], '-1': ['n', 'Dearer later'], 0: ['', 'Flat'] };
+const HEAD = ['Supply', 'Demand', 'Stocks'], FLEET = { Supply: 'Fleet', Demand: 'Cargo', Stocks: 'Empty or ordered' }, SAY = { 1: ['p', 'Dearer now'], '-1': ['n', 'Dearer later'], 0: ['', 'Flat'] };
 /* freight futures stand in for the price curve of the ships */
 const RATE = { tankers: 'td3c', 'product-tankers': 'tc20', 'dry-bulk': 'cape' };
 const SEASON = { TTF: 'Gas costs more in winter, so a part of the fall is the season.', JKM: 'Gas costs more in winter, so a part of the fall is the season.', HENRY_HUB: 'Gas costs more in winter, so a part of the fall is the season.', RBOB: 'Summer gasoline costs more to make, so a part of the rise is the season.' };
@@ -44,7 +44,7 @@ function spark(c) {
 const cell = (v, n) => v ? `<span class="cell ${v[0] > 0 ? 'p' : v[0] < 0 ? 'n' : ''}"><span><span class="what">${n}</span>${esc(v[1])}</span></span>` : `<span class="cell none"><span><span class="what">${n}</span>No free count</span></span>`;
 function row(m) {
   const c = curves(m)[0], s = c && SAY[c.push];
-  return `<div class="market" id="${m.id}"><button aria-expanded="false" data-id="${m.id}"><span class="nm">${esc(m.name)}</span><span class="st"><span class="chip ${TONE[m.tone]}">${esc(m.state)}</span></span>${HEAD.map(h => cell(m[h.toLowerCase()], h)).join('')}<span class="bend ${s ? s[0] : 'none'}"><span class="what">Price</span>${c ? spark(c) + `<span>${s[1]}</span>` : '<span>No futures</span>'}</span><i class="arrow"></i></button></div>`;
+  return `<div class="market" id="${m.id}"><button aria-expanded="false" data-id="${m.id}"><span class="nm">${esc(m.name)}</span><span class="st"><span class="chip ${TONE[m.tone]}">${esc(m.state)}</span></span>${HEAD.map(h => cell(m[h.toLowerCase()], m.group === 'Ships' ? FLEET[h].replace('Empty or ordered', 'Spare') : h)).join('')}<span class="bend ${s ? s[0] : 'none'}"><span class="what">Price</span>${c ? spark(c) + `<span>${s[1]}</span>` : '<span>No futures</span>'}</span><i class="arrow"></i></button></div>`;
 }
 const pushed = c => c.push > 0 ? 'Buyers pay more for now than for later' : c.push < 0 ? 'Later costs more than now' : 'The same price for now and for later';
 const fig = (t, s, chart, note) => `<figure><figcaption><b>${esc(t)}</b><span>${s}</span></figcaption>${chart}${note ? `<p class="under">${esc(note)}</p>` : ''}</figure>`;
@@ -74,7 +74,7 @@ function draw(d) {
   $('#sides').innerHTML = SIDE.map(([k, t, x]) => `<div class="side ${k}"><h2>${t}</h2><p>${x}</p><div>${L.filter(m => m.tone === k).map(m => `<a href="#${m.id}">${esc(m.name)}</a>`).join('')}</div></div>`).join('');
   $('#key').hidden = false;
   const G = [...new Set(L.map(m => m.group))];
-  $('#board').innerHTML = `<div class="head2"><span>Market</span><span>State</span>${HEAD.map(h => `<span>${h}</span>`).join('')}<span>Price for later</span></div>` + G.map(g => `<h2 class="group">${esc(g)}</h2>${L.filter(m => m.group === g).map(row).join('')}`).join('');
+  $('#board').innerHTML = `<div class="head2"><span>Market</span><span>State</span>${HEAD.map(h => `<span>${h}</span>`).join('')}<span>Price for later</span></div>` + G.map(g => `${g === 'Ships' ? `<h2 class="group ships"><span>${esc(g)}</span><span></span>${HEAD.map(h => `<span>${FLEET[h]}</span>`).join('')}</h2>` : `<h2 class="group">${esc(g)}</h2>`}${L.filter(m => m.group === g).map(row).join('')}`).join('');
   $('#how').innerHTML = `<summary>How it is worked out</summary><ul><li>Supply, demand and stocks are read every week in public reports and each fact carries its source and its date.</li><li>The price for later is measured every night on the futures. A market where buyers pay more for now than for later is short.</li><li>${link(['IMF PortWatch', '', 'https://portwatch.imf.org/'])} counts the ships by satellite. Ships that sail with their signal off are not seen, which matters in the Gulf and for Russia.</li><li>US stocks are counted every week by the ${link(['EIA', '', 'https://www.eia.gov/petroleum/supply/weekly/'])}.</li></ul>`;
   folds($('#board'), more);
   const go = () => { const b = document.getElementById(location.hash.slice(1))?.querySelector('button'); if (!b) return; if (b.getAttribute('aria-expanded') !== 'true') b.click(); b.parentNode.scrollIntoView({ block: 'start' }); };
