@@ -52,7 +52,7 @@ jobs:
 
       - run: python run.py
 
-      - name: Commit history, chokepoints and settled contracts
+      - name: Commit the data of the day
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
