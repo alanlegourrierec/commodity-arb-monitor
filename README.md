@@ -11,7 +11,7 @@ Every weekday morning this checks whether moving a cargo from one region to anot
 | Supply & demand | Why the spreads are where they are. One line and one call per market and per ship class. Opening a line shows the slope of the curve, port loadings from IMF PortWatch, the US weekly balance from the EIA and dated, sourced facts |
 | News | What pushes each price up or down. News about the market on one side, and on the other what reaches it through its raw material, its energy bill, its ships or its buyers. Events are typed by hand with their source and headlines are sorted by a rule every morning |
 | Trade ideas | One physical trade per desk, laid out from the purchase to the sale, with the P&L per cargo today, if it works and if it goes wrong |
-| Atlas | Which ship carries each raw material, from where to where, and why that ship. 1,186 trades of 2025 in 11 commodity chains, from crude oil and iron ore to tin and lithium, plus a freight page with 39 benchmark routes, two container rates and a voyage calculator. In English and French |
+| Atlas | Which ship carries each raw material, from where to where, and why that ship. 1,186 trades of 2025 in 11 commodity chains, from crude oil and iron ore to tin and lithium, each with its share of world output. Mines, plants and ports on demand, plus a freight page with 39 benchmark routes, two container rates and a voyage calculator. In English and French |
 
 The live page is at https://alanlegourrierec.github.io/commodity-arb-monitor/
 
@@ -109,11 +109,13 @@ An arrow says what a piece of news should do to a price if nothing else moves. D
 
 ### Atlas
 
-The atlas is a snapshot of 30 December 2026, not a daily page. The daily run copies the `atlas/` folder and does not touch its data.
+The atlas is a snapshot of 31 December 2026, not a daily page. The daily run copies the `atlas/` folder and does not touch its data.
 
 - **Trades.** Tonnes and values between countries in 2025 are a small extract of UN Comtrade, read through its free public API and credited on the page. The importer comes first and the exporter fills in when the importer does not publish. Pipeline gas, coking coal and a few hidden trades, such as Iranian oil to China, come from operators, national statistics and the press.
 - **Ships and ports.** Each route carries the ship class, the ports, the reason for that ship and its sources. It is marked documented when a source gives the ship, the cargo size or the limit of the terminal, and deduced otherwise. A doubtful customs figure says so on its sheet.
-- **Main routes.** Each map opens on the 12 largest routes of every product. A button draws all of them and a slider goes from 3 routes a product to the full set. The header of each product gives the smallest tonnage drawn.
+- **Main routes.** Each map opens on the 12 largest routes of every product. A button draws all of them and a slider goes from 3 routes a product to the full set. The header of each product gives world output and what the routes on the map add up to.
+- **Share of world output.** Each trade is also given as a share of what the world produces, or uses when no output figure is public. World totals come from USGS, ICSG, ILZSG, worldsteel, the IEA and trade bodies. A share is marked as an estimate when the metal in an ore or a concentrate is worked out from its usual grade or its price.
+- **Mines, plants and ports.** Three buttons add them to the map. `atlas/data/sites.json` holds about 550 mines, fields, refineries, smelters, steel works and LNG terminals, each with its output or its capacity, the year and a source. The ports are read from the routes. The lists cover the largest sites and are thinner for China, tin and lithium.
 - **Freight.** The voyage model is the one of this site, with the hire printed in the free weekly reports of 18 December 2026. On C3 it lands at 34.9 $/t against 35.3 published, on C5 at 13.2 against 15.1.
 - **Files.** One JSON file per commodity in `atlas/data/`, with the texts of the page, the events of 2026, the routes and the lines of the map. `tests/test_atlas.py` checks that they hold together. To open the page on a computer it needs a local server, for example `python -m http.server` in the folder.
 
