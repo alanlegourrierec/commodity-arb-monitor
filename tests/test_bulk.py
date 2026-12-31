@@ -147,12 +147,39 @@ def test_out_of_quota_duty_is_charged_on_the_cif_value(prices):
 
 
 def test_cbam_follows_the_eua_price(prices):
-    base = by_id(bulk.evaluate(prices, {}))["HRC_CN_EU_QUOTA"]
+    coil = lambda: by_id(bulk.evaluate(prices, {}, today=date(2026, 9, 1)))["HRC_CN_EU_QUOTA"]
+    base = coil()
     certs = 3.187 * 1.10 - 0.975 * 1.370
     assert base["cbam_certs"] == pytest.approx(certs, abs=1e-4)
     assert base["cbam"] == pytest.approx(certs * prices["EUA"]["value"] * prices["EURUSD"]["value"], rel=1e-3)
     prices["EUA"] = dict(prices["EUA"], value=prices["EUA"]["value"] * 2)
-    assert by_id(bulk.evaluate(prices, {}))["HRC_CN_EU_QUOTA"]["cbam"] == pytest.approx(2 * base["cbam"], rel=1e-3)
+    assert coil()["cbam"] == pytest.approx(2 * base["cbam"], rel=1e-3)
+
+
+@pytest.mark.parametrize("today, markup, factor", [
+    (date(2026, 10, 1), 1.10, 0.975),        # lands in December 2026
+    (date(2026, 12, 31), 1.20, 0.95),        # ships in January 2027
+    (date(2027, 11, 15), 1.30, 0.90),        # lands in January 2028
+    (date(2035, 1, 2), 1.30, 0.515),         # past the last year on file
+])
+def test_cbam_takes_the_rates_of_the_year_the_coil_lands(prices, today, markup, factor):
+    result = bulk.evaluate(prices, {}, today=today)
+    row = by_id(result)["HRC_CN_EU_QUOTA"]
+    assert row["cbam_certs"] == pytest.approx(3.187 * markup - factor * 1.370, abs=1e-4)
+    said = {a["key"]: a for a in result["assumptions"]}
+    year = min(date.fromisoformat(row["land_date"]).year, 2028)
+    assert said["CBAM_MARKUP"]["label"] == f"CBAM mark-up on default values in {year}"
+    assert said["CBAM_MARKUP"]["value"] == pytest.approx((markup - 1) * 100)
+
+
+@pytest.mark.parametrize("today, rate", [
+    (date(2026, 11, 1), 0.0), (date(2026, 11, 20), 0.15), (date(2026, 12, 31), 0.15), (date(2027, 12, 1), 0.30)])
+def test_copper_pays_the_us_tariff_of_the_year_it_lands(prices, today, rate):
+    row = by_id(bulk.evaluate(prices, {}, today=today))["COPPER_LME_COMEX"]
+    assert row["tariff"] == pytest.approx(rate * row["origin_price"], abs=1e-2)
+    typed = {"COPPER_US_TARIFF": override(5.0, "% of value", "param")}
+    row = by_id(bulk.evaluate(prices, typed, today=today))["COPPER_LME_COMEX"]
+    assert row["tariff"] == pytest.approx(0.05 * row["origin_price"], abs=1e-2)
 
 
 def test_us_hrc_is_converted_from_short_tons(prices):

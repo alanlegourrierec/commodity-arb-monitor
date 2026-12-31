@@ -64,13 +64,18 @@ def test_a_monthly_contract_still_prices_its_month_after_it_expires(data):
 
 
 def test_margins_do_not_step_when_contracts_roll(data):
-    """With every price frozen, moving the date only slides each cargo along its curve."""
+    """With every price frozen, moving the date only slides each cargo along its curve.
+
+    The US copper tariff does step, on 1 January, so it is typed in here and stays the same all along.
+    """
     prices, curves = data
     limit = {"$/bbl": 0.3, "$/MMBtu": 0.15, "$/t": 3.0}
+    typed = {"COPPER_US_TARIFF": dict(type="param", value=15.0, unit="% of value", flat_rate=None,
+                                      date="2026-12-30", source="test", label="")}
     last = {}
     for n in range(75):
         today = TODAY + timedelta(days=n)
-        rows = calc.evaluate(prices, {}, curves, today)["routes"] + bulk.evaluate(prices, {}, curves, today)["routes"]
+        rows = calc.evaluate(prices, {}, curves, today)["routes"] + bulk.evaluate(prices, typed, curves, today)["routes"]
         for r in rows:
             if r.get("margin") is None:
                 continue
