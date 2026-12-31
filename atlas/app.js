@@ -30,8 +30,11 @@ const MK = { hire: {}, fuel: null, route: null, kn: null, cargo: null };      //
 const isF = () => CH.page.type === 'freight';
 const title = r => r.t ? tr(r.t) : r.dom ? `${tr(r.lp[0][0]).split(',')[0]} → ${tr(r.dp[0][0]).split(',')[0]}` : `${country(r.o)} → ${country(r.d)}`;
 const sn = s => tr(S[s].n);
-const shown = r => on[r.s] && !r.b && (!ship || r.g === ship);
-const lit = () => !sel ? null : sel.t === 'r' ? [byId[sel.id]] : sel.t === 'c' ? R.filter(r => (r.o === sel.id || r.d === sel.id) && shown(r)) : sel.t === 'n' ? NEWS.find(n => n.id === sel.id).r.map(i => byId[i]).filter(Boolean) : sel.t === 'l' ? sel.list.map(i => byId[i]) : null;
+const kept = r => on[r.s] && !r.b && (!ship || r.g === ship);              // the parts and the ship that are switched on
+const MAIN = 12;                                                             // routes drawn for each product when only the main ones are asked for
+let lim = store.get('atlas-lim') === 'all' ? Infinity : +store.get('atlas-lim') || MAIN;
+const shown = r => kept(r) && (!!ship || r.rk < lim);                        // on the whole map, only the largest routes of each product
+const lit = () => !sel ? null : sel.t === 'r' ? [byId[sel.id]] : sel.t === 'c' ? R.filter(r => (r.o === sel.id || r.d === sel.id) && kept(r)) : sel.t === 'n' ? NEWS.find(n => n.id === sel.id).r.map(i => byId[i]).filter(Boolean) : sel.t === 'l' ? sel.list.map(i => byId[i]) : null;
 const making = () => make && !sel && !ship;        // output circles, as long as nothing is open
 const legs = r => suez && r.p2 ? { p: r.p2, nm: r.nm2, via: r.via2 } : { p: r.p, nm: r.nm, via: r.via };
 const KN = { box: 14, ror: 14, lng: 16, lpg: 16, vlcc: 12, szmx: 12, afra: 12, lr1: 12, mr: 12, ctk: 11 };
@@ -48,7 +51,7 @@ const my = lat => 71.6197 * Math.log(Math.tan(Math.PI / 4 + .4 * lat * Math.PI /
 const view = { k: 3, x: 22, y: 12 };
 let W = 0, H = 0, dpr = 1, col = {}, kMin = 2, tags = [], dirty = true;
 const css = v => { const p = document.createElement('i'); p.style.color = `var(${v})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
-const paint = () => { for (const k of ['sea', 'land', 'land-on', 'ink', 'soft', 's1', 's2', 's3', 's4', 'on-s1', 'on-s2', 'on-s3', 'on-s4', 'bg', 'warn']) col[k] = css('--' + k); const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), g = rgb(col.land).map((v, i) => (v + rgb(col.sea)[i]) / 2); for (const s of ['s1', 's2', 's3', 's4']) col[s + '0'] = `rgb(${rgb(col[s]).map((v, i) => Math.round(v * .17 + g[i] * .83)).join(',')})`; dirty = true; };
+const paint = () => { for (const k of ['sea', 'land', 'land-on', 'coast', 'halo', 'map-ink', 'map-soft', 'ink', 'on-s1', 'on-s2', 'on-s3', 'on-s4', 'bg', 'warn']) col[k] = css('--' + k); for (const k of ['s1', 's2', 's3', 's4']) col[k] = css('--map-' + k); const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), g = rgb(col.land).map((v, i) => (v + rgb(col.sea)[i]) / 2); for (const s of ['s1', 's2', 's3', 's4']) col[s + '0'] = `rgb(${rgb(col[s]).map((v, i) => Math.round(v * .17 + g[i] * .83)).join(',')})`; dirty = true; };
 const zf = () => Math.min(2.6, Math.pow(view.k / 3.2, .38));
 const wide = kt => Math.max(1.1, Math.min(17, Math.sqrt(kt / CH.scale) * 13.7)) * zf();
 const side = s => S[s].o * 3.1 * zf();
@@ -62,8 +65,8 @@ function size() {
 }
 function whole() { return { k: Math.max(W / 306, H / 235, 1.9), x: W < 620 ? 48 : 21, y: 13 }; }
 function clampView() { view.k = Math.max(kMin, Math.min(60, view.k)); while (view.x > 180) view.x -= 360; while (view.x < -180) view.x += 360; view.y = Math.max(-62, Math.min(92, view.y)); }
-let fly = null, ctl = [298, 60];                       // room taken by the switches at the top left
-const room = () => { const e = $('#sea'); ctl = [e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]; };
+let fly = null, ctl = [298, 60], foot = [348, 74];     // room taken by the switches at the top left and by the note at the bottom left
+const room = () => { const e = $('#sea'), n = $('#note'); ctl = [e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]; foot = [n.offsetLeft + n.offsetWidth + 6, H - n.offsetTop + 6]; };
 function go(v, ms = 650) {
   let dx = v.x - view.x; if (dx > 180) dx -= 360; if (dx < -180) dx += 360;
   if (reduce.matches || !ms) { Object.assign(view, v); clampView(); dirty = true; return; }
@@ -118,21 +121,21 @@ function drawBase() {
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = col.sea; c.fillRect(0, 0, W, H);
   const mark = new Set(); if (sel?.t === 'c') mark.add(sel.id); else if (L) L.forEach(r => { mark.add(r.o); mark.add(r.d); });
   for (const o of os) {
-    c.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * sx(0, o), dpr * sy(0)); c.lineWidth = .7 / view.k; c.strokeStyle = col.sea; c.lineJoin = 'round';
+    c.setTransform(dpr * view.k, 0, 0, dpr * view.k, dpr * sx(0, o), dpr * sy(0)); c.lineWidth = .7 / view.k; c.strokeStyle = col.coast; c.lineJoin = 'round';
     for (const f of world) { c.fillStyle = f.id && (mark.has(f.id) || (hover?.t === 'c' && hover.id === f.id)) ? col['land-on'] : col.land; c.fill(f.p); c.stroke(f.p); }
   }
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.lineCap = 'round'; c.lineJoin = 'round';
   for (const s of ST) {
     const m = load[s];
-    if (!L && !M) { c.strokeStyle = col.sea; c.setLineDash([]); for (const [k, v] of m) { const h = chains[k]; c.lineWidth = wide(v.kt) + 2.4; for (const o of os) if (inView(h, o)) { trace(c, h.x, h.y, h.n[s], o, side(s) * h.f); c.stroke(); } } }
+    if (!L && !M) { c.strokeStyle = col.halo; c.setLineDash([]); for (const [k, v] of m) { const h = chains[k]; c.lineWidth = wide(v.kt) + 2.4; for (const o of os) if (inView(h, o)) { trace(c, h.x, h.y, h.n[s], o, side(s) * h.f); c.stroke(); } } }
     for (const [k, v] of m) { const h = chains[k]; for (const o of os) if (inView(h, o)) pen(c, h, s, o, wide(v.kt), col[L || M ? s + '0' : s]); }
   }
   if (L) for (const pass of [0, 1]) for (const r of L) for (const p of legs(r).p) {
     const h = chains[Math.abs(p) - 1], w = Math.max(2.4, wide(r.kt || CH.scale * .04));
-    for (const o of os) if (inView(h, o)) { if (pass) pen(c, h, r.s, o, w, col[r.s]); else { c.setLineDash([]); c.strokeStyle = col.sea; c.lineWidth = w + 3; trace(c, h.x, h.y, h.n[r.s], o, side(r.s) * h.f); c.stroke(); } }
+    for (const o of os) if (inView(h, o)) { if (pass) pen(c, h, r.s, o, w, col[r.s]); else { c.setLineDash([]); c.strokeStyle = col.halo; c.lineWidth = w + 3; trace(c, h.x, h.y, h.n[r.s], o, side(r.s) * h.f); c.stroke(); } }
   }
   c.setLineDash([]);
-  if (hover?.t === 'l') { const h = chains[hover.k]; c.strokeStyle = col.ink; c.lineWidth = 2; const w = wide(hover.kt) / 2 + 3; for (const o of os) if (inView(h, o)) for (const q of [-w, w]) { trace(c, h.x, h.y, h.n[hover.s], o, side(hover.s) * h.f + q); c.stroke(); } }
+  if (hover?.t === 'l') { const h = chains[hover.k]; c.strokeStyle = col['map-ink']; c.lineWidth = 2; const w = wide(hover.kt) / 2 + 3; for (const o of os) if (inView(h, o)) for (const q of [-w, w]) { trace(c, h.x, h.y, h.n[hover.s], o, side(hover.s) * h.f + q); c.stroke(); } }
   cw.setTransform(dpr, 0, 0, dpr, 0, 0); cw.clearRect(0, 0, W, H); if (M) makers(cw, os); else { ports(c, os, L); labels(cw, os, L); }
 }
 function ports(c, os, L) {
@@ -153,11 +156,11 @@ function makers(c, os) {
     const X = sx(pl[0], o), Y = sy(my(pl[1])), w = v.reduce((a, b) => a + b.r * 2 + 2, -2), m = Math.max(...v.map(b => b.r)), [nx, ny] = NUDGE[id] || [0, 0]; if (X < -w || X > W + w) continue;
     let bx = X + nx, by = Y + ny;                        // the circles move aside only when they would cover others
     search: for (let q = 0; q < 104; q += 4) for (let a = 0; a < (q ? 12 : 1); a++) { const x = X + nx + Math.cos(a * Math.PI / 6 - 1.57) * q, y = Y + ny + Math.sin(a * Math.PI / 6 - 1.57) * q; if (free(x - w / 2 - 2, y - m - 2, w + 4, m * 2 + 4)) { bx = x; by = y; break search; } }
-    if (Math.hypot(bx - X, by - Y) > 20) { c.beginPath(); c.moveTo(X, Y); c.lineTo(bx, by); c.lineWidth = 1.2; c.strokeStyle = col.ink; c.stroke(); }
+    if (Math.hypot(bx - X, by - Y) > 20) { c.beginPath(); c.moveTo(X, Y); c.lineTo(bx, by); c.lineWidth = 1.2; c.strokeStyle = col['map-ink']; c.stroke(); }
     let x = bx - w / 2; for (const b of v) { c.beginPath(); c.arc(x + b.r, by, b.r, 0, 7); c.lineWidth = 2; c.strokeStyle = col.bg; c.stroke(); c.fillStyle = col[b.s]; c.fill(); if (b.r > 13) { c.font = `700 ${b.r > 21 ? 14.5 : 12.5}px ${F}`; const s = pct(b.q); if (c.measureText(s).width < b.r * 2 - 4) { c.fillStyle = col['on-' + b.s]; c.fillText(s, x + b.r, by + 1); } } x += b.r * 2 + 2; }
     put.push([bx - w / 2, by - m, w, m * 2]); tags.push({ X: bx - w / 2 - 5, Y: by - m - 5, w: w + 10, h: m * 2 + 10, c: id });
     const name = country(id); c.font = `600 12.5px ${F}`; const t = c.measureText(name).width;
-    for (const [tx, ty] of [[bx, by + m + 10], [bx, by - m - 9], [bx + w / 2 + t / 2 + 5, by], [bx - w / 2 - t / 2 - 5, by]]) if (free(tx - t / 2 - 1, ty - 8, t + 2, 16)) { put.push([tx - t / 2, ty - 8, t, 16]); tags.push({ X: tx - t / 2, Y: ty - 9, w: t, h: 18, c: id }); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = col.land; c.strokeText(name, tx, ty); c.fillStyle = col.ink; c.fillText(name, tx, ty); break; }
+    for (const [tx, ty] of [[bx, by + m + 10], [bx, by - m - 9], [bx + w / 2 + t / 2 + 5, by], [bx - w / 2 - t / 2 - 5, by]]) if (free(tx - t / 2 - 1, ty - 8, t + 2, 16)) { put.push([tx - t / 2, ty - 8, t, 16]); tags.push({ X: tx - t / 2, Y: ty - 9, w: t, h: 18, c: id }); c.lineWidth = 3.5; c.lineJoin = 'round'; c.strokeStyle = col.land; c.strokeText(name, tx, ty); c.fillStyle = col['map-ink']; c.fillText(name, tx, ty); break; }
   }
 }
 
@@ -170,9 +173,9 @@ function glyph(c, g, x, y, color) {
 const tagName = r => tr(T.tag[r.cls] || T.cls[r.cls]);
 function labels(c, os, L) {
   const put = []; tags = []; const small = W < 620;
-  const free = (x, y, w, h, g = 3) => x > 5 && y > 5 && x + w < W - 5 && y + h < H - 5 && !(x + w > W - 64 && y + h > H - 220) && !(x < ctl[0] && y < ctl[1]) && !(x < Math.min(352, W * .64) && y + h > H - (small ? 78 : 74)) && !put.some(p => x < p[0] + p[2] + g && x + w + g > p[0] && y < p[1] + p[3] + g && y + h + g > p[1]);
+  const free = (x, y, w, h, g = 3) => x > 5 && y > 5 && x + w < W - 5 && y + h < H - 5 && !(x + w > W - 64 && y + h > H - 220) && !(x < ctl[0] && y < ctl[1]) && !(x < foot[0] && y + h > H - foot[1]) && !put.some(p => x < p[0] + p[2] + g && x + w + g > p[0] && y < p[1] + p[3] + g && y + h + g > p[1]);
   c.textBaseline = 'middle'; c.textAlign = 'left';
-  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => b.kt - a.kt), zoomed = view.k / whole().k, max = L ? 30 : Math.round((small ? 4 : 10) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
+  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => b.kt - a.kt), zoomed = view.k / whole().k, max = L ? (sel.t === 'c' ? (small ? 4 : 8) : 30) : Math.round((small ? 3 : lim > 20 ? 10 : 8) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
   let n = 0;
   for (const r of list) {
     if (n >= max) break; if ((used[r.s] || 0) >= quota) continue;
@@ -187,14 +190,14 @@ function labels(c, os, L) {
   for (const g of PL.g) for (const o of os) {
     const X = sx(g.x, o), Y = sy(my(g.y)); if (X < 0 || X > W || Y < 0 || Y > H) continue; const ev = (g.ev || []).find(e => NEWS.some(n => n.id === e)), hot = g.hot && ev, s = tr(g.n); if (!hot && view.k < 4.2) continue;
     c.font = `600 12px ${F}`; const w = c.measureText(s).width + 26, x = g.left ? X - w + 9 : X - 9; if (!free(x, Y - 10, w, 20, 1)) continue; put.push([x, Y - 10, w, 20]); if (ev) tags.push({ X: x, Y: Y - 12, w, h: 24, ev });
-    c.save(); c.translate(X, Y); c.rotate(Math.PI / 4); c.fillStyle = hot ? col.warn : col.bg; c.strokeStyle = hot ? '#14181b' : col.soft; c.lineWidth = 1.5; c.beginPath(); c.rect(-5, -5, 10, 10); c.fill(); c.stroke(); c.restore();
-    text(s, g.left ? x + 2 : X + 11, Y + 1, `600 12px ${F}`, col.ink, col.sea);
+    c.save(); c.translate(X, Y); c.rotate(Math.PI / 4); c.fillStyle = hot ? col.warn : col.bg; c.strokeStyle = hot ? '#14181b' : col['map-soft']; c.lineWidth = 1.5; c.beginPath(); c.rect(-5, -5, 10, 10); c.fill(); c.stroke(); c.restore();
+    text(s, g.left ? x + 2 : X + 11, Y + 1, `600 12px ${F}`, col['map-ink'], col.halo);
   }
   const said = new Set();
   if (L) for (const r of L) if (!r.pn) for (const p of [r.lp[0], r.dp[0]]) for (const o of os) {
-    if (said.has(tr(p[0]) + o)) continue; const X = sx(p[1], o), Y = sy(my(p[2])); c.font = `600 12.5px ${F}`; const nm = tr(p[0]), w = c.measureText(nm).width; for (const [x, y] of [[X + 8, Y], [X - w - 8, Y], [X - w / 2, Y - 15], [X - w / 2, Y + 15]]) if (free(x, y - 9, w, 18, 1)) { said.add(nm + o); put.push([x, y - 9, w, 18]); text(nm, x, y + 1, `600 12.5px ${F}`, col.ink, col.sea); break; }
+    if (said.has(tr(p[0]) + o)) continue; const X = sx(p[1], o), Y = sy(my(p[2])); c.font = `600 12.5px ${F}`; const nm = tr(p[0]), w = c.measureText(nm).width; for (const [x, y] of [[X + 8, Y], [X - w - 8, Y], [X - w / 2, Y - 15], [X - w / 2, Y + 15]]) if (free(x, y - 9, w, 18, 1)) { said.add(nm + o); put.push([x, y - 9, w, 18]); text(nm, x, y + 1, `600 12.5px ${F}`, col['map-ink'], col.halo); break; }
   }
-  for (const [id, d] of Object.entries(PL.c)) { if (view.k < d[2] && !(L && L.some(r => r.o === id || r.d === id))) continue; for (const o of os) { const X = sx(d[0], o), Y = sy(my(d[1])), s = country(id); c.font = `600 12.5px ${F}`; const w = c.measureText(s).width; if (!free(X - w / 2, Y - 8, w, 16, 2)) continue; put.push([X - w / 2, Y - 8, w, 16]); text(s, X - w / 2, Y, `600 12.5px ${F}`, col.soft, col.land); } }
+  for (const [id, d] of Object.entries(PL.c)) { if (view.k < d[2] && !(L && L.some(r => r.o === id || r.d === id))) continue; for (const o of os) { const X = sx(d[0], o), Y = sy(my(d[1])), s = country(id); c.font = `600 12.5px ${F}`; const w = c.measureText(s).width; if (!free(X - w / 2, Y - 8, w, 16, 2)) continue; put.push([X - w / 2, Y - 8, w, 16]); text(s, X - w / 2, Y, `600 12.5px ${F}`, col['map-soft'], col.land); } }
 }
 
 /* small ships seen from above */
@@ -318,7 +321,8 @@ ${n ? `<h3>${tr(T.h_day)(num(n))}</h3><p class="lead">${tr(T.p_day)}</p>` : ''}
   },
   routes() {
     const v = { kt: r => r.kt, nm: r => r.land ? r.km / 1.852 : legs(r).nm, cargo: r => r.cargo || (r.g === 'box' ? 25 : 0) }[sortBy], l = R.filter(shown).sort((a, b) => v(b) - v(a)), m = v(l[0]) || 1;
-    return `<h2>${tr(T.routesN)(l.length)}</h2><p class="lead">${tr(CH.page.limit)}</p><div class="sort"><label for="by" class="lead" style="margin:auto 0">${tr(T.sortL)}</label><select id="by">${Object.keys(T.sorts).map(k => `<option value="${k}"${k === sortBy ? ' selected' : ''}>${tr(T.sorts[k])}</option>`).join('')}</select><button class="btn" id="csv">${tr(T.copy)}</button></div>
+    const hid = R.filter(kept).length - l.length;
+    return `<h2>${tr(T.routesN)(l.length)}</h2><p class="lead">${hid ? tr(T.lim.hid)(lim, hid) : tr(CH.page.limit)}</p>${hid ? `<p style="margin-top:10px"><button class="btn" data-top="all">${tr(T.lim.all)}</button></p>` : ''}<div class="sort"><label for="by" class="lead" style="margin:auto 0">${tr(T.sortL)}</label><select id="by">${Object.keys(T.sorts).map(k => `<option value="${k}"${k === sortBy ? ' selected' : ''}>${tr(T.sorts[k])}</option>`).join('')}</select><button class="btn" id="csv">${tr(T.copy)}</button></div>
 <div class="rows">${l.map(r => rowHTML(r, v(r) / m, sortBy === 'cargo' ? (r.cargo ? num(r.cargo) + ' t' : r.g === 'box' ? '25 t' : '') : far(r))).join('')}</div>`;
   },
   ships() {
@@ -414,6 +418,7 @@ panel.addEventListener('click', e => {
   else if (D.c) { open('c', D.c); show1(); }
   else if (D.n) { open('n', D.n); show1(); }
   else if (D.go) { location.hash = D.go; show1(); }
+  else if (D.top) limit(Infinity);
   else if (D.seg) { for (const s of ST) on[s] = s === D.seg; weigh(); heads(); render(); show1(); }
   else if (D.ship) { setShip(D.ship); show1(); }
   else if (b.id === 'back') close();
@@ -440,16 +445,26 @@ $('#top').addEventListener('change', e => { if (e.target.id === 'pick') location
 function heads() {
   const P = CH.page; document.documentElement.lang = lang; document.title = `${tr(P.n)}, ${tr(T.site)}`; $('#h1').textContent = tr(P.title); $('#sub').textContent = tr(P.sub); $('#q').placeholder = tr(T.search); $('#q').setAttribute('aria-label', tr(T.searchL));
   $('#stages').className = ST.length > 3 ? 'four' : '';
-  $('#stages').innerHTML = ST.map(s => { const l = R.filter(r => r.s === s && !r.dom && !r.b), g = {}; l.forEach(r => g[r.g] = (g[r.g] || 0) + r.kt); const m = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => tr(FL.find(f => f.id === e[0]).s)), w = make && P.make.w[s];
-    return `<button class="stage" id="s-${s}" data-s="${s}" aria-pressed="${on[s]}" style="--c:var(--${s});--o:var(--on-${s})"><b>${w ? act(s) : sn(s)}</b><span>${w ? `${madeOf(w, s)}, 2025` : make ? tr(T.nomake) : `${amt(sum(l.map(r => r.kt)), s)} ${tr(T.traded)}`}</span><span>${make && !w ? '' : w ? MADE.filter(e => e[1][s]).sort((a, b) => b[1][s] - a[1][s]).slice(0, 2).map(e => country(e[0])).join(', ') : cap(m.join(', '))}</span></button>`; }).join('');
+  $('#stages').innerHTML = ST.map(s => { const l = R.filter(r => r.s === s && !r.dom && !r.b), a = R.filter(r => r.s === s && !r.b), n = a.length, cut = a.find(r => r.rk === lim - 1), g = {}; l.forEach(r => g[r.g] = (g[r.g] || 0) + r.kt); const m = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => tr(FL.find(f => f.id === e[0]).s)), w = make && P.make.w[s];
+    return `<button class="stage" id="s-${s}" data-s="${s}" aria-pressed="${on[s]}" style="--c:var(--${s});--o:var(--on-${s})"><b>${w ? act(s) : sn(s)}</b><span>${w ? `${madeOf(w, s)}, 2025` : make ? tr(T.nomake) : !make && !ship && n > lim ? tr(isF() ? T.lim.few : T.lim.from)(lim, n, isF() ? '' : amt(cut.kt, s)) : `${amt(sum(l.map(r => r.kt)), s)} ${tr(T.traded)}`}</span><span>${make && !w ? '' : w ? MADE.filter(e => e[1][s]).sort((a, b) => b[1][s] - a[1][s]).slice(0, 2).map(e => country(e[0])).join(', ') : cap(m.join(', '))}</span></button>`; }).join('');
   $('#l-fr').setAttribute('aria-pressed', lang === 'fr'); $('#l-en').setAttribute('aria-pressed', lang === 'en');
   for (const [i, k] of [['z-in', 'zin'], ['z-out', 'zout'], ['z-all', 'zall']]) $('#' + i).setAttribute('aria-label', tr(T[k])), $('#' + i).title = tr(T[k]);
   const p = $('#z-play'); p.innerHTML = playing ? '<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>'; p.title = tr(playing ? T.pause : T.play); p.setAttribute('aria-label', p.title);
   const alt = R.some(r => r.p2);
-  $('#sea').innerHTML = `${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}<div class="seg" role="group" aria-label="${tr(T.redsea)}"${make || !alt ? ' hidden' : ''}><span>${tr(T.redsea)}</span><button data-suez="0" aria-pressed="${!suez}">${tr(T.cape)}</button><button data-suez="1" aria-pressed="${suez}">${tr(T.suez)}</button></div>${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
-  room(); note();
+  $('#views').innerHTML = `${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}<div class="seg" role="group" aria-label="${tr(T.redsea)}"${make || !alt ? ' hidden' : ''}><span>${tr(T.redsea)}</span><button data-suez="0" aria-pressed="${!suez}">${tr(T.cape)}</button><button data-suez="1" aria-pressed="${suez}">${tr(T.suez)}</button></div>${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
+  limits(); note(); room();
 }
-function note() { const n = perIcon(), pip = R.some(r => r.g === 'pip'), lnd = R.some(r => r.g === 'lnd'); $('#note').textContent = making() ? tr(CH.page.make.circle) : isF() ? tr(T.notef)(R.filter(r => !r.b).length) : [tr(T.n_w), pip && lnd ? tr(T.n_pl) : pip ? tr(T.n_p) : lnd ? tr(T.n_l) : '', tr(T.n_s)(n)].filter(Boolean).join(' '); }
+/* how many routes of each product are drawn, from the largest */
+const STEPS = [3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
+const most = () => Math.max(...ST.map(s => R.filter(r => r.s === s && !r.b).length)), steps = () => { const m = most(); return STEPS.filter(n => n < m).concat(m); };
+function limits() {
+  const a = steps(), i = a.findIndex(n => n >= lim), all = i < 0 || i === a.length - 1 && lim >= a[i], x = $('#l-n'), one = Math.min(MAIN, a.at(-1));
+  $('#lim').hidden = make || !!ship || a.length < 3; $('#lim').setAttribute('aria-label', tr(T.lim.aria)); x.setAttribute('aria-label', tr(T.lim.aria));
+  const less = s => esc(s).replace(/ (.*)/, '<u> $1</u>'); $('#l-main').innerHTML = less(tr(T.lim.main)); $('#l-all').innerHTML = less(tr(T.lim.all)); $('#l-main').setAttribute('aria-pressed', !all && lim === one); $('#l-all').setAttribute('aria-pressed', all);
+  x.max = a.length - 1; x.value = all ? a.length - 1 : i; const t = all ? tr(T.lim.every)(R.filter(r => !r.b).length) : tr(isF() ? T.lim.perF : T.lim.per)(lim); $('#l-out').innerHTML = all ? esc(t) : less(t); x.setAttribute('aria-valuetext', t);
+}
+function limit(n) { lim = n >= most() ? Infinity : n; store.set('atlas-lim', lim === Infinity ? 'all' : lim); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); }
+function note() { const n = perIcon(), pip = R.some(r => r.g === 'pip'), lnd = R.some(r => r.g === 'lnd'), dash = pip && lnd ? tr(T.n_pl) : pip ? tr(T.n_p) : lnd ? tr(T.n_l) : ''; $('#note').innerHTML = making() ? tr(CH.page.make.circle) : isF() ? tr(T.notef)(R.filter(r => !r.b && (!!ship || r.rk < lim)).length) : [tr(T.n_w), dash && `<u>${dash}</u>`, tr(T.n_s)(n)].filter(Boolean).join(' '); }
 function fleet() {
   const el = $('#fleet'), G = groups(), w = el.clientWidth, thin = f => f.id === 'lnd' || f.id === 'pip', L = f => thin(f) ? 149 : SHIP[f.id].L + 8, min = f => ({ ppmx: 94, box: 112, lnd: 92, cst: 80, ror: 62, afra: 92, ctk: 92, lng: 88, pip: 80 })[f.id] || 80, wd = (f, k) => Math.max(min(f), L(f) * k) + 14, T1 = k => sum(G.map(f => wd(f, k)));
   let k = .6; while (k > .32 && T1(k) > w) k -= .01; if (T1(k) > w) k = .4;
@@ -460,7 +475,8 @@ function fleet() {
 function setShip(id) { ship = ship === id ? null : id; sel = null; hist = []; if (ship) { tab = 'home'; make = false; } weigh(); fleet(); heads(); render(true); if (ship) fit(R.filter(shown)); else go(whole()); address(); }
 $('#fleet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setShip(b.dataset.f); });
 $('#stages').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; on[s] = !on[s]; if (!ST.some(k => on[k])) ST.forEach(k => on[k] = true); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); $('#s-' + s).focus(); });
-$('#sea').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.make) show(b.dataset.make === '1'); else if (b.dataset.suez) { suez = b.dataset.suez === '1'; weigh(); heads(); render(); } else setShip(ship); });
+$('#l-main').onclick = () => limit(MAIN); $('#l-all').onclick = () => limit(Infinity); $('#l-n').addEventListener('input', e => limit(steps()[+e.target.value]));
+$('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.make) show(b.dataset.make === '1'); else if (b.dataset.suez) { suez = b.dataset.suez === '1'; weigh(); heads(); render(); } else setShip(ship); });
 function show(m) { make = m && MADE.length > 0; tab = 'home'; if (sel || ship) { sel = ship = null; hist = []; weigh(); fleet(); go(whole()); } heads(); render(true); address(); }
 $('#z-in').onclick = () => zoom(1.5); $('#z-out').onclick = () => zoom(1 / 1.5); $('#z-all').onclick = () => { if (sel) { sel = null; hist = []; render(true); address(); } go(whole()); };
 $('#z-play').onclick = () => { playing = !playing; heads(); };
@@ -512,6 +528,7 @@ async function fetchChain(id) {
   const c = { id, page, R: routes, NEWS: news, chains: readSea(sea), byId: {}, ST: page.st.map(s => s.k), S: {}, cache: new Map() };
   page.st.forEach((s, i) => c.S[s.k] = { ...s, o: i - (page.st.length - 1) / 2 });
   c.R.sort((a, b) => b.kt - a.kt); c.R.forEach((x, i) => { c.byId[x.id] = x; x.ph = (i * .618) % 1; }); join(c);
+  const weight = r => page.type === 'freight' ? r.kt * r.nm : r.kt; for (const s of c.ST) c.R.filter(r => r.s === s && !r.b).sort((a, b) => weight(b) - weight(a)).forEach((r, i) => { r.rk = i; });
   const lane = new Map(); c.R.forEach(r => !r.b && r.p.forEach(z => { const k = Math.abs(z) + r.s; lane.set(k, (lane.get(k) || 0) + r.kt); })); const kts = [...lane.values()].sort((a, b) => b - a), top = kts[0], cum = sum(kts); let acc = 0, mid = top; for (const v of kts) { acc += v; if (acc > cum * .5) { mid = v; break; } } c.scale = Math.max(top, mid * 5);
   const M = page.make; c.MADE = M ? Object.entries(M.p).filter(e => PL.c[e[0]]).sort((a, b) => wt(M, b[1]) - wt(M, a[1])) : []; c.top = M ? Math.max(...c.MADE.flatMap(e => Object.entries(e[1]).map(([s, v]) => v / M.per[s]))) : 1;
   return got[id] = c;
@@ -529,9 +546,8 @@ async function use(id, quiet) {
     await fromHash(); requestAnimationFrame(frame);
     new ResizeObserver(() => { const w0 = W, whole0 = Math.abs(view.k - whole().k) < .02; size(); if (whole0 || !w0) Object.assign(view, whole()); clampView(); fleet(); room(); drawBase(); drawTop(); }).observe(box);
     addEventListener('hashchange', () => { if (location.hash.slice(1) !== here) fromHash(); });
-    matchMedia('(prefers-color-scheme:dark)').addEventListener('change', paint); new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     document.fonts?.ready.then(() => { dirty = true; room(); });
-    let kn = 0; setInterval(() => { if (CH && perIcon() !== kn) { kn = perIcon(); note(); } }, 400);
+    let kn = 0; setInterval(() => { if (CH && perIcon() !== kn) { kn = perIcon(); note(); room(); dirty = true; } }, 400);
   } catch (e) { console.error(e); const w = $('#wait'); if (w) w.textContent = tr(T.fail); }
 })();
 }

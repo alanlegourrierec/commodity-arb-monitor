@@ -9,13 +9,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#fff,#0e1113);--ink:light-dark(#14181b,#eef1f3);--soft:light-dark(#566068,#a3adb4);--line:light-dark(#d9dddf,#2b3338);
---sea:light-dark(#fff,#0e1113);--land:light-dark(#e4e7e5,#22292d);--land-on:light-dark(#c9cfcb,#3a444a);--water:light-dark(#dbe9f6,#12293b);
---s1:light-dark(#d1441a,#f26a3e);--s2:light-dark(#1c74d8,#55a3fa);--s3:light-dark(#20262b,#e9edf0);--s4:light-dark(#b0378f,#d95bb0);
---on-s1:light-dark(#fff,#170b06);--on-s2:light-dark(#fff,#04101e);--on-s3:light-dark(#fff,#14181b);--on-s4:light-dark(#fff,#1a0613);
---warn:#ffc21a;--hover:light-dark(#f1f3f2,#1a2024)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+--bg:#f2f5f6;--ink:#17212b;--soft:#50606b;--line:#cbd3d8;--hover:#e4eaed;--water:#b9d0e1;--warn:#ffc21a;
+--s1:#c23a10;--s2:#125fbe;--s3:#1d2429;--s4:#982a7e;--on-s1:#fff;--on-s2:#fff;--on-s3:#fff;--on-s4:#fff;
+--sea:#97b0c0;--land:#edeae0;--land-on:#d0c8b2;--coast:#7d97a8;--halo:#fff;--map-ink:#121b22;--map-soft:#54636d;
+--map-s1:#ab2c04;--map-s2:#0a4ca0;--map-s3:#12181c;--map-s4:#861a6c}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip;
@@ -27,7 +25,7 @@ h1,h2,h3{margin:0;font-stretch:115%;font-weight:750;line-height:1.1;text-wrap:ba
 p{margin:0}a{color:inherit;text-underline-offset:3px}
 ul{list-style:none;margin:0;padding:0}
 
-.top{--ink:#14181b;--bg:#fff;grid-column:1/-1;display:flex;align-items:stretch;background:#14181b;color:#fff;border-bottom:1px solid light-dark(#14181b,#2b3338);min-height:46px;overflow-x:auto;scrollbar-width:none}
+.top{--bg:#fff;grid-column:1/-1;display:flex;align-items:stretch;background:var(--ink);color:#fff;min-height:46px;overflow-x:auto;scrollbar-width:none}
 .top b{align-self:center;padding:0 22px 0 20px;font-stretch:112%;font-weight:750;font-size:15px;white-space:nowrap}
 .top a.host{align-self:center;padding:0 0 0 20px;color:inherit;font-size:14px;white-space:nowrap}
 .fam{display:flex;align-items:center;padding:0 10px 0 14px;border-inline-start:1px solid color-mix(in srgb,var(--bg) 26%,transparent)}
@@ -38,7 +36,7 @@ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(250px,1.35fr) 
 #stages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .name{padding:12px 20px}.name h1{font-size:23px}.name p{color:var(--soft);font-size:14px;line-height:1.3;margin-top:4px}
 .stage{padding:11px 18px;background:var(--c);color:var(--o);display:flex;flex-direction:column;justify-content:center;gap:1px}
-.stage b{font-size:17px;font-stretch:112%;font-weight:750;line-height:1.2}.stage span{font-size:14px;line-height:1.3}
+.stage b{font-size:17px;font-stretch:112%;font-weight:750;line-height:1.2}.stage span{font-size:14px;line-height:1.3;text-wrap:balance}
 .stage[aria-pressed=false]{background:var(--bg);color:var(--soft);box-shadow:inset 0 5px 0 var(--c)}
 .tools{display:flex;gap:10px;align-items:center;padding:0 16px;position:relative}
 #q{width:100%;height:44px;border:1px solid var(--line);border-radius:4px;background:var(--bg);padding:0 12px;font-size:16px}
@@ -58,9 +56,10 @@ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(250px,1.35fr) 
 .sea{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:14px}
 .seg span{padding:0 4px 0 12px;align-self:center;color:var(--soft)}.seg button{padding:0 12px;min-height:40px;font-weight:600}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.views{display:contents}.lim button{white-space:nowrap}.lim u{text-decoration:none}.lim input{width:120px;margin:0 6px 0 14px;accent-color:var(--ink);cursor:pointer}.lim output{align-self:center;color:var(--soft);padding-inline-end:12px;min-width:7.4em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 14px;min-height:42px;font-size:14px;font-weight:600}
-.note{position:absolute;left:12px;bottom:12px;font-size:13px;line-height:1.35;color:var(--soft);max-width:330px;background:color-mix(in srgb,var(--sea) 82%,transparent);padding:4px 8px;border-radius:4px;pointer-events:none}
-.note svg{vertical-align:-3px;margin-inline-end:4px}
+.note{position:absolute;left:12px;bottom:12px;font-size:13px;line-height:1.35;color:var(--ink);max-width:330px;background:color-mix(in srgb,var(--bg) 84%,transparent);padding:5px 9px;border-radius:4px;pointer-events:none}
+.note u{text-decoration:none}
 #tip{position:absolute;z-index:5;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:300px;display:none}
 #tip b{display:block;font-size:15px}#tip div{display:flex;gap:8px;align-items:baseline}#tip i{flex:none;width:14px;height:4px;border-radius:2px;background:var(--c);align-self:center}#tip em{margin-inline-start:auto;font-style:normal;font-weight:700;white-space:nowrap}
 #wait{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
@@ -74,7 +73,7 @@ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(250px,1.35fr) 
 #fleet button:hover{background:var(--hover)}#fleet.some button:not([aria-pressed=true]) .dock,#fleet.some button:not([aria-pressed=true]) .txt{opacity:.38}
 #fleet [aria-pressed=true] .s-hull{fill:var(--s1)}
 .ship{display:block;position:relative;overflow:visible}
-.s-hull{fill:var(--ink)}.s-low{fill:light-dark(#9fbad4,#3d6485)}.s-house{fill:light-dark(#8b969d,#7d8a92)}.s-deck,.s-gear{fill:light-dark(#5f6b73,#a9b4bb)}.s-cargo{fill:var(--cargo,var(--s3))}
+.s-hull{fill:var(--ink)}.s-low{fill:#96b2cc}.s-house{fill:#86929a}.s-deck,.s-gear{fill:#5a6770}.s-cargo{fill:var(--cargo,var(--s3))}
 
 #panel{grid-column:2;grid-row:3/5;border-inline-start:1px solid var(--line);overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column}
 .tabs{display:flex;position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:3;overflow-x:auto;scrollbar-width:none;flex:none}
@@ -130,7 +129,8 @@ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(250px,1.35fr) 
 html,body{height:auto}body{display:block}
 header{grid-template-columns:minmax(0,1fr)}.name{padding:14px 16px 8px}.tools{padding:4px 16px 12px}#stages{order:2}.stage{padding:9px 12px}.stage b{font-size:15px}.stage span{font-size:13px}#hits{top:calc(100% - 10px)}
 #map{height:clamp(360px,62vh,600px);touch-action:pan-y}#panel{border:0;border-top:1px solid var(--line);overflow:visible}.pad{padding:20px 16px 48px}.berth{margin-inline:-16px;padding-inline:16px}.note{max-width:62%}}
-@media(max-width:480px){.ratio{flex-wrap:wrap;height:auto}.ratio div{min-height:62px}#stages.four{grid-template-columns:1fr 1fr;grid-auto-flow:row}.stage{padding:9px 10px}.stage span+span{display:none}.seg span{display:none}.big strong{font-size:34px}}
+@media(max-width:480px){.ratio{flex-wrap:wrap;height:auto}.ratio div{min-height:62px}#stages.four{grid-template-columns:1fr 1fr;grid-auto-flow:row}.stage{padding:9px 10px}.stage span+span{display:none}.seg span,.lim u,.note u{display:none}.lim input{width:clamp(70px,26vw,110px);margin:0 8px 0 10px}.lim output{min-width:4.2em;padding-inline-end:8px}.big strong{font-size:34px}}
+@media(max-width:360px){.stage{padding:9px 7px}.stage b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -145,7 +145,7 @@ header{grid-template-columns:minmax(0,1fr)}.name{padding:14px 16px 8px}.tools{pa
   <canvas id="base" tabindex="0" role="img" aria-label="World map of commodity flows. The Routes tab lists the same flows as text."></canvas>
   <canvas id="mid" aria-hidden="true"></canvas>
   <canvas id="words" aria-hidden="true"></canvas>
-  <div class="sea" id="sea"></div>
+  <div class="sea" id="sea"><div class="views" id="views"></div><div class="seg lim" id="lim" role="group"><button id="l-main"></button><button id="l-all"></button><input id="l-n" type="range" min="0" max="10" step="1"><output id="l-out" for="l-n"></output></div></div>
   <p class="note" id="note"></p>
   <div class="ctl">
     <button id="z-play"></button>
