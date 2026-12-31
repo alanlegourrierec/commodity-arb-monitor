@@ -57,6 +57,8 @@ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(250px,1.35fr) 
 .sea{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg{display:flex;background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden;font-size:14px}
 .seg span{padding:0 4px 0 12px;align-self:center;color:var(--soft)}.seg button{padding:0 12px;min-height:40px;font-weight:600}.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.seg :focus-visible,.lang :focus-visible{outline-width:2px;outline-offset:-5px;border-radius:4px}.seg [aria-pressed=true]:focus-visible,.lang [aria-pressed=true]:focus-visible{outline-color:var(--bg)}
+.places span{padding-inline-end:11px}.places button{display:flex;align-items:center;gap:6px;white-space:nowrap}.places svg{width:11px;height:11px;fill:currentColor;flex:none}.places button+button{border-inline-start:1px solid var(--line)}
 .views{display:contents}.lim button{white-space:nowrap}.lim u{text-decoration:none}.lim input{width:120px;margin:0 6px 0 14px;accent-color:var(--ink);cursor:pointer}.lim output{align-self:center;color:var(--soft);padding-inline-end:12px;min-width:7.4em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 14px;min-height:42px;font-size:14px;font-weight:600}
 .note{position:absolute;left:12px;bottom:12px;font-size:13px;line-height:1.35;color:var(--ink);max-width:330px;background:color-mix(in srgb,var(--bg) 84%,transparent);padding:5px 9px;border-radius:4px;pointer-events:none}
@@ -92,7 +94,7 @@ header{grid-column:1/-1;display:grid;grid-template-columns:minmax(250px,1.35fr) 
 .rows{display:grid}
 .rows button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;width:100%;padding:9px 0 10px;border-top:1px solid var(--line);align-items:baseline;position:relative}
 .rows button:hover{background:var(--hover)}.rows b{font-weight:650}.rows em{font-style:normal;font-weight:700;text-align:end;font-variant-numeric:tabular-nums}
-.rows em u{text-decoration:none;font-weight:500;color:var(--soft);display:inline-block;min-width:3.7em}
+.rows em u{text-decoration:none;font-weight:500;color:var(--soft);display:inline-block;min-width:4em;padding-inline-start:.55em}
 .rows small{font-size:13.5px;color:var(--soft)}.rows small+small{text-align:end}
 .rows i{grid-column:1/-1;height:5px;margin-top:6px;background:var(--c);border-radius:0 3px 3px 0;min-width:2px}
 .big{display:flex;align-items:baseline;gap:10px;margin:14px 0 2px}.big strong{font-size:40px;line-height:1;font-stretch:115%;font-weight:750}.big span{color:var(--soft)}

@@ -4,7 +4,7 @@ window.TEXT = {
   monitor: ['Back to the monitor', 'Retour au moniteur'],
   famL: ['Commodity families', 'Familles de matières premières'], pickL: ['Choose a commodity', 'Choisir une matière première'],
   search: ['Search', 'Chercher'],
-  searchL: ['Search a country, a port, a ship or a commodity', 'Chercher un pays, un port, un navire ou une matière première'],
+  searchL: ['Search a country, a mine, a plant, a port, a ship or a commodity', 'Chercher un pays, une mine, une usine, un port, un navire ou une matière première'],
   none: ['Nothing found', 'Aucun résultat'],
   traded: ['on these routes', 'sur ces trajets'], nomake: ['no output by country', 'pas de production par pays'],
   tabs: { home: ['Overview', 'Ensemble'], routes: ['Routes', 'Trajets'], ships: ['Ships', 'Navires'], news: ['2026', '2026'], src: ['Sources', 'Sources'] },
@@ -16,6 +16,19 @@ window.TEXT = {
     from: [k => `The smallest one drawn carries ${k}.`, k => `Le plus petit dessiné porte ${k}.`], few: [(n, m) => `${n} of ${m} routes`, (n, m) => `${n} trajets sur ${m}`],
     hid: [(n, h) => `The ${n} largest routes of each product. ${h} smaller ones are hidden.`, (n, h) => `Les ${n} plus gros trajets de chaque produit. ${h} plus petits sont masqués.`] },
   suez: ['Suez', 'Suez'],
+  /* mines, fields, plants and ports */
+  pl: ['Show', 'Afficher'], pl_l: ['Places shown on the map', 'Lieux montrés sur la carte'],
+  places: {
+    '': { mine: ['Mines', 'Mines'], plant: ['Smelters', 'Fonderies'], port: ['Ports', 'Ports'] },
+    oil: { mine: ['Oil fields', 'Champs'], plant: ['Refineries', 'Raffineries'] }, gas: { mine: ['Gas fields', 'Champs'], port: ['LNG terminals, ports', 'Terminaux GNL, ports'] },
+    steel: { plant: ['Steel works', 'Aciéries'] }, aluminium: { plant: ['Refineries, smelters', 'Raffineries, fonderies'] }, copper: { plant: ['Smelters, refineries', 'Fonderies, raffineries'] },
+    nickel: { plant: ['Plants', 'Usines'] }, lithium: { plant: ['Plants', 'Usines'] }
+  },
+  s_port: ['Port', 'Port'], s_out: [d => d ? `Output in ${d}` : 'Output, year not given', d => d ? `Production en ${d}` : 'Production, année non précisée'], s_cap: [d => d ? `Capacity, figure of ${d}` : 'Capacity, year not given', d => d ? `Capacité, chiffre de ${d}` : 'Capacité, année non précisée'],
+  s_guess: ['No source confirms this port for these trades. It is the likely one.', 'Aucune source ne confirme ce port pour ces trajets. C’est le plus probable.'],
+  s_load: ['Loads here', 'Charge ici'], s_unload: ['Unloads here', 'Décharge ici'], s_ships: ['Routes out of the country', 'Trajets au départ du pays'], s_gets: ['Routes that feed its plants', 'Trajets qui alimentent ses usines'],
+  s_all: ['Mines, plants and terminals', 'Mines, usines et terminaux'], s_none: ['No route of this map starts or ends here.', 'Aucun trajet de cette carte ne part d’ici ou n’arrive ici.'],
+  n_big: ['The bigger the mark, the bigger the site. Click one for its output.', 'Plus le repère est grand, plus le site est gros. Cliquez dessus pour sa production.'], n_hole: ['A hollow circle only receives.', 'Un cercle creux ne fait que recevoir.'],
   /* share of world output */
   w_world: [p => `${p} of the world`, p => `${p} du monde`], w_h: ['World output behind the percentages', 'La production mondiale derrière les pourcentages'],
   w_p: ['A percentage is the tonnes of the route divided by what the world produced in 2025. The sign ≈ marks an estimate.', 'Un pourcentage est le tonnage du trajet divisé par ce que le monde a produit en 2025. Le signe ≈ marque une estimation.'],

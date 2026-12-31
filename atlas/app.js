@@ -35,7 +35,7 @@ const kept = r => on[r.s] && !r.b && (!ship || r.g === ship);              // th
 const MAIN = 12;                                                             // routes drawn for each product when only the main ones are asked for
 let lim = store.get('atlas-lim') === 'all' ? Infinity : +store.get('atlas-lim') || MAIN;
 const shown = r => kept(r) && (!!ship || r.rk < lim);                        // on the whole map, only the largest routes of each product
-const lit = () => !sel ? null : sel.t === 'r' ? [byId[sel.id]] : sel.t === 'c' ? R.filter(r => (r.o === sel.id || r.d === sel.id) && kept(r)) : sel.t === 'n' ? NEWS.find(n => n.id === sel.id).r.map(i => byId[i]).filter(Boolean) : sel.t === 'l' ? sel.list.map(i => byId[i]) : null;
+const lit = () => sel?.t === 's' ? (l => l.length ? l : null)(siteRoutes(siteBy(sel.id)).all) : !sel ? null : sel.t === 'r' ? [byId[sel.id]] : sel.t === 'c' ? R.filter(r => (r.o === sel.id || r.d === sel.id) && kept(r)) : sel.t === 'n' ? NEWS.find(n => n.id === sel.id).r.map(i => byId[i]).filter(Boolean) : sel.t === 'l' ? sel.list.map(i => byId[i]) : null;
 const making = () => make && !sel && !ship;        // output circles, as long as nothing is open
 const KN = { box: 14, ror: 14, lng: 16, lpg: 16, vlcc: 12, szmx: 12, afra: 12, lr1: 12, mr: 12, ctk: 11 };
 const days = (r, nm = r.nm) => nm / (KN[r.g] || 10.7) / 24;
@@ -46,6 +46,51 @@ const amt = (kt, s) => { const u = S[s]?.u; return u ? num(kt / u.f, kt / u.f < 
 const share = r => r.w == null ? '' : (r.wa ? '≈\u00a0' : '') + part(r.w), wshare = l => l.some(r => r.w == null) ? '' : (l.some(r => r.wa) ? '≈\u00a0' : '') + part(sum(l.map(r => r.w)));
 const both = (kt, s, p) => amt(kt, s) + (p ? ', ' + p : ''), wOf = r => tr(r.wn || S[r.s].w?.of || '');
 const madeOf = (v, s) => { const u = CH.page.make.u?.[s]; return u ? num(v, v < 10 ? 1 : 0) + '\u00a0' + tr(u) : mass(v); };
+
+/* ---------- mines, plants and ports ---------- */
+const LAY = { mine: 'mine', field: 'mine', plant: 'plant', lng_out: 'port', lng_in: 'port', port: 'port' }, MARK = { mine: 'M6 1.2L11.2 10.4H.8z', plant: 'M1.6 1.6H10.4V10.4H1.6z', port: 'M6 1A5 5 0 1 0 6 11A5 5 0 1 0 6 1z' };
+const lay = new Set((store.get('atlas-places') || '').split(',').filter(k => MARK[k]));
+let SI = null, wait4 = null;                                                 // every site of the atlas, loaded the first time one is asked for
+const loadSites = () => wait4 ||= get('sites.json').then(d => { SI = d; dirty = true; }).catch(() => { wait4 = null; });
+const layers = () => isF() ? ['port'] : Object.keys(MARK).filter(k => k === 'port' || CH.id !== 'gas' && k === 'plant' && CH.id !== 'coal' || k === 'mine'), layName = k => tr(T.places[CH.id]?.[k] || T.places[''][k]);
+const sitesHere = () => SI?.sites[CH.id] || [], near = (a, b) => Math.abs(a.x - b.x) < .8 && Math.abs(a.y - b.y) < .8;
+/* the seaports of the routes, with what goes through them */
+function portsHere() {
+  if (CH.P) return CH.P; const m = new Map();
+  for (const r of R) if (!r.land && !r.b && !r.pn) for (const [side, l] of [['out', r.lp], ['in', r.dp]]) for (const p of l) {
+    const k = p[1] + ',' + p[2]; let v = m.get(k); if (!v) { const e = [].concat(p[0])[0]; m.set(k, v = { i: 'port-' + plain(e).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), k: 'port', n: p[0], x: p[1], y: p[2], c: (side === 'out' ? r.o : r.d), s: [], out: [], in: [], q: 0, g: 1 }); }
+    v[side].push(r.id); v.q += r.kt / l.length; if (!v.s.includes(r.s)) v.s.push(r.s); if (!p[3]) v.g = 0;
+  }
+  const a = [...m.values()], top = Math.max(1, ...a.map(p => p.q)), n = {}; a.sort((p, q) => q.q - p.q).forEach(p => { p.z = Math.sqrt(p.q / top); n[p.i] = (n[p.i] || 0) + 1; if (n[p.i] > 1) p.i += '-' + n[p.i]; }); return CH.P = a;
+}
+const siteBy = id => sitesHere().find(s => s.i === id) || portsHere().find(p => p.i === id);
+function siteRoutes(s) {
+  if (!s) return { out: [], in: [], all: [] }; const pickR = f => R.filter(r => !r.b && f(r)), at1 = (l, s) => l.some(p => near({ x: p[1], y: p[2] }, s)), link = CH.page.links || {}; let out = [], inn = [];
+  if (s.k === 'port') { out = s.out.map(i => byId[i]); inn = s.in.map(i => byId[i]); }
+  else if (s.k === 'lng_out') { out = pickR(r => r.s === 's1' && r.o === s.c && at1(r.lp, s)); }
+  else if (s.k === 'lng_in') { inn = pickR(r => r.s === 's1' && r.d === s.c && at1(r.dp, s)); }
+  else { out = pickR(r => r.o === s.c && s.s.includes(r.s) && !r.dom); if (s.k === 'plant') inn = pickR(r => r.d === s.c && !s.s.includes(r.s) && s.s.some(k => link[r.s]?.includes(k))); }
+  return { out, in: inn, all: out.concat(inn) };
+}
+/* what is drawn now. On the whole map, every site and the ports of the routes shown. Once something is open, only its countries */
+function spots(L) {
+  const own = sel?.t === 's' ? siteBy(sel.id) : null, C = L || own ? new Set((L || []).flatMap(r => [r.o, r.d]).concat(own ? own.c : [], sel?.t === 'c' ? sel.id : [])) : null, a = [];
+  if (lay.has('mine') || lay.has('plant') || lay.has('port')) for (const s of sitesHere()) if (s === own || lay.has(LAY[s.k]) && s.s.some(k => on[k]) && (!C || C.has(s.c))) a.push(s);
+  if (own && !a.includes(own)) a.push(own);
+  if (lay.has('port')) { const ids = new Set((L || R.filter(shown)).map(r => r.id)), G = CH.id === 'gas' ? sitesHere().filter(s => LAY[s.k] === 'port') : []; for (const p of portsHere()) if (p !== own && p.out.concat(p.in).some(i => ids.has(i)) && !(G.length && p.s.every(k => k === 's1') && G.some(g => near(g, p)))) a.push(p); }
+  return a.sort((p, q) => (q === own) - (p === own) || q.z - p.z);
+}
+const tone = s => s.k === 'plant' ? s.s.at(-1) : s.s[0];
+function marks(c, os, L) {
+  const out = [], z = Math.min(1.5, .8 + .2 * zf() * view.k / whole().k), small = W < 620 ? .85 : 1, l = spots(L);
+  for (let i = l.length; i--;) { const s = l[i], g = LAY[s.k], r = (4.2 + 5.2 * s.z) * z * small, hot = sel?.t === 's' && sel.id === s.i || hover?.t === 's' && hover.id === s.i; for (const o of os) {
+    const X = sx(s.x, o), Y = sy(my(s.y)); if (X < -12 || X > W + 12 || Y < -12 || Y > H + 12) continue; c.beginPath();
+    if (g === 'mine') { c.moveTo(X, Y - r * 1.1); c.lineTo(X + r * 1.08, Y + r * .8); c.lineTo(X - r * 1.08, Y + r * .8); c.closePath(); } else if (g === 'plant') c.rect(X - r * .86, Y - r * .86, r * 1.72, r * 1.72); else c.arc(X, Y, r * .92, 0, 7);
+    c.lineJoin = 'round'; c.lineWidth = hot ? 5 : 3; c.strokeStyle = hot ? col['map-ink'] : col.halo; c.stroke(); c.fillStyle = col[tone(s)]; c.fill();
+    if (s.k === 'lng_in' || s.k === 'port' && !s.out.length) { c.beginPath(); c.arc(X, Y, r * .42, 0, 7); c.fillStyle = col.halo; c.fill(); }
+    out.unshift({ s, X, Y, r }); } }
+  return out;
+}
 
 /* ---------- map ---------- */
 const base = $('#base'), mid = $('#mid'), words = $('#words'), cb = base.getContext('2d'), ct = mid.getContext('2d'), cw = words.getContext('2d'), box = $('#map');
@@ -176,8 +221,8 @@ const tagName = r => tr(T.tag[r.cls] || T.cls[r.cls]);
 function labels(c, os, L) {
   const put = []; tags = []; const small = W < 620;
   const free = (x, y, w, h, g = 3) => x > 5 && y > 5 && x + w < W - 5 && y + h < H - 5 && !(x + w > W - 64 && y + h > H - 220) && !(x < ctl[0] && y < ctl[1]) && !(x < foot[0] && y + h > H - foot[1]) && !put.some(p => x < p[0] + p[2] + g && x + w + g > p[0] && y < p[1] + p[3] + g && y + h + g > p[1]);
-  c.textBaseline = 'middle'; c.textAlign = 'left';
-  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => b.kt - a.kt), zoomed = view.k / whole().k, max = L ? (sel.t === 'c' ? (small ? 4 : 8) : 30) : Math.round((small ? 3 : lim > 20 ? 10 : 8) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
+  const zoomed = view.k / whole().k; c.textBaseline = 'middle'; c.textAlign = 'left'; const pins = lay.size || sel?.t === 's' ? marks(c, os, L) : []; for (const p of pins) if (p.s.z > .25 || zoomed > 1.4) put.push([p.X - p.r * .8, p.Y - p.r * .8, p.r * 1.6, p.r * 1.6]);
+  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => b.kt - a.kt), max = L ? (sel.t === 'c' ? (small ? 4 : 8) : 30) : Math.round((small ? 3 : lim > 20 ? 10 : 8) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
   let n = 0;
   for (const r of list) {
     if (n >= max) break; if ((used[r.s] || 0) >= quota) continue;
@@ -195,6 +240,8 @@ function labels(c, os, L) {
     c.save(); c.translate(X, Y); c.rotate(Math.PI / 4); c.fillStyle = hot ? col.warn : col.bg; c.strokeStyle = hot ? '#14181b' : col['map-soft']; c.lineWidth = 1.5; c.beginPath(); c.rect(-5, -5, 10, 10); c.fill(); c.stroke(); c.restore();
     text(s, g.left ? x + 2 : X + 11, Y + 1, `600 12px ${F}`, col['map-ink'], col.halo);
   }
+  for (const p of pins) { const q = Math.max(p.r, 8) + 3; tags.push({ X: p.X - q, Y: p.Y - q, w: q * 2, h: q * 2, s: p.s }); }
+  if (zoomed >= 1.4 || sel?.t === 's') { const wrote = []; for (const p of pins) { if (zoomed < 1.4 && p.s.i !== sel?.id) continue; const nm = tr(p.s.n); if (wrote.some(o => o[0] === nm && Math.hypot(o[1] - p.X, o[2] - p.Y) < 90)) continue; const f = `600 12px ${F}`; c.font = f; const w = c.measureText(nm).width; for (const [x, y] of [[p.X + p.r + 4, p.Y], [p.X - p.r - 4 - w, p.Y], [p.X - w / 2, p.Y + p.r + 10], [p.X - w / 2, p.Y - p.r - 10]]) if (free(x, y - 8, w, 16, 1)) { put.push([x, y - 8, w, 16]); tags.push({ X: x, Y: y - 9, w, h: 18, s: p.s }); wrote.push([nm, p.X, p.Y]); text(nm, x, y + 1, f, col['map-ink'], col.halo); break; } } }
   const said = new Set();
   if (L) for (const r of L) if (!r.pn) for (const p of [r.lp[0], r.dp[0]]) for (const o of os) {
     if (said.has(tr(p[0]) + o)) continue; const X = sx(p[1], o), Y = sy(my(p[2])); c.font = `600 12.5px ${F}`; const nm = tr(p[0]), w = c.measureText(nm).width; for (const [x, y] of [[X + 8, Y], [X - w - 8, Y], [X - w / 2, Y - 15], [X - w / 2, Y + 15]]) if (free(x, y - 9, w, 18, 1)) { said.add(nm + o); put.push([x, y - 9, w, 18]); text(nm, x, y + 1, `600 12.5px ${F}`, col['map-ink'], col.halo); break; }
@@ -237,7 +284,7 @@ function frame(t) {
 
 /* ---------- pointer ---------- */
 function pick(x, y) {
-  for (const g of tags) if (x >= g.X && x <= g.X + g.w && y >= g.Y && y <= g.Y + g.h) return g.ev ? { t: 'n', id: g.ev } : g.c ? { t: 'c', id: g.c } : { t: 'r', id: g.r.id };
+  for (const g of tags) if (x >= g.X && x <= g.X + g.w && y >= g.Y && y <= g.Y + g.h) return g.ev ? { t: 'n', id: g.ev } : g.s ? { t: 's', id: g.s.i } : g.c ? { t: 'c', id: g.c } : { t: 'r', id: g.r.id };
   let best = null, bd = 9;
   if (!lit() && !making()) for (const s of ST) for (const [k, v] of load[s]) { const h = chains[k], q = h.n[s], w = wide(v.kt) / 2; for (const o of wraps()) { if (!inView(h, o)) continue; const off = side(s) * h.f; for (let i = 1; i < h.x.length; i++) { const d = seg(x, y, sx(h.x[i - 1], o) + q[i * 2 - 2] * off, sy(h.y[i - 1]) + q[i * 2 - 1] * off, sx(h.x[i], o) + q[i * 2] * off, sy(h.y[i]) + q[i * 2 + 1] * off) - w; if (d < bd) { bd = d; best = { t: 'l', k, s, kt: v.kt, r: v.r }; } } } }
   if (best) return best;
@@ -252,13 +299,14 @@ function showTip(h, x, y) {
   const row = r => `<div style="--c:var(--${r.s})"><i></i><span>${esc(title(r))}</span><em>${both(r.kt, r.s, share(r))}</em></div>`, one = r => `<b>${esc(title(r))}</b>${sn(r.s)}${r.b ? '' : ', ' + amt(r.kt, r.s)}<br>${r.w != null && !r.b ? `<strong>${share(r)}</strong> ${esc(wOf(r))}<br>` : ''}${esc(tr(T.cls[r.cls]))}`;
   let s = '';
   if (h.t === 'r') s = one(byId[h.id]);
+  else if (h.t === 's') { const z = siteBy(h.id), o = siteRoutes(z); s = `<b>${esc(tr(z.n))}</b>${z.k === 'port' ? tr(T.s_port) : esc(tr(SI.words[z.nm]))}, ${esc(country(z.c))}<br>${z.k === 'port' ? (o.out.length ? `${tr(T.s_load)}, ${tr(T.routesN)(o.out.length)}` : '') + (o.out.length && o.in.length ? '<br>' : '') + (o.in.length ? `${tr(T.s_unload)}, ${tr(T.routesN)(o.in.length)}` : '') : `<strong>${qty(z)}</strong> ${esc(tr(SI.words[z.un]))}${z.w ? `<br>${part(z.w)} ${esc(tr(SI.words[z.wn]))}` : ''}`}`; }
   else if (h.t === 'n') { const n = NEWS.find(x => x.id === h.id); s = `<b>${esc(tr(n.t))}</b>${esc(when(n.d))}`; }
   else if (h.t === 'c') { const l = R.filter(r => !r.b && (r.o === h.id || r.d === h.id)), p = CH.page.make?.p[h.id]; s = `<b>${esc(country(h.id))}</b>${p ? ST.map(k => p[k] ? `<div style="--c:var(--${k})"><i></i><span>${act(k)}</span><em>${madeOf(p[k], k)}</em></div>` : '').join('') : ''}${tr(T.routesN)(l.length)}`; }
   else { const l = h.r.slice().sort((a, b) => b.kt - a.kt); s = l.length === 1 ? one(l[0]) : `<b>${sn(h.s)}, ${both(h.kt, h.s, wshare(h.r))}</b>${l.slice(0, 5).map(row).join('')}${l.length > 5 ? tr(T.more)(l.length - 5) + '<br>' : ''}`; }
   tip.innerHTML = s; tip.style.display = 'block'; const w = tip.offsetWidth, t = tip.offsetHeight; tip.style.left = Math.max(6, Math.min(W - w - 6, x + 16)) + 'px'; tip.style.top = (y + t + 22 > H ? Math.max(6, y - t - 14) : y + 16) + 'px';
 }
 const pts = new Map(); let moved = 0, pinch = 0;
-base.addEventListener('pointerdown', e => { base.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; pinch = 0; fly = null; });
+base.addEventListener('pointerdown', e => { base.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.offsetX, e.offsetY]); moved = 0; pinch = 0; fly = null; if (e.pointerType !== 'mouse') tip.style.display = 'none'; });
 base.addEventListener('pointermove', e => {
   if (!CH) return; const p = pts.get(e.pointerId);
   if (!p) { const h = pick(e.offsetX, e.offsetY); if (!same(h, hover)) { hover = h; dirty = true; } base.style.cursor = h ? 'pointer' : 'grab'; showTip(h, e.offsetX, e.offsetY); return; }
@@ -266,7 +314,7 @@ base.addEventListener('pointermove', e => {
   if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d; return; }
   if (moved > 4) { view.x -= dx / view.k; if (e.pointerType === 'mouse' || innerWidth > 900) view.y += dy / view.k; clampView(); dirty = true; tip.style.display = 'none'; base.style.cursor = 'grabbing'; }
 });
-const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch = 0; if (moved <= 6 && e.type === 'pointerup') { const h = pick(e.offsetX, e.offsetY); hover = null; tip.style.display = 'none'; choose(h); dirty = true; } };
+const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch = 0; if (moved <= 6 && e.type === 'pointerup') { const h = pick(e.offsetX, e.offsetY); hover = null; tip.style.display = 'none'; choose(h); dirty = true; if (h?.t === 's' && e.pointerType !== 'mouse') setTimeout(() => { if (sel?.t === 's' && sel.id === h.id) showTip(h, W / 2, H / 2 + 6); }, 80); } };
 base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up);
 base.addEventListener('pointerleave', () => { if (hover) { hover = null; dirty = true; } tip.style.display = 'none'; });
 function zoom(f, x = W / 2, y = H / 2) { const X = view.x + (x - W / 2) / view.k, Y = view.y - (y - H / 2) / view.k; view.k = Math.max(kMin, Math.min(60, view.k * f)); view.x = X - (x - W / 2) / view.k; view.y = Y + (y - H / 2) / view.k; clampView(); dirty = true; }
@@ -289,14 +337,15 @@ const perUnit = (r, v) => { const u = r.pu || S[r.s]?.pu; return u ? `${usd(v * 
 
 /* ---------- panel ---------- */
 const body = $('#body'), panel = $('#panel');
-function open(t, id, list, s) { if (sel) hist.push(sel); else hist = []; sel = { t, id, list, s }; if (t === 'r') { const r = byId[id]; if (!on[r.s]) { on[r.s] = true; heads(); weigh(); } } render(true); const L = lit(); if (t !== 'l' && L?.length) fit(L); address(); }
-function close() { sel = hist.pop() || null; render(true); if (!sel) go(whole()); else if (sel.t !== 'l') fit(lit()); address(); }
+function open(t, id, list, s) { if (sel) hist.push(sel); else hist = []; sel = { t, id, list, s }; if (t === 'r') { const r = byId[id]; if (!on[r.s]) { on[r.s] = true; heads(); weigh(); } } render(true); const L = lit(); if (t === 's') { const s = siteBy(id); if (s) go({ k: Math.max(view.k, whole().k * 1.9), x: s.x, y: my(s.y) }); } else if (t !== 'l' && L?.length) fit(L); address(); }
+function close() { const was = sel?.t; sel = hist.pop() || null; render(true); if (!sel) { if (was !== 's') go(whole()); } else if (sel.t !== 'l' && sel.t !== 's') fit(lit() || []); address(); }
 let here = null;                                       // the view this page wrote in its own address
-function address() { const v = sel && sel.t === 'r' ? sel.id : sel && sel.t === 'c' ? 'c-' + sel.id.toLowerCase() : tab === 'home' ? (make ? 'output' : '') : tab, h = CH.id + (v ? '-' + v : ''); here = h; if (location.hash.slice(1) !== h) location.replace('#' + h); }
+function address() { const v = sel && sel.t === 'r' ? sel.id : sel && sel.t === 'c' ? 'c-' + sel.id.toLowerCase() : sel && sel.t === 's' ? 's-' + sel.id : tab === 'home' ? (make ? 'output' : '') : tab, h = CH.id + (v ? '-' + v : ''); here = h; if (location.hash.slice(1) !== h) location.replace('#' + h); }
 async function fromHash() {
   const [id, ...rest] = location.hash.slice(1).split('-'), v = rest.join('-'), ok = A.n[id] ? id : A.fam[0].c[0]; await use(ok, true);
   sel = null; hist = []; tab = 'home'; make = false;
   if (byId[v]) return open('r', v); if (/^c-[a-z]{2}$/.test(v)) return open('c', v.slice(2).toUpperCase());
+  if (/^s-/.test(v)) { await loadSites(); if (siteBy(v.slice(2))) { heads(); return open('s', v.slice(2)); } }
   if (v === 'output' && MADE.length) make = true; else if (tabsOf()[v]) tab = v;
   heads(); render(true); address();
 }
@@ -393,12 +442,21 @@ ${pv.length ? `<h3>${tr(T.before)}</h3><div class="rows">${pv.map(z => rowHTML(z
 ${r.ch ? `<p style="margin-top:16px"><button class="btn" data-go="${r.ch}-${r.rid}">${esc(tr(T.inChain)(tr(A.n[r.ch])))}</button></p>` : ''}
 ${r.src ? `<h3>${tr(T.sources)}</h3>${srcList((r.dom || r.ext || r.b ? [] : [[tr(T.srcKt), '2025', 'https://comtradeplus.un.org/']]).concat(r.src))}` : ''}`;
 }
+const qty = s => num(s.q, s.q >= 100 || s.q % 1 === 0 ? 0 : 1);
+const siteRow = s => `<button data-s="${s.i}" style="--c:var(--${tone(s)})"><b>${esc(tr(s.n))}</b><em>${qty(s)}</em><small>${esc(tr(SI.words[s.nm]))}</small><small>${esc(tr(SI.words[s.un]))}</small></button>`;
+function sitePanel(s) {
+  if (!s) return ''; const o = siteRoutes(s), m = Math.max(1, ...o.all.map(r => r.kt)), c = country(s.c), port = LAY[s.k] === 'port', W4 = SI?.words, sec = (h, l) => l.length ? `<h3>${esc(h)}</h3><div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>` : '';
+  return `<span class="of" style="--c:var(--${tone(s)});--o:var(--on-${tone(s)})">${s.k === 'port' ? tr(T.s_port) : esc(tr(W4[s.nm]))}</span><h2 class="way">${esc(tr(s.n))}</h2><p class="lead" style="margin-top:4px">${esc(c)}${s.op ? ', ' + esc(tr(s.op)) : ''}</p>${s.k === 'port' ? (s.g ? `<p class="lead">${tr(T.s_guess)}</p>` : '') : `
+<div class="big"><strong>${qty(s)}</strong><span>${esc(tr(W4[s.un]))}</span></div><p class="unit">${esc(tr(s.b ? T.s_cap : T.s_out)(s.d))}</p>${s.w ? `<p class="part"><b>${part(s.w)}</b> ${esc(tr(W4[s.wn]))}</p>` : ''}${s.t ? `<div class="why" style="margin-top:16px"><p>${esc(tr(s.t))}</p></div>` : ''}`}
+${sec(port ? tr(T.s_load) : tr(T.s_ships), o.out)}${sec(port ? tr(T.s_unload) : tr(T.s_gets), o.in)}${o.all.length ? '' : `<p class="lead" style="margin-top:16px">${tr(T.s_none)}</p>`}${s.src ? `<h3>${tr(T.sources)}</h3>${srcList(s.src)}` : ''}`;
+}
 function countryPanel(id) {
+  const Z = sitesHere().filter(s => s.c === id); if (!SI) loadSites().then(() => { if (sel?.t === 'c' && sel.id === id) render(); });
   const M = CH.page.make, p = M?.p[id], out = R.filter(r => r.o === id && !r.b), inn = R.filter(r => r.d === id && !r.b), m = Math.max(1, ...out.concat(inn).map(r => r.kt));
   const all = l => ST.map(s => [s, l.filter(r => r.s === s && !r.dom)]).filter(x => x[1].length > 1).map(([s, a]) => `<p class="lead">${sn(s)}, ${both(sum(a.map(r => r.kt)), s, wshare(a))}</p>`).join('');
   const sec = (h, l) => l.length ? `<h3>${h}</h3>${isF() ? '' : all(l)}<div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>` : '', els = {};
   for (const x of IX) if (x[0] !== CH.id && (x[2] === id || x[3] === id)) (els[x[0]] ||= []).push(x);
-  return `<h2 class="way">${esc(country(id))}</h2>${p ? `<h3>${tr(T.makes)}</h3><div class="share">${ST.map(s => p[s] ? `<span>${act(s)}</span><b>${madeOf(p[s], s)}</b><em>${pct(p[s] / M.w[s])}</em><u style="--c:var(--${s})"><i style="width:${p[s] / M.w[s] * 100}%"></i></u>` : '').join('')}</div><p class="proof">${tr(M.note)}</p>` : isF() || !M ? '' : `<p class="lead">${tr(T.noprod)}</p>`}${sec(tr(T.out), out)}${sec(tr(T.in), inn)}${out.length + inn.length ? '' : `<p class="lead">${tr(T.noflow)}</p>`}
+  return `<h2 class="way">${esc(country(id))}</h2>${p ? `<h3>${tr(T.makes)}</h3><div class="share">${ST.map(s => p[s] ? `<span>${act(s)}</span><b>${madeOf(p[s], s)}</b><em>${pct(p[s] / M.w[s])}</em><u style="--c:var(--${s})"><i style="width:${p[s] / M.w[s] * 100}%"></i></u>` : '').join('')}</div><p class="proof">${tr(M.note)}</p>` : isF() || !M ? '' : `<p class="lead">${tr(T.noprod)}</p>`}${sec(tr(T.out), out)}${sec(tr(T.in), inn)}${out.length + inn.length ? '' : `<p class="lead">${tr(T.noflow)}</p>`}${Z.length ? `<h3>${tr(T.s_all)}</h3><div class="rows">${Z.map(siteRow).join('')}</div>` : ''}
 ${Object.keys(els).length ? `<h3>${tr(T.elsewhere)}</h3><div class="rows">${Object.entries(els).sort((a, b) => b[1].length - a[1].length).map(([c, l]) => `<button data-go="${c}-c-${id.toLowerCase()}"><b>${esc(tr(A.n[c]))}</b><em>${tr(T.routesN)(l.length)}</em></button>`).join('')}</div>` : ''}`;
 }
 function shipCard(f, full) {
@@ -411,14 +469,15 @@ function render(up) {
   const tb = tabsOf(), P = isF() ? FPAN : PANELS; if (!tb[tab]) tab = 'home';
   $('#tabs').className = Object.keys(tb).length > 5 ? 'tabs six' : 'tabs';
   $('#tabs').innerHTML = Object.keys(tb).map(k => `<button role="tab" data-tab="${k}" aria-selected="${!sel && k === tab && !(ship && k === 'home')}">${tr(tb[k])}</button>`).join('');
-  body.innerHTML = !sel ? (ship && tab === 'home' ? shipPanel(ship) : P[tab]()) : `<button class="back" id="back">← ${tr(T.back)}</button>` + (sel.t === 'r' ? routePanel(byId[sel.id]) : sel.t === 'c' ? countryPanel(sel.id) : sel.t === 'n' ? (n => `<h2>${esc(tr(n.t))}</h2><p class="lead">${esc(tr(n.x))}</p><p class="proof">${srcLine(n.src)}</p><div class="rows" style="margin-top:16px">${lit().map(r => rowHTML(r)).join('')}</div>`)(NEWS.find(n => n.id === sel.id)) : `<h2>${tr(T.here)}</h2><p class="lead">${sn(sel.s)}, ${both(sum(lit().map(r => r.kt)), sel.s, wshare(lit()))}</p><div class="rows" style="margin-top:14px">${lit().map(r => rowHTML(r)).join('')}</div>`);
-  if (up) panel.scrollTop = 0; note(); dirty = true;
+  body.innerHTML = !sel ? (ship && tab === 'home' ? shipPanel(ship) : P[tab]()) : `<button class="back" id="back">← ${tr(T.back)}</button>` + (sel.t === 'r' ? routePanel(byId[sel.id]) : sel.t === 'c' ? countryPanel(sel.id) : sel.t === 's' ? sitePanel(siteBy(sel.id)) : sel.t === 'n' ? (n => `<h2>${esc(tr(n.t))}</h2><p class="lead">${esc(tr(n.x))}</p><p class="proof">${srcLine(n.src)}</p><div class="rows" style="margin-top:16px">${lit().map(r => rowHTML(r)).join('')}</div>`)(NEWS.find(n => n.id === sel.id)) : `<h2>${tr(T.here)}</h2><p class="lead">${sn(sel.s)}, ${both(sum(lit().map(r => r.kt)), sel.s, wshare(lit()))}</p><div class="rows" style="margin-top:14px">${lit().map(r => rowHTML(r)).join('')}</div>`);
+  if (up) { panel.scrollTop = 0; tip.style.display = 'none'; } note(); dirty = true;
 }
 panel.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const small = innerWidth <= 900, show1 = () => { if (small) box.scrollIntoView({ behavior: 'smooth' }); }, D = b.dataset; if (b.closest('form')) e.preventDefault();
   if (D.tab) { tab = D.tab; if (make && tab === 'routes') { make = false; heads(); } if (ship && tab === 'home') { ship = null; weigh(); fleet(); heads(); go(whole()); } if (sel) go(whole()); sel = null; hist = []; render(true); address(); }
   else if (D.r) { open('r', D.r); show1(); }
   else if (D.c) { open('c', D.c); show1(); }
+  else if (D.s) { open('s', D.s); show1(); }
   else if (D.n) { open('n', D.n); show1(); }
   else if (D.go) { location.hash = D.go; show1(); }
   else if (D.top) limit(Infinity);
@@ -458,7 +517,7 @@ function heads() {
   $('#l-fr').setAttribute('aria-pressed', lang === 'fr'); $('#l-en').setAttribute('aria-pressed', lang === 'en');
   for (const [i, k] of [['z-in', 'zin'], ['z-out', 'zout'], ['z-all', 'zall']]) $('#' + i).setAttribute('aria-label', tr(T[k])), $('#' + i).title = tr(T[k]);
   const p = $('#z-play'); p.innerHTML = playing ? '<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>'; p.title = tr(playing ? T.pause : T.play); p.setAttribute('aria-label', p.title);
-  $('#views').innerHTML = `${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
+  $('#views').innerHTML = `${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}${make ? '' : `<div class="seg places" role="group" aria-label="${tr(T.pl_l)}"><span>${tr(T.pl)}</span>${layers().map(k => `<button data-lay="${k}" aria-pressed="${lay.has(k)}"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="${MARK[k]}"/></svg>${layName(k)}</button>`).join('')}</div>`}${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
   limits(); note(); room();
 }
 /* how many routes of each product are drawn, from the largest */
@@ -471,7 +530,7 @@ function limits() {
   x.max = a.length - 1; x.value = all ? a.length - 1 : i; const t = all ? tr(T.lim.every)(R.filter(r => !r.b).length) : tr(isF() ? T.lim.perF : T.lim.per)(lim); $('#l-out').innerHTML = all ? esc(t) : less(t); x.setAttribute('aria-valuetext', t);
 }
 function limit(n) { lim = n >= most() ? Infinity : n; store.set('atlas-lim', lim === Infinity ? 'all' : lim); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); }
-function note() { const n = perIcon(), pip = R.some(r => r.g === 'pip'), lnd = R.some(r => r.g === 'lnd'), dash = pip && lnd ? tr(T.n_pl) : pip ? tr(T.n_p) : lnd ? tr(T.n_l) : ''; $('#note').innerHTML = making() ? tr(CH.page.make.circle) : isF() ? tr(T.notef)(R.filter(r => !r.b && (!!ship || r.rk < lim)).length) : [tr(T.n_w), `<u>${tr(T.n_pc)}</u>`, dash && `<u>${dash}</u>`, tr(T.n_s)(n)].filter(Boolean).join(' '); }
+function note() { const n = perIcon(), pip = R.some(r => r.g === 'pip'), lnd = R.some(r => r.g === 'lnd'), dash = pip && lnd ? tr(T.n_pl) : pip ? tr(T.n_p) : lnd ? tr(T.n_l) : ''; $('#note').innerHTML = making() ? tr(CH.page.make.circle) : isF() ? tr(T.notef)(R.filter(r => !r.b && (!!ship || r.rk < lim)).length) : (lay.size ? [tr(T.n_big), `<u>${tr(T.n_hole)}</u>`, tr(T.n_w)] : [tr(T.n_w), `<u>${tr(T.n_pc)}</u>`, dash && `<u>${dash}</u>`, tr(T.n_s)(n)]).filter(Boolean).join(' '); }
 function fleet() {
   const el = $('#fleet'), G = groups(), w = el.clientWidth, thin = f => f.id === 'lnd' || f.id === 'pip', L = f => thin(f) ? 149 : SHIP[f.id].L + 8, min = f => ({ ppmx: 94, box: 112, lnd: 92, cst: 80, ror: 62, afra: 92, ctk: 92, lng: 88, pip: 80 })[f.id] || 80, wd = (f, k) => Math.max(min(f), L(f) * k) + 14, T1 = k => sum(G.map(f => wd(f, k)));
   let k = .6; while (k > .32 && T1(k) > w) k -= .01; if (T1(k) > w) k = .4;
@@ -483,7 +542,7 @@ function setShip(id) { ship = ship === id ? null : id; sel = null; hist = []; if
 $('#fleet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setShip(b.dataset.f); });
 $('#stages').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; on[s] = !on[s]; if (!ST.some(k => on[k])) ST.forEach(k => on[k] = true); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); $('#s-' + s).focus(); });
 $('#l-main').onclick = () => limit(MAIN); $('#l-all').onclick = () => limit(Infinity); $('#l-n').addEventListener('input', e => limit(steps()[+e.target.value]));
-$('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.make) show(b.dataset.make === '1'); else setShip(ship); });
+$('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.make) show(b.dataset.make === '1'); else if (b.dataset.lay) { const k = b.dataset.lay; lay.has(k) ? lay.delete(k) : lay.add(k); store.set('atlas-places', [...lay].join(',')); loadSites(); heads(); dirty = true; $(`#views [data-lay=${k}]`).focus(); } else setShip(ship); });
 function show(m) { make = m && MADE.length > 0; tab = 'home'; if (sel || ship) { sel = ship = null; hist = []; weigh(); fleet(); go(whole()); } heads(); render(true); address(); }
 $('#z-in').onclick = () => zoom(1.5); $('#z-out').onclick = () => zoom(1 / 1.5); $('#z-all').onclick = () => { if (sel) { sel = null; hist = []; render(true); address(); } go(whole()); };
 $('#z-play').onclick = () => { playing = !playing; heads(); };
@@ -492,17 +551,20 @@ for (const l of ['fr', 'en']) $('#l-' + l).onclick = () => { lang = l; store.set
 /* ---------- search ---------- */
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const q = $('#q'), hits = $('#hits');
+q.addEventListener('focus', () => loadSites().then(() => q.value && q.dispatchEvent(new Event('input'))));
 q.addEventListener('input', () => {
   const v = plain(q.value.trim()); if (v.length < 2) { hits.innerHTML = ''; return; } const out = [], seen = new Set();
   for (const [id, n] of Object.entries(A.n)) if (n.some(x => plain(x).includes(v))) out.push([0, `<button data-go="${id}">${esc(tr(n))}<small>${esc(tr(A.fam.find(f => f.c.includes(id)).n))}</small></button>`]);
   const ids = {}; for (const x of IX) for (const c of new Set([x[2], x[3]])) ((ids[c] ||= {})[x[0]] ||= []).push(x[4]);
   for (const id in ids) { const names = [country(id), new Intl.DisplayNames(['en'], { type: 'region' }).of(id), new Intl.DisplayNames(['fr'], { type: 'region' }).of(id)]; if (!names.some(n => plain(n || '').includes(v))) continue; const c = ids[id][CH.id] ? CH.id : Object.entries(ids[id]).sort((a, b) => sum(b[1]) - sum(a[1]))[0][0]; out.push([plain(names[0]).startsWith(v) ? 0 : 1, `<button data-go="${c}-c-${id.toLowerCase()}">${esc(names[0])}<small>${tr(T.routesN)(sum(Object.values(ids[id]).map(a => a.length)))}</small></button>`]); }
   for (const f of groups()) if (f.n.some(n => plain(n).includes(v)) || R.some(r => r.g === f.id && T.cls[r.cls].some(n => plain(n).includes(v)))) out.push([1, `<button data-f="${f.id}">${esc(tr(f.n))}<small>${tr(T.tabs.ships)}</small></button>`]);
-  for (const r of R) { if (r.b && (plain(r.b.code).includes(v))) out.push([0, `<button data-go="${CH.id}-${r.id}">${esc(r.b.code)}<small>${esc(tr(r.t))}</small></button>`]); for (const p of r.pn ? [] : r.lp.concat(r.dp)) if ([].concat(p[0]).some(n => plain(n).includes(v)) && !seen.has(p[1])) { seen.add(p[1]); const c = r.lp.includes(p) ? r.o : r.d; if (c) out.push([2, `<button data-c="${c}" data-xy="${p[1]},${p[2]}">${esc(tr(p[0]))}<small>${esc(country(c))}</small></button>`]); } }
+  for (const r of R) { if (r.b && (plain(r.b.code).includes(v))) out.push([0, `<button data-go="${CH.id}-${r.id}">${esc(r.b.code)}<small>${esc(tr(r.t))}</small></button>`]); }
+  for (const z of sitesHere().concat(portsHere())) { const names = [].concat(z.n); if (names.some(n => plain(n).includes(v)) && !seen.has(z.i)) { seen.add(z.i); out.push([z.k === 'port' ? 2.5 : plain(tr(z.n)).startsWith(v) ? .5 : 2, `<button data-s="${z.i}">${esc(tr(z.n))}<small>${z.k === 'port' ? tr(T.s_port) : esc(tr(SI.words[z.nm]))}, ${esc(country(z.c))}</small></button>`]); } }
+  for (const c in SI?.sites || {}) if (c !== CH.id) for (const z of SI.sites[c]) if (!seen.has(z.i) && [].concat(z.n).some(n => plain(n).includes(v))) { seen.add(z.i); out.push([3, `<button data-go="${c}-s-${z.i}">${esc(tr(z.n))}<small>${esc(tr(SI.words[z.nm]))}, ${esc(country(z.c))}</small></button>`]); }
   hits.innerHTML = out.length ? out.sort((a, b) => a[0] - b[0]).slice(0, 9).map(x => x[1]).join('') : `<button disabled>${tr(T.none)}</button>`;
 });
 q.addEventListener('keydown', e => { if (e.key === 'Enter') hits.querySelector('button:not([disabled])')?.click(); if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } if (e.key === 'ArrowDown') { hits.querySelector('button')?.focus(); e.preventDefault(); } });
-hits.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; hits.innerHTML = ''; q.value = ''; if (b.dataset.go) location.hash = b.dataset.go; else if (b.dataset.f) { ship = null; setShip(b.dataset.f); } else { open('c', b.dataset.c); const [x, y] = b.dataset.xy.split(',').map(Number); go({ k: 14, x, y: my(y) }); } });
+hits.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; hits.innerHTML = ''; q.value = ''; if (b.dataset.go) location.hash = b.dataset.go; else if (b.dataset.f) { ship = null; setShip(b.dataset.f); } else open('s', b.dataset.s); });
 document.addEventListener('click', e => { if (!e.target.closest('.tools')) hits.innerHTML = ''; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !e.target.closest('.tools')) close(); });
 
@@ -550,7 +612,7 @@ async function use(id, quiet) {
   $('#wait').textContent = tr(T.loading);
   try {
     let w; [A, IX, PL, FR, w] = await Promise.all(['atlas.json', 'index.json', 'places.json', 'market.json', 'world.json'].map(get)); world = readWorld(w); paint();
-    await fromHash(); requestAnimationFrame(frame);
+    if (lay.size) loadSites(); await fromHash(); requestAnimationFrame(frame);
     new ResizeObserver(() => { const w0 = W, whole0 = Math.abs(view.k - whole().k) < .02; size(); if (whole0 || !w0) Object.assign(view, whole()); clampView(); fleet(); room(); drawBase(); drawTop(); }).observe(box);
     addEventListener('hashchange', () => { if (location.hash.slice(1) !== here) fromHash(); });
     document.fonts?.ready.then(() => { dirty = true; room(); });
