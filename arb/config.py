@@ -246,6 +246,7 @@ METAL_LEGS = {
     "METAL_JAPAN": dict(name="Rotterdam → Tokyo (Cape)", distance_nm=14609, transit_days=45),
 }
 
+# A rate written {year: value} steps up on 1 January. The one of the year the cargo lands applies.
 BULK_PARAMS = {
     "IRON_ORE_MOISTURE": (0.08, "% of weight", "Iron ore moisture (freight is paid on wet tonnes)"),
     "COAL_MISC": (0.5, "$/t", "Coal inspection, agency and misc"),
@@ -255,7 +256,7 @@ BULK_PARAMS = {
     "COPPER_FREIGHT_US": (90.0, "$/t", "Cathode freight Rotterdam → US East Coast"),
     "ALU_FREIGHT_US": (120.0, "$/t", "Aluminium freight Rotterdam → US Midwest, sea + inland"),
     "ALU_FREIGHT_JAPAN": (140.0, "$/t", "Aluminium freight Rotterdam → Japan, via the Cape"),
-    "COPPER_US_TARIFF": (0.0, "% of value", "US tariff on refined copper cathode"),
+    "COPPER_US_TARIFF": ({2026: 0.0, 2027: 0.15, 2028: 0.30}, "% of value", "US tariff on refined copper cathode"),
     "ALU_US_TARIFF": (0.50, "% of value", "US Section 232 tariff on aluminium"),
     "ALU_ORIGIN_PREMIUM": (500.0, "$/t", "Rotterdam duty-unpaid premium given up by shipping the metal out"),
     # India fuel: energy content (kcal/kg, NAR) and import duty
@@ -273,9 +274,10 @@ BULK_PARAMS = {
     "EU_STEEL_DUTY": (0.50, "% of value", "EU out-of-quota steel duty"),
     "EU_AD_CHINA_HRC": (0.359, "% of value", "EU anti-dumping + countervailing duty on Chinese HRC, all other companies"),
     "CBAM_DEFAULT_HRC_CN": (3.187, "t CO2/t", "CBAM default emissions, hot-rolled flat (CN 7208) from China"),
-    "CBAM_MARKUP": (0.10, "% of value", "CBAM mark-up on default values in 2026"),
+    "CBAM_MARKUP": ({2026: 0.10, 2027: 0.20, 2028: 0.30}, "% of value", "CBAM mark-up on default values"),
     "CBAM_BENCHMARK_HRC": (1.370, "t CO2/t", "EU ETS benchmark for hot-rolled flat, BF-BOF route"),
-    "CBAM_FACTOR": (0.975, "% of value", "CBAM factor in 2026 (free allocation still granted)"),
+    "CBAM_FACTOR": ({2026: 0.975, 2027: 0.95, 2028: 0.90, 2029: 0.775, 2030: 0.515}, "% of value",
+                    "CBAM factor, the free allocation still granted,"),
     "ORE_PER_T_HM": (1.6, "t", "Iron ore per tonne of hot metal"),
     "COAL_PER_T_HM": (0.55, "t", "Coking coal per tonne of hot metal"),
     "SCRAP_PER_T_REBAR": (1.1, "t", "Scrap per tonne of EAF rebar"),
@@ -290,19 +292,19 @@ BULK_PARAM_SOURCES = {
     "LOSSES_BULK": "Assumption, inside the 0.5% weight tolerance usual in coal contracts",
     "COAL_SA_DISCOUNT_JAPAN": "Assumption. Japanese utilities are built around Australian coal and pay less for other origins",
     "HRC_FOBBING_EU": "Assumption. The European coil index is ex-works, not FOB",
-    "COPPER_US_TARIFF": "Cathodes exempt from the Aug 2025 Section 232 copper tariff (check)",
-    "ALU_US_TARIFF": "Section 232 rate since June 2025 (check)",
+    "COPPER_US_TARIFF": "Proclamation of 30 December 2026. 15% from 1 January 2027 and 30% from 1 January 2028",
+    "ALU_US_TARIFF": "Section 232 rate since June 2025, still 50% in December 2026",
     "ALU_ORIGIN_PREMIUM": "Press level, used only if the CME duty-unpaid premium (AEP) is missing",
     "INDIA_COAL_DUTY": "Argus, June 2026 (NAPP coal 2.75%, coke 11%)",
     "INDIA_PETCOKE_DUTY": "Argus, June 2026",
     "EU_STEEL_DUTY": "Regulation 2026/1384, in force 1 July 2026 (quotas cut ~47%)",
-    "US_STEEL_TARIFF": "Section 232 rate since June 2025 (check)",
+    "US_STEEL_TARIFF": "Section 232 rate since June 2025, still 50% in December 2026",
     "US_IMPORT_DISCOUNT_HRC": "Assumption. An import has to sell under domestic coil to pay for 2-3 months of lead time",
     "EU_AD_CHINA_HRC": "Regs (EU) 2023/1122 and 2023/1123, in force to June 2028. Named mills pay 18.1% to 35.9%",
-    "CBAM_DEFAULT_HRC_CN": "Implementing Regulation (EU) 2025/2621, Annex I",
+    "CBAM_DEFAULT_HRC_CN": "Implementing Regulation (EU) 2025/2621, Annex I, as replaced by 2026/1740",
     "CBAM_MARKUP": "Implementing Regulation (EU) 2025/2621",
-    "CBAM_BENCHMARK_HRC": "Implementing Regulation (EU) 2025/2621, column B route C",
-    "CBAM_FACTOR": "CBAM Regulation, 2026 phase-in",
+    "CBAM_BENCHMARK_HRC": "Implementing Regulation (EU) 2025/2620, column B route C",
+    "CBAM_FACTOR": "Directive 2003/87/EC, Article 10a(1a)",
 }
 
 BULK_ROUTES = [

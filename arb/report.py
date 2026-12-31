@@ -10,6 +10,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 from plotly.offline import get_plotlyjs_version
 
+from . import opened
 from .config import BBL_PER_TONNE, CURVES, GAL_PER_BBL, LICENCE_NOTE, PRIVATE_NOTE
 from jinja2 import Environment, FileSystemLoader, Undefined, select_autoescape
 
@@ -111,8 +112,6 @@ def day(v):
         return "—"
     return f"{d.day} {d:%b}"
 
-
-# ---- charts
 
 def _layout(fig, height, **extra):
     fig.update_layout(template="simple_white", height=height, margin=dict(l=10, r=10, t=30, b=70), font=CHART_FONT,
@@ -582,7 +581,7 @@ def atlas_size():
     return dict(routes=len(routes), chains=len({r[0] for r in routes}))
 
 
-def build(snapshot, history, out_dir, freight_ideas=None, desk_ideas=None, private=False, balance=None):
+def build(snapshot, history, out_dir, freight_ideas=None, desk_ideas=None, private=False, balance=None, news=None):
     paths = json.loads(PATHS_FILE.read_text(encoding="utf-8")) if PATHS_FILE.exists() else {}
     env = _env()
     out = Path(out_dir)
@@ -594,7 +593,7 @@ def build(snapshot, history, out_dir, freight_ideas=None, desk_ideas=None, priva
     px = {p["key"]: p for p in snapshot["prices"]}
     common = dict(snap=snapshot, private=private, built=built, plotly_js=PLOTLY_JS, px=px, lb=2204.62, st=1.10231,
                   private_note=PRIVATE_NOTE, licence_note=LICENCE_NOTE, fwd=snapshot.get("forward") or {},
-                  load_date=snapshot.get("load_date"), atlas=atlas)
+                  load_date=snapshot.get("load_date"), atlas=atlas, news=news)
     price_rows = lambda group: [p for p in snapshot["prices"] if p["key"] in snapshot["price_keys"][group]]
 
     # energy
@@ -667,20 +666,30 @@ def build(snapshot, history, out_dir, freight_ideas=None, desk_ideas=None, priva
             ideas=desk_ideas or [])
         (out / "balance.html").write_text(html, encoding="utf-8")
 
+    # news, by market
+    trades = [r for r in routes + brows if r["status"] in TRADES and not r.get("whose")]
+    energy = [r for r in trades if r["family"] in ENERGY_FAMILIES]
+    for r in trades:
+        r["page"] = "energy.html" if r in energy else "bulk.html"
+    today = snapshot["prices_asof"][:10]
+    box = opened.box(trades, history, today, news["markets"] if news else ())
+    if news:
+        read = date.fromisoformat(news["written"]) if news.get("written") else date.fromisoformat(today)
+        html = env.get_template("news.html").render(**common, page="news", box=box, news_age=(date.fromisoformat(today) - read).days)
+        (out / "news.html").write_text(html, encoding="utf-8")
+
     # commodity trade ideas
     html = env.get_template("ideas.html").render(**common, page="ideas", ideas=desk_ideas or [])
     (out / "ideas.html").write_text(html, encoding="utf-8")
 
     # overview, the page the site opens on
-    trades = [r for r in routes + brows if r["status"] in TRADES and not r.get("whose")]
-    last_run = since_last_run(history, routes + brows, snapshot["prices_asof"][:10])
+    last_run = since_last_run(history, routes + brows, today)
     count = lambda rows: dict(open=sum(r["status"] == "Open" for r in rows), total=len(rows))
     paying = [i for i in desk_ideas or [] if i.get("economics")]
-    energy = [r for r in trades if r["family"] in ENERGY_FAMILIES]
     tiles = dict(energy=count(energy), bulk=count([r for r in trades if r not in energy]), hormuz=hormuz,
                  ideas=dict(paying=sum((i["economics"].get("pnl") or 0) > 0 for i in paying), total=len(desk_ideas or [])))
     html = env.get_template("overview.html").render(
-        **common, page="overview", desks=board(routes, brows, lng), bal=balance, ideas=desk_ideas or [], tiles=tiles,
+        **common, page="overview", box=box, desks=board(routes, brows, lng), bal=balance, ideas=desk_ideas or [], tiles=tiles,
         opened=[r for r in trades if r["status"] == "Open"], trade_count=len(trades), last_run=last_run,
         flipped=[r for r in trades if r.get("was") and "Open" in (r["status"], r["was"]) and r["status"] != r["was"]])
     (out / "index.html").write_text(html, encoding="utf-8")

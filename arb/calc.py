@@ -52,8 +52,11 @@ class Context:
         return None
 
     def param(self, key, table=PARAMS, sources=PARAM_SOURCES, scope="Global", days=0):
-        """Assumption value: an override wins, then a live market feed, then the default."""
+        """Assumption value: an override wins, then a live market feed, then the default, `days` from today."""
         value, unit, label = table[key]
+        if isinstance(value, dict):
+            year = self.rule_year(value, days)
+            value, label = value[year], f"{label} in {year}"
         source = sources.get(key, "Model default")
         feed = FEEDS.get(key)
         if key in self.overrides:
@@ -67,6 +70,10 @@ class Context:
         shown = value * 100 if unit.startswith("%") else value
         self.note(scope, key, label, shown, unit, source)
         return value
+
+    def rule_year(self, table, days=0):
+        """Year of a rule that changes on 1 January, `days` from today, kept inside the years on file."""
+        return min(max((self.today + timedelta(days=round(days))).year, min(table)), max(table))
 
     def age(self, raw_date):
         try:
@@ -266,8 +273,7 @@ def rvo_per_gallon(ctx, days=0):
 
     The standard is the one of the year the fuel is produced or imported, `days` from today.
     """
-    year = (ctx.today + timedelta(days=round(days))).year
-    year = min(max(year, min(RFS_STANDARDS)), max(RFS_STANDARDS))
+    year = ctx.rule_year(RFS_STANDARDS, days)
     std = RFS_STANDARDS[year]
     rins = [ctx.price(k) for k in ("RIN_D6", "RIN_D3", "RIN_D4", "RIN_D5")]
     if None in rins:

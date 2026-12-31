@@ -38,14 +38,15 @@ def _param(ctx, key, days=0):
     return ctx.param(key, BULK_PARAMS, BULK_PARAM_SOURCES, scope="Bulk", days=days)
 
 
-def cbam_per_tonne(ctx):
-    """CBAM certificates for a tonne of Chinese hot-rolled coil, valued at the EUA price, in $/t.
+def cbam_per_tonne(ctx, days=0):
+    """CBAM certificates for a tonne of Chinese hot-rolled coil landed `days` from today, in $/t.
 
     certificates/t = default emissions x (1 + mark-up) - CBAM factor x benchmark
-    The certificate price is the quarterly average of EUA auctions, so the EUA future is a close proxy.
+    The mark-up and the factor are those of the year of import. A certificate costs the average of the
+    EUA auctions, over the quarter in 2026 and over the week from 2027, so the EUA future is a close proxy.
     """
-    certs = (_param(ctx, "CBAM_DEFAULT_HRC_CN") * (1 + _param(ctx, "CBAM_MARKUP"))
-             - _param(ctx, "CBAM_FACTOR") * _param(ctx, "CBAM_BENCHMARK_HRC"))
+    certs = (_param(ctx, "CBAM_DEFAULT_HRC_CN") * (1 + _param(ctx, "CBAM_MARKUP", days))
+             - _param(ctx, "CBAM_FACTOR", days) * _param(ctx, "CBAM_BENCHMARK_HRC"))
     return max(certs, 0.0) * ctx.eua_usd(), certs
 
 
@@ -154,7 +155,7 @@ def metal(ctx, route):
         comex = lambda day: ctx.at("COMEX_COPPER", day)
         dest_at = lambda day: None if lme is None or comex(day) is None else comex(day) * LB_PER_TONNE - lme
         freight = _param(ctx, "COPPER_FREIGHT_US")
-        tariff_rate = _param(ctx, "COPPER_US_TARIFF")
+        tariff_rate = _param(ctx, "COPPER_US_TARIFF", land)
         row["dest_note"] = "COMEX - LME spread"
     elif rid == "ALU_LME_MIDWEST":
         lme = ctx.at("LME_ALU", load)
@@ -289,7 +290,7 @@ def steel(ctx, route):
         duty_rate = _param(ctx, "EU_AD_CHINA_HRC")
         if rid == "HRC_CN_EU_OUT":
             duty_rate += _param(ctx, "EU_STEEL_DUTY")
-        cbam, certs = cbam_per_tonne(ctx)
+        cbam, certs = cbam_per_tonne(ctx, land)
         discount = 0.0
         row.update(dest_note="NW Europe HRC (Argus)", cbam_certs=certs)
     row.update(freight=freight, freight_source="Assumption", cargo_label="per tonne",
