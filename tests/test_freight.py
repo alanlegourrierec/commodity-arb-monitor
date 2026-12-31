@@ -63,18 +63,27 @@ def test_the_chart_of_the_funds_keeps_its_last_points(tmp_path):
 def test_a_voyage_adds_up(market, rates):
     ships = freight.Ships(run.WEB / "data" / "market.json", rates, market)
     v, s, fuel = ships.voyage("cape", 3555, 190_000, 35579.0), ships.ship["cape"], ships.fuel("sg")
-    sea = 2 * 3555 / s["kn"] / 24
-    assert v["per_t"] == pytest.approx((35579 * (sea + s["port"]) + sea * s["fuel"] * fuel + s["cost"]) / 190_000)
+    sea = 2 * 3555 / s["kn"] / 24 * ships.margin
+    assert v["per_t"] == pytest.approx((35579 * (sea + s["port"]) + sea * s["fuel"] * fuel + s["cost"]) / (1 - ships.fee) / 190_000)
     assert v["laden"] == pytest.approx(sea / 2) and v["ets"] == 0
-    assert ships.voyage("smx", 1617, 55_000, 1.0)["laden"] == pytest.approx(1617 / ships.ship["smx"]["kn"] / 24)      # a small ship finds its next cargo there
+    small = ships.voyage("smx", 1617, 55_000, 1.0)          # a small ship finds its next cargo there
+    assert small["days"] == pytest.approx(small["laden"] + ships.ship["smx"]["port"])
 
 
 def test_a_tanker_rate_becomes_a_hire_and_gives_the_rate_back(market, rates):
     ships = freight.Ships(run.WEB / "data" / "market.json", rates, market)
     for key in ("td3c", "td20", "tc20"):
         b, month = ships.bench[key], tuple(int(x) for x in rates[key]["m"].split("-"))
-        back = ships.voyage(b["m"], b["nm"], b["cargo"], ships.hire(key, month), b["f"])["per_t"]
+        back = ships.voyage(b["m"], b["nm"], b["cargo"], ships.hire(key, month), b["f"], canal=b.get("canal", 0))["per_t"]
         assert back == pytest.approx(rates[key]["v"], rel=.001), key
+
+
+@pytest.mark.parametrize("key, rate, fuel, paid", [("td3c", 20.00 * 7.33, 655, 717_338), ("td20", 8.25 * 7.33, 530, 165_000), ("tc20", 19_980_000 / 90_000, 655, 316_600)])
+def test_the_hire_is_close_to_what_the_exchange_published(key, rate, fuel, paid):
+    """Rates of 18 December 2026 from Kpler and The Edge Malaysia, with the earnings of the Baltic Exchange on that day."""
+    ships = freight.Ships(run.WEB / "data" / "market.json", {}, None)
+    ships.rate, ships.fuel = lambda *a: rate, lambda *a: fuel
+    assert ships.hire(key, (2026, 12)) == pytest.approx(paid, rel=.08), key
 
 
 def test_the_voyages_of_the_page_are_those_of_the_map(market, rates):

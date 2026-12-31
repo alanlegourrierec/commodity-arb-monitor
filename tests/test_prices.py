@@ -65,6 +65,23 @@ def test_a_thin_contract_moves_with_its_neighbour():
     assert prices.align(rows)[1]["close"] == 51.0
 
 
+def test_the_end_of_a_month_is_not_a_move_of_the_price():
+    # the December contract ended at 88.3, so the feed shows January and counts its change from December
+    curves = {"IRON_ORE_62": [dict(contract="TIOZ2026", close=88.3, expiry="2027-01-04", day="2026-12-30", move=-.2, w=-.8, m=-3.5),
+                              dict(contract="TIOF2027", close=83.6, expiry="2027-02-01", day="2026-12-30", move=-.53, w=-1.8, m=None)]}
+    ore = dict(k="ore", v=83.6, d="2026-12-30", day=-5.5, w=-6.0, m=-7.7, y=-21.1)
+    r = prices.one_contract({"Ferrous": [dict(ore)]}, curves)["Ferrous"][0]
+    assert (r["day"], r["w"], r["m"], r["y"]) == (-.6, -1.8, -7.7, -21.1)
+    # a contract that did not trade that day, or a curve that failed, leaves the figures of the feed
+    assert prices.one_contract({"Ferrous": [dict(ore, d="2026-12-29")]}, curves)["Ferrous"][0]["day"] == -5.5
+    assert prices.one_contract({"Ferrous": [dict(ore)]}, {})["Ferrous"][0]["day"] == -5.5
+
+
+def test_every_price_of_the_board_is_a_contract_of_a_curve():
+    known = {(c["exchange"], c["root"]) for c in prices.CURVES.values()}
+    assert {tuple(r[1].removesuffix("1!").split(":")) for rows in prices.BOARD.values() for r in rows} <= known
+
+
 def test_every_curve_answers(market):
     assert set(market.curves) == set(prices.CURVES)
     for key in prices.CURVES:
