@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Supply and demand, Commodity Arbitrage Monitor</title>
+<meta name="description" content="Which markets are short, which have too much, and why. Supply, demand, stocks and price curves for twenty markets, with a source on every fact.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav class="site" aria-label="Site">
+  <a class="brand" href="./">Commodity Arbitrage Monitor</a>
+  <div class="menu"><a href="./">Map</a><a href="overview.html">Overview</a><a href="balance.html" aria-current="page">Supply &amp; demand</a><a href="freight.html">Freight</a><a href="news.html">News</a></div>
+</nav>
+<main>
+<div class="head"><h1 id="title">Supply and demand</h1><p id="asof"></p></div>
+<p class="wait">Loading the numbers of the day</p>
+<div class="sides" id="sides"></div>
+<div class="key" id="key" hidden><span><i></i>pushes the price up</span><span><i class="n"></i>pushes it down</span><span><i class="z"></i>no clear push</span><span class="soft">Click a line for the reasons, the charts and the sources.</span></div>
+<div class="card board" id="board"></div>
+<details class="fold" id="how"></details>
+</main>
+<script>
+const SIDE = [['tight', 'Tight', 'not enough for every buyer'], ['mixed', 'In between', 'balanced, or tight in one place only'], ['long', 'Long', 'more than the world uses']];
+const HEAD = ['Supply', 'Demand', 'Stocks'], SAY = { 1: ['p', 'Dearer now'], '-1': ['n', 'Dearer later'], 0: ['', 'Flat'] };
+/* freight futures stand in for the price curve of the ships */
+const RATE = { tankers: 'td3c', 'product-tankers': 'tc20', 'dry-bulk': 'cape' };
+const SEASON = { TTF: 'Gas costs more in winter, so a part of the fall is the season.', JKM: 'Gas costs more in winter, so a part of the fall is the season.', HENRY_HUB: 'Gas costs more in winter, so a part of the fall is the season.', RBOB: 'Summer gasoline costs more to make, so a part of the rise is the season.' };
+const INK = '#17212b', BLUE = '#1f6fcb', PAST = '#a9b5bd';
+let T, M;
+
+function curves(m) {
+  const r = T.freight.rates[RATE[m.id]]; if (m.curves.length || !r || r.next.length < 2) return m.curves;
+  const a = r.next[0][1], b = r.next.at(-1)[1], p = (b / a - 1) * 100;
+  return [{ n: `${r.n}, ${r.r.replace('World', 'world')}`, u: r.u.replace('$/day', '$ a day'), pct: p, push: Math.abs(p) < 1 ? 0 : p < 0 ? 1 : -1, points: r.next }];
+}
+function spark(c) {
+  const v = c.points.map(p => p[1]), lo = Math.min(...v), hi = Math.max(...v), k = hi - lo || 1, flat = !c.push;
+  return `<svg viewBox="0 0 58 22" width="58" height="22" aria-hidden="true"><path d="${v.map((y, i) => (i ? 'L' : 'M') + (2 + i * 54 / (v.length - 1)).toFixed(1) + ' ' + (flat ? 11 : 19 - (y - lo) / k * 16).toFixed(1)).join('')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+const cell = (v, n) => v ? `<span class="cell ${v[0] > 0 ? 'p' : v[0] < 0 ? 'n' : ''}"><span><span class="what">${n}</span>${esc(v[1])}</span></span>` : `<span class="cell none"><span><span class="what">${n}</span>No free count</span></span>`;
+function row(m) {
+  const c = curves(m)[0], s = c && SAY[c.push];
+  return `<div class="market" id="${m.id}"><button aria-expanded="false" data-id="${m.id}"><span class="nm">${esc(m.name)}</span><span class="st"><span class="chip ${TONE[m.tone]}">${esc(m.state)}</span></span>${HEAD.map(h => cell(m[h.toLowerCase()], h)).join('')}<span class="bend ${s ? s[0] : 'none'}"><span class="what">Price</span>${c ? spark(c) + `<span>${s[1]}</span>` : '<span>No futures</span>'}</span><i class="arrow"></i></button></div>`;
+}
+const pushed = c => c.push > 0 ? 'Buyers pay more for now than for later' : c.push < 0 ? 'Later costs more than now' : 'The same price for now and for later';
+const fig = (t, s, chart, note) => `<figure><figcaption><b>${esc(t)}</b><span>${s}</span></figcaption>${chart}${note ? `<p class="under">${esc(note)}</p>` : ''}</figure>`;
+const past = (end, n) => i => { const d = new Date(end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (n - 1 - i) * 7); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+const share = v => v == null ? '' : `, ${Math.abs(v) < .5 ? 'the same as' : `${num(Math.abs(v))}% ${v < 0 ? 'less than' : 'more than'}`} a year ago`;
+function charts(m) {
+  const out = curves(m).map(c => fig(`${c.n}, price for later delivery`, `${pushed(c)}, ${esc(c.u)}`, lines([{ n: c.n, c: INK, v: c.points.map(p => p[1]) }], i => cap(month(c.points[i][0])).slice(0, 3) + ' ' + c.points[i][0].slice(2, 4), { dots: true }), SEASON[c.k]));
+  for (const w of m.weekly.filter(w => w.line)) { const n = w.line.length / 2; out.push(fig(`${w.n}, US`, `${num(w.v, 1)} ${esc(w.u)} on ${day(w.week, false)}${share(w.y)}`, lines([{ n: 'A year before', c: PAST, v: w.line.slice(0, n) }, { n: 'Last 12 months', c: BLUE, v: w.line.slice(n) }], past(w.week, n), { ends: [0, n >> 1, n - 1] }), '')); }
+  for (const s of m.straits) out.push(fig(s.n, `${num(s.now, s.now < 10 ? 1 : 0)} ships a day${share(s.chg)}`, lines([{ n: 'Ships a day', c: INK, v: s.line }], past(s.week, s.line.length), { zero: true, ends: [0, s.line.length >> 1, s.line.length - 1] }), ''));
+  for (const f of m.flows) { const v = f.line.slice(-52); out.push(fig(f.n, `${esc(f.what)}, ${num(f.now, f.now < 10 ? 2 : 1)} ${esc(f.u)}${share(f.chg)}`, lines([{ n: f.what, c: INK, v }], past(f.week, v.length), { zero: true, ends: [0, v.length >> 1, v.length - 1] }), '')); }
+  return out.length ? `<div class="charts">${out.join('')}</div>` : '';
+}
+function more(id) {
+  const m = M[id], rows = m.weekly.filter(w => !w.line), news = [...T.news.events, ...T.news.heads].filter(e => e.push.some(p => p.m === id)).slice(0, 4), two = m.weekly.some(w => w.line);
+  const fact = f => `<li>${esc(f.text)}<small>${link([f.source, '', f.url])}</small></li>`;
+  return `<div class="open2"><p class="say">${esc(m.read)}</p><p class="go">${m.chain ? `<a class="btn" href="./#${m.chain}">See it on the map</a>` : ''}<a class="btn" href="news.html#${id}">News that moves it</a></p>${charts(m)}
+${two ? '<p class="under">On the stock charts, blue is the last twelve months and grey is the year before.</p>' : ''}${m.note ? `<p class="under">${esc(m.note)}</p>` : ''}
+<div class="facts">${Object.entries(m.facts).map(([h, l]) => l.length ? `<div><h3>${esc(h)}</h3><ul>${l.map(fact).join('')}</ul></div>` : '').join('')}
+${rows.length ? `<div><h3>In the US this week</h3><table class="mini">${rows.map(w => `<tr><td>${esc(w.n)}</td><td><b>${num(w.v, w.u === '%' ? 1 : 0)}</b> ${esc(w.u)}</td><td>${w.y == null ? '' : w.u === '%' ? `${signed(w.y)} points` : pct(w.y)}</td></tr>`).join('')}</table><p class="under">Week to ${day(rows[0].week)}, change on a year ago. ${link(['EIA', '', m.id === 'gas' ? 'https://www.eia.gov/naturalgas/storage/' : 'https://www.eia.gov/petroleum/supply/weekly/'])}</p></div>` : ''}
+${news.length ? `<div><h3>Last news</h3><ul>${news.map(e => `<li>${link(e.src[0], e.t)}<small>${day(e.d, false)}, ${esc(e.src[0][0])}</small></li>`).join('')}</ul></div>` : ''}</div></div>`;
+}
+function draw(d) {
+  T = d; const L = T.balance.markets; M = Object.fromEntries(L.map(m => [m.id, m]));
+  const n = k => L.filter(m => m.tone === k).length;
+  $('#title').textContent = `${n('tight')} markets are tight and ${n('long')} are long`;
+  $('#asof').textContent = `The reasons were last read on ${day(T.balance.written)}. The price curves, the ships and the US stocks update every night.`;
+  $('#sides').innerHTML = SIDE.map(([k, t, x]) => `<div class="side ${k}"><h2>${t}</h2><p>${x}</p><div>${L.filter(m => m.tone === k).map(m => `<a href="#${m.id}">${esc(m.name)}</a>`).join('')}</div></div>`).join('');
+  $('#key').hidden = false;
+  const G = [...new Set(L.map(m => m.group))];
+  $('#board').innerHTML = `<div class="head2"><span>Market</span><span>State</span>${HEAD.map(h => `<span>${h}</span>`).join('')}<span>Price for later</span></div>` + G.map(g => `<h2 class="group">${esc(g)}</h2>${L.filter(m => m.group === g).map(row).join('')}`).join('');
+  $('#how').innerHTML = `<summary>How it is worked out</summary><ul><li>Supply, demand and stocks are read every week in public reports and each fact carries its source and its date.</li><li>The price for later is measured every night on the futures. A market where buyers pay more for now than for later is short.</li><li>${link(['IMF PortWatch', '', 'https://portwatch.imf.org/'])} counts the ships by satellite. Ships that sail with their signal off are not seen, which matters in the Gulf and for Russia.</li><li>US stocks are counted every week by the ${link(['EIA', '', 'https://www.eia.gov/petroleum/supply/weekly/'])}.</li></ul>`;
+  folds($('#board'), more);
+  const go = () => { const b = document.getElementById(location.hash.slice(1))?.querySelector('button'); if (!b) return; if (b.getAttribute('aria-expanded') !== 'true') b.click(); b.parentNode.scrollIntoView({ block: 'start' }); };
+  addEventListener('hashchange', go); $('#sides').addEventListener('click', e => { const a = e.target.closest('a'); if (a && a.hash === location.hash) go(); }); go();
+}
+</script>
+<script src="site.js"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Freight, Commodity Arbitrage Monitor</title>
+<meta name="description" content="What ships cost today, for bulk carriers, tankers and container ships, and what a tonne pays to sail on the main routes.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<nav class="site" aria-label="Site">
+  <a class="brand" href="./">Commodity Arbitrage Monitor</a>
+  <div class="menu"><a href="./">Map</a><a href="overview.html">Overview</a><a href="balance.html">Supply &amp; demand</a><a href="freight.html" aria-current="page">Freight</a><a href="news.html">News</a></div>
+</nav>
+<main>
+<div class="head"><h1 id="title">Freight</h1><p id="asof"></p></div>
+<p class="wait">Loading the numbers of the day</p>
+<section id="rates" style="margin-top:0"></section>
+<section id="year"></section>
+<section id="trips"></section>
+<section id="straits"></section>
+<section id="fleet"></section>
+<details class="fold" id="how"></details>
+</main>
+<script>
+const CARRIES = { cape: 'Iron ore, coal and bauxite', pmx: 'Coal and grain', smx: 'Coal, nickel ore and steel', td3c: 'Crude oil, 2 million barrels', td20: 'Crude oil, 1 million barrels', tc20: 'Diesel, naphtha and jet fuel', fbx: 'Finished goods' };
+const unit = u => u.replace('$/day', '$ a day').replace('$/box', '$ a box'), INK = '#17212b';
+let T;
+const step = r => { const p = r.next.length > 1 ? (r.next.at(-1)[1] / r.v - 1) * 100 : null; return p == null ? '' : Math.abs(p) < 1 ? 'the same' : `${num(Math.abs(p))}% ${p < 0 ? 'lower' : 'higher'}`; };
+function rates() {
+  const F = Object.entries(T.freight.rates), m = F[0][1].next.map(x => x[0]);
+  return `<div class="card scroll" style="margin-top:0"><table class="ships"><thead><tr><th>Ship</th><th class="left opt">Carries</th><th>${month(m[0])}</th><th>Week</th><th>Month</th>${m.slice(1).map(x => `<th class="opt">${month(x)}</th>`).join('')}<th class="opt">By ${month(m.at(-1))}</th></tr></thead><tbody>${F.map(([k, r]) => `<tr><td><b>${esc(r.n)}</b><span class="soft where">${r.r === 'World average' ? 'world average' : esc(cap(the(r.r)))}</span></td><td class="left opt soft">${CARRIES[k]}</td><td><b class="big">${price(r.v)}</b> <span class="soft unit">${unit(r.u)}</span></td><td>${pct(r.w)}</td><td>${pct(r.mo)}</td>${m.slice(1).map(x => { const v = r.next.find(n => n[0] === x); return `<td class="opt">${v ? price(v[1]) : ''}</td>`; }).join('')}<td class="opt soft">${step(r)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function year() {
+  const F = T.freight.funds, box = (k, n, x) => { const l = F[k]; if (!l) return ''; const v = l.map(p => p[1]), c = (v.at(-1) / v[0] - 1) * 100; return `<figure><figcaption><b>${n}</b><span>${x}, ${c > 300 ? `${num(v.at(-1) / v[0])} times what it was a year ago` : `${signed(c, 0)}% in a year`}</span></figcaption>${lines([{ n: 'Fund, $', c: INK, v }], i => day(l[i][0], false).replace(/^(\\d+) (\\w{3}).*/, '$1 $2'), { zero: true, ...(innerWidth > 1180 ? { w: 520, h: 170 } : {}), ends: [0, l.length >> 1, l.length - 1] })}</figure>`; };
+  return F.BDRY || F.BWET ? `<h2>The last twelve months</h2><p>Two listed funds hold nothing but freight futures, so their price follows the market.</p><div class="half wide">${box('BDRY', 'Dry bulk', 'Price of the fund BDRY')}${box('BWET', 'Crude tankers', 'Price of the fund BWET')}</div>` : '';
+}
+function trips() {
+  const V = T.freight.voyages.slice().sort((a, b) => (b.pct ?? -1) - (a.pct ?? -1)), top = Math.max(...V.map(v => v.pct || 0));
+  return `<h2>What a tonne pays to sail</h2><p>Hire, fuel and port of one voyage at the rate of the day. The bar is the share of the price of the cargo.</p><div class="card trips">${V.map(v => `<a href="./#${v.route}"><span><b>${esc(v.n)}</b><small class="soft">${esc(cap(the(v.frm)))} to ${esc(the(v.to))}, ${esc(v.ship)}, ${num(v.nm)} nautical miles</small></span><span class="cost"><b>${num(v.v, 1)}</b> $/t</span><span class="part">${v.pct == null ? '<small class="soft">no free price for this cargo</small>' : `<i style="width:${(v.pct / top * 78).toFixed(1)}%"></i><b>${num(v.pct)}%</b>`}</span></a>`).join('')}</div>`;
+}
+const past = (end, n) => i => { const d = new Date(end + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - (n - 1 - i) * 7); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+const strait = s => `<figure id="${s.k}"><figcaption><b>${esc(s.n)}</b><span>${num(s.now, s.now < 10 ? 1 : 0)} ships a day, ${s.chg == null ? '' : Math.abs(s.chg) < 1 ? 'the same as a year ago' : `${num(Math.abs(s.chg))}% ${s.chg < 0 ? 'fewer' : 'more'} than a year ago`}</span></figcaption>${lines([{ n: 'Ships a day', c: INK, v: s.line }], past(s.week, s.line.length), { zero: true, ends: [0, s.line.length >> 1, s.line.length - 1] })}</figure>`;
+function draw(d) {
+  T = d; const F = T.freight.rates, c = F.cape || Object.values(F)[0];
+  $('#title').textContent = c ? `A ${c.n} costs $${num(c.v)}${c.u === '$/day' ? ' a day' : ''}` : 'Freight';
+  $('#asof').textContent = T.freight.d ? `Freight futures for ${month(c.m)}, read on ${day(T.freight.d)}. The site reads them every night, with no subscription.` : 'The rates did not load today.';
+  if (c) $('#rates').innerHTML = rates();
+  $('#year').innerHTML = year(); if (T.freight.voyages.length) $('#trips').innerHTML = trips();
+  if (T.straits.length) $('#straits').innerHTML = `<h2>Straits and canals</h2><p>Ships that cross each day, week by week over the last year. The last week ends on ${day(T.straits[0].week)}.</p><div class="charts">${T.straits.map(strait).join('')}</div>`;
+  $('#fleet').innerHTML = `<h2>The four fleets</h2><div class="fleets">${T.balance.markets.filter(m => m.group === 'Ships').map(m => `<a class="side ${TONE[m.tone]}" href="balance.html#${m.id}"><h3>${esc(m.name)}</h3><span class="chip ${TONE[m.tone]}">${esc(m.state)}</span><p>${esc(m.read)}</p></a>`).join('')}</div>`;
+  $('#how').innerHTML = `<summary>How it is worked out</summary><ul><li>Bulk carriers and crude tankers come from the funds ${link(['BDRY', '', 'https://amplifyetfs.com/bdry/'])} and ${link(['BWET', '', 'https://amplifyetfs.com/bwet/'])}, which publish every night the freight futures they hold and their price.</li><li>Product tankers and container ships come from the futures of CME, a day old. Their weekly and monthly changes appear once the site has read them for that long.</li><li>A voyage pays the hire of the ship out and back empty, its fuel, the port and the canal. Fuel is at ${T.freight.fuel.sg ? `${num(T.freight.fuel.sg.v)} $/t in Singapore` : 'the price of the day'}${T.freight.fuel.rt ? ` and ${num(T.freight.fuel.rt.v)} $/t in Rotterdam` : ''}.</li><li>No free daily rate exists for LNG carriers, MR tankers and Handysize ships. A Handysize is counted at 85% of a Supramax. For LNG the overview gives the most a ship may cost.</li><li>${link(['IMF PortWatch', '', 'https://portwatch.imf.org/'])} counts the ships by satellite. Those that sail with their signal off are not seen.</li></ul>`;
+}
+</script>
+<script src="site.js"></script>
+</body>
+</html>
