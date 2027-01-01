@@ -7,11 +7,10 @@ date,id,left,state
 2026-12-31,crude-us-eu,-1.177,near
 2026-12-31,steel-cn-eu,-58.179,shut
 2026-12-31,steel-eu-us,156.815,open
-2027-01-01,alu-eu-jp,-287.907,shut
-2027-01-01,alu-eu-us,202.517,open
+2027-01-01,alu-eu-us,125.676,open
 2027-01-01,coal-za-eu,-35.775,shut
 2027-01-01,coal-za-jp,6.012,open
-2027-01-01,copper-eu-us,-1630.422,shut
+2027-01-01,copper-eu-us,-1622.141,shut
 2027-01-01,crude-us-eu,-1.578,near
-2027-01-01,steel-cn-eu,-62.202,shut
-2027-01-01,steel-eu-us,167.264,open
+2027-01-01,steel-cn-eu,-58.397,shut
+2027-01-01,steel-eu-us,114.315,open
