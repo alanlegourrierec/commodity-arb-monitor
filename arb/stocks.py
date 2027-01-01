@@ -19,12 +19,12 @@ log = logging.getLogger(__name__)
 REPORT = "https://ir.eia.gov/wpsr/psw02.2.csv"
 STORAGE = "https://ir.eia.gov/ngs/wngsr.json"
 SERIES = {                 # key: (code of the EIA, name on the page, unit, stock or flow)
-    "crude_stocks": ("WCESTUS1", "Crude stocks", "Mbbl", "stock"),
-    "cushing": ("W_EPC0_SAX_YCUOK_MBBL", "Crude stocks in Cushing", "Mbbl", "stock"),
-    "spr": ("WCSSTUS1", "Strategic reserve", "Mbbl", "stock"),
-    "gasoline_stocks": ("WGTSTUS1", "Gasoline stocks", "Mbbl", "stock"),
-    "distillate_stocks": ("WDISTUS1", "Diesel and heating oil stocks", "Mbbl", "stock"),
-    "jet_stocks": ("WKJSTUS1", "Jet fuel stocks", "Mbbl", "stock"),
+    "crude_stocks": ("WCESTUS1", "Crude stocks", "mb", "stock"),
+    "cushing": ("W_EPC0_SAX_YCUOK_MBBL", "Crude stocks in Cushing", "mb", "stock"),
+    "spr": ("WCSSTUS1", "Strategic reserve", "mb", "stock"),
+    "gasoline_stocks": ("WGTSTUS1", "Gasoline stocks", "mb", "stock"),
+    "distillate_stocks": ("WDISTUS1", "Diesel and heating oil stocks", "mb", "stock"),
+    "jet_stocks": ("WKJSTUS1", "Jet fuel stocks", "mb", "stock"),
     "crude_production": ("WCRFPUS2", "Crude production", "kb/d", "flow"),
     "crude_imports": ("WCRIMUS2", "Crude imports", "kb/d", "flow"),
     "crude_exports": ("WCREXUS2", "Crude exports", "kb/d", "flow"),
@@ -113,7 +113,7 @@ def rows(weeks, gas, keys):
         if key not in SERIES or not last or key not in weeks[last]:
             continue
         _, name, unit, kind = SERIES[key]
-        scale = 1000 if unit == "Mbbl" else 1
+        scale = 1000 if unit == "mb" else 1
         now, week_ago = weeks[last][key], back(1).get(key)
         if kind == "flow":                     # flows are noisy from week to week, so four-week averages are compared
             mean = lambda start: [back(n)[key] for n in range(start, start + 4) if key in back(n)]

@@ -39,7 +39,7 @@ WORDS = {
     "said alu": "l’aluminium", "said copper": "le cuivre à Londres", "said copper_us": "le cuivre à New York", "said zinc": "le zinc", "said lead": "le plomb", "said nickel": "le nickel", "said cobalt": "le cobalt", "said tin": "l’étain",
     "said lithium": "l’hydroxyde de lithium",
     # units
-    "$/day": "$/jour", "$/box": "$/conteneur", "Mbbl": "Mb", "kb/d": "kb/j", "bcf": "Gpi³", "Mt a week": "Mt par semaine", "calls a week": "escales par semaine",
+    "$/day": "$/jour", "$/box": "$/conteneur", "mb": "Mb", "kb/d": "kb/j", "bcf": "Gpi³", "Mt a week": "Mt par semaine", "calls a week": "escales par semaine",
     # arbitrages
     "Coal": "Charbon", "Crude oil": "Brut", "Copper": "Cuivre", "Steel coil": "Bobine d’acier", "LNG": "GNL",
     "Capesize, 150,000 t": "Capesize, 150 000 t", "Suezmax, 1 million barrels": "Suezmax, 1 million de barils", "Supramax, 45,000 t": "Supramax, 45 000 t", "Containers or a small ship": "Conteneurs ou petit navire",
