@@ -8,7 +8,12 @@ window.TEXT = {
   traded: ['on these routes', 'sur ces trajets'], nomake: ['no output by country', 'pas de production par pays'],
   tabs: { home: ['Overview', 'Ensemble'], routes: ['Routes', 'Trajets'], ships: ['Ships', 'Navires'], news: ['News', 'Actualité'], src: ['Sources', 'Sources'] },
   ftabs: { home: ['Overview', 'Ensemble'], rates: ['Rates', 'Taux'], calc: ['Voyage', 'Voyage'], ships: ['Ships', 'Navires'], news: ['News', 'Actualité'], src: ['Sources', 'Sources'] },
-  back: ['Back', 'Retour'],
+  c_year: ['Year', 'Année'], c_gone: ['stopped', 'à l’arrêt'], c_new: ['new', 'nouveau'], c_now: ['April to July 2026', 'd’avril à juillet 2026'], c_why: ['What changed', 'Ce qui a changé'], c_trips: ['Trips in these months', 'Voyages sur ces mois'], c_sort: ['Largest change', 'Plus gros changement'],
+  c_from: [(a, b) => `${a}, it was ${b}`, (a, b) => `${a}, c’était ${b}`], c_then: [a => `${a} in 2025, nothing now`, a => `${a} en 2025, plus rien`], c_was: [a => `${a} a year earlier`, a => `${a} un an plus tôt`],
+  c_side: [(a, b) => !a ? 'There was nothing in the same months of 2025.' : b ? `on the same months of 2025 (${a})` : `It was ${a} in the same months of 2025.`, (a, b) => !a ? 'Il n’y avait rien aux mêmes mois de 2025.' : b ? `par rapport aux mêmes mois de 2025 (${a})` : `C’était ${a} aux mêmes mois de 2025.`],
+  c_per: [n => `${n} per colour`, n => `${n} par couleur`], c_pale: ['A pale red band is what the line carried in 2025.', 'Une bande rouge pâle est ce que la ligne portait en 2025.'],
+  c_note: ['Percentages compare with the same months of 2025.', 'Les pourcentages comparent avec les mêmes mois de 2025.'],
+  back: ['Back', 'Retour'], gone: ['page gone', 'page disparue'],
   viewL: ['What the map shows', 'Ce que montre la carte'], flows: ['Routes', 'Trajets'], output: ['Output', 'Production'],
   lim: { main: ['Main routes', 'Principaux trajets'], all: ['All', 'Tous'], aria: ['Number of routes drawn for each product', 'Nombre de trajets dessinés par produit'],
     per: [n => `${n} per product`, n => `${n} par produit`], perF: [n => `${n} per type of ship`, n => `${n} par type de navire`], every: [n => `all ${n}`, n => `les ${n}`],
@@ -21,7 +26,7 @@ window.TEXT = {
     '': { mine: ['Mines', 'Mines'], plant: ['Smelters', 'Fonderies'], port: ['Ports', 'Ports'], route: ['Routes', 'Trajets'], news: ['News', 'Actualité'] },
     oil: { mine: ['Oil fields', 'Champs'], plant: ['Refineries', 'Raffineries'] }, gas: { mine: ['Gas fields', 'Champs'], port: ['LNG terminals, ports', 'Terminaux GNL, ports'] },
     steel: { plant: ['Steel works', 'Aciéries'] }, aluminium: { plant: ['Refineries, smelters', 'Raffineries, fonderies'] }, copper: { plant: ['Smelters, refineries', 'Fonderies, raffineries'] },
-    nickel: { plant: ['Plants', 'Usines'] }, lithium: { plant: ['Plants', 'Usines'] }
+    nickel: { plant: ['Plants', 'Usines'] }, lithium: { plant: ['Plants', 'Usines'] }, uranium: { plant: ['Plants', 'Usines'] }, rare: { plant: ['Plants', 'Usines'] }
   },
   /* reserves in the ground */
   r_t: [n => `${n} reserves`, n => `Réserves, ${n.charAt(0).toLowerCase() + n.slice(1)}`], r_yr: [n => `${n} years of output`, n => `${n} ans de production`],
@@ -46,7 +51,7 @@ window.TEXT = {
   w_p: ['A percentage is the tonnes of the route divided by what the world produced in 2025. The sign ≈ marks an estimate.', 'Un pourcentage est le tonnage du trajet divisé par ce que le monde a produit en 2025. Le signe ≈ marque une estimation.'],
   n_pc: ['Percentages are shares of world output.', 'Les pourcentages sont des parts de la production mondiale.'],
   zin: ['Zoom in', 'Zoomer'], zout: ['Zoom out', 'Dézoomer'], zall: ['Whole world', 'Monde entier'], play: ['Move the ships', 'Faire avancer les navires'], pause: ['Stop the ships', 'Arrêter les navires'],
-  n_w: ['Width follows tonnage.', 'La largeur suit le tonnage.'], n_l: ['Dashes go by train, truck or barge.', 'Les tirets passent par train, camion ou barge.'], n_p: ['Hollow lines are pipelines.', 'Les lignes creuses sont des pipelines.'], n_pl: ['Dashes go by train, truck or barge and hollow lines are pipelines.', 'Les tirets passent par train, camion ou barge et les lignes creuses sont des pipelines.'],
+  n_w: ['Width follows the tonnes of the whole year.', 'La largeur suit les tonnes de toute l’année.'], c_w: ['Width follows tonnage.', 'La largeur suit le tonnage.'], a_year: ['a year', 'par an'], of_year: [p => `${p} of a year`, p => `${p} d’une année`], n_l: ['Dashes go by train, truck or barge.', 'Les tirets passent par train, camion ou barge.'], n_p: ['Hollow lines are pipelines.', 'Les lignes creuses sont des pipelines.'], n_pl: ['Dashes go by train, truck or barge and hollow lines are pipelines.', 'Les tirets passent par train, camion ou barge et les lignes creuses sont des pipelines.'],
   n_s: [n => `One ship drawn is about ${n === 1 ? 'one' : n} at sea, with at least one on each route.`, n => `Un navire dessiné vaut environ ${n === 1 ? 'un navire' : n} en mer, avec au moins un par trajet.`],
   notef: [n => `The ${n} largest sea routes of the atlas, counted in tonnes times distance. One colour per type of ship.`, n => `Les ${n} plus gros trajets maritimes de l’atlas, comptés en tonnes fois distance. Une couleur par type de navire.`],
   loading: ['Loading the map', 'Chargement de la carte'], fail: ['The map data did not load. Please reload the page.', 'Les données de la carte ne se sont pas chargées. Rechargez la page.'],
@@ -57,7 +62,7 @@ window.TEXT = {
   /* overview */
   perT: ['a tonne, 2025 average', 'la tonne, moyenne 2025'],
   h_day: [n => `About ${n} ships at sea on an average day`, n => `Environ ${n} navires en mer un jour moyen`],
-  p_day: ['Loaded ships on the routes of this map in 2025. This is an estimate from tonnage, cargo size and distance. Containers are not counted.', 'Navires chargés sur les trajets de cette carte en 2025. C’est une estimation à partir du tonnage, de la cargaison et de la distance. Les conteneurs ne sont pas comptés.'],
+  p_day: ['Loaded ships on the routes of this map in 2025. This is an estimate from tonnage, cargo size and distance. Containers are not counted. The list gives what they carry and its share of a year of world output.', 'Navires chargés sur les trajets de cette carte en 2025. C’est une estimation à partir du tonnage, de la cargaison et de la distance. Les conteneurs ne sont pas comptés. La liste donne ce qu’ils portent et sa part d’une année de production mondiale.'],
   h_top: ['Largest routes', 'Plus gros trajets'],
 
   /* route sheet */

@@ -11,16 +11,18 @@ h1,h2,h3{font-stretch:114%;font-weight:750;line-height:1.15;text-wrap:balance}
 p{text-wrap:pretty}h1{font-size:30px}h2{font-size:21px}h3{font-size:16.5px}
 a{color:inherit;text-underline-offset:3px}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:start}
 :focus-visible{outline:3px solid var(--ship);outline-offset:2px}
-small{font-size:13.5px}.soft{color:var(--soft)}.nowrap{white-space:nowrap}
+small{font-size:13.5px}.old{font-style:normal;white-space:nowrap;color:#8a4b00}.soft{color:var(--soft)}.nowrap{white-space:nowrap}
 b,strong{font-weight:700}
 
 /* the bar of the site, the same on every page */
 .site{display:flex;align-items:stretch;background:var(--ink);color:#fff;min-height:46px;padding-inline:20px 12px;gap:26px}
 .brand{align-self:center;font-stretch:112%;font-weight:750;font-size:16px;white-space:nowrap;text-decoration:none}
 .menu{display:flex;overflow-x:auto;scrollbar-width:none}
-.menu a{display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;color:#ced7de}
+.menu a{display:flex;flex:none;align-items:center;padding:0 14px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;color:#ced7de}
 .menu a:hover{background:#2a3844;color:#fff}.menu [aria-current]{color:#fff;box-shadow:inset 0 -4px 0 var(--warn)}
 .site :focus-visible{outline-color:#fff;outline-offset:-4px}
+.lang{display:flex;flex:none;align-self:center;margin-inline-start:auto;border:1px solid #4a5a67;border-radius:4px;overflow:hidden}
+.lang button{min-width:38px;height:30px;text-align:center;font-size:14px;font-weight:600;color:#ced7de}.lang [aria-pressed=true]{background:#fff;color:var(--ink)}
 
 main{max-width:1320px;margin:0 auto;padding:26px 28px 70px}
 .head{margin-bottom:20px}.head p{color:var(--soft);margin-top:5px;max-width:76ch}
@@ -122,8 +124,8 @@ a.fx:hover{text-decoration:underline}.fx.p{color:var(--tight);background:var(--t
 
 @media(max-width:1180px){.half{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}
-.sides{grid-template-columns:minmax(0,1fr)}.fleets{grid-template-columns:repeat(2,minmax(0,1fr))}.board .head2{display:none}.group.ships{display:block}.group.ships span+span{display:none}.market{scroll-margin-top:0}.market>button{grid-template-columns:minmax(0,1fr) auto 14px;padding:12px 18px 13px;gap:5px 10px}.market .st{text-align:end}.market .cell{grid-column:1/-1;padding:5px 10px;min-height:0}.cell>span{display:grid;grid-template-columns:62px minmax(0,1fr);align-items:baseline}.what,.bend .what{display:block;width:62px;color:var(--soft);font-size:13.5px}.bend{grid-column:1/-1;padding-inline-start:31px;gap:0}.bend svg{margin-inline-end:9px}.market>button>.arrow{grid-row:1;grid-column:3}}
-@media(max-width:900px){.site{padding:0;min-height:44px}.brand{display:none}.menu{flex:1}.menu a{padding:0 13px;min-height:44px}
+.sides{grid-template-columns:minmax(0,1fr)}.fleets{grid-template-columns:repeat(2,minmax(0,1fr))}.board .head2{display:none}.group.ships{display:block}.group.ships span+span{display:none}.market{scroll-margin-top:0}.market>button{grid-template-columns:minmax(0,1fr) auto 14px;padding:12px 18px 13px;gap:5px 10px}.market .st{text-align:end}.market .cell{grid-column:1/-1;padding:5px 10px;min-height:0}.cell>span{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:baseline}.what,.bend .what{display:block;width:72px;color:var(--soft);font-size:13.5px}.bend{grid-column:1/-1;padding-inline-start:31px;gap:0}.bend svg{margin-inline-end:9px}.market>button>.arrow{grid-row:1;grid-column:3}}
+@media(max-width:900px){.site{padding:0;min-height:44px}.brand{display:none}.menu{flex:1}.menu a{padding:0 13px;min-height:44px}.lang{margin-inline:6px 10px}
 main{padding:18px 16px 56px}h1{font-size:25px}
 .arb>button{grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:13px 16px}.arb .who{grid-column:1}.arb .state{grid-column:2;grid-row:1}.arb .bars{grid-column:1/-1}.arb .net{grid-column:1/-1;text-align:start;display:flex;gap:9px;align-items:baseline}.arb .net b{display:inline}
 .more{grid-template-columns:minmax(0,1fr);padding:2px 16px 16px}}

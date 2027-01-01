@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Commodity Arbitrage Monitor</title>
-<meta name="description" content="A world map of commodities. Mines, plants, reserves and trade routes for oil, gas, coal, steel, aluminium, copper, zinc, lead, nickel, cobalt, tin and lithium, with the news that moved them, open arbitrages, supply and demand and freight.">
+<meta name="description" content="A world map of commodities. Mines, plants, reserves and trade routes for oil, gas, coal, uranium, steel, aluminium, copper, zinc, lead, nickel, cobalt, tin, lithium and rare earths, with the news that moved them, open arbitrages, supply and demand and freight.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,15 +29,17 @@ ul{list-style:none;margin:0;padding:0}
 .site{grid-area:bar/1/auto/-1;display:flex;align-items:stretch;background:var(--ink);color:#fff;min-height:46px;padding-inline:20px 12px;gap:26px}
 .brand{align-self:center;font-stretch:112%;font-weight:750;font-size:16px;white-space:nowrap;text-decoration:none}
 .menu{display:flex;overflow-x:auto;scrollbar-width:none}
-.menu a{display:flex;align-items:center;padding:0 14px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;color:#ced7de}
+.menu a{display:flex;flex:none;align-items:center;padding:0 14px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;color:#ced7de}
 .menu a:hover{background:#2a3844;color:#fff}.menu [aria-current]{color:#fff;box-shadow:inset 0 -4px 0 var(--warn)}
 .site :focus-visible{outline-color:#fff;outline-offset:-4px}
+.site div.lang{align-self:center;margin-inline:auto 2px;background:none;border-color:#4a5a67}.site div.lang button{min-width:38px;height:30px;color:#ced7de}.site div.lang [aria-pressed=true]{background:#fff;color:var(--ink)}
 
 .top{grid-area:top/1/auto/-1;display:flex;align-items:center;gap:6px;background:var(--bar);min-height:46px;padding-inline:14px 12px;border-bottom:1px solid var(--line)}
-.fam{display:flex;align-items:center;white-space:nowrap}.fam+.fam{border-inline-start:1px solid #b4c0c7;padding-inline-start:12px;margin-inline-start:6px}
+.fam{display:flex;flex:none;align-items:center;white-space:nowrap}.fam+.fam{border-inline-start:1px solid #b4c0c7;padding-inline-start:12px;margin-inline-start:6px}
 .fam span{font-size:13px;color:var(--soft);padding-inline-end:6px}
 .fam button{padding:0 9px;height:32px;border-radius:4px;font-weight:600;font-size:14px;white-space:nowrap}.fam button:hover{background:#cdd7dd}.fam [aria-current=page]{background:var(--ink);color:#fff}
-#pick{display:none}
+#pick{display:none;flex:0 1 300px;height:36px;border-radius:4px;border:1px solid #b4c0c7;background:var(--bg);padding:0 10px;font-size:16px;font-weight:600}.close .fam button{padding:0 6px}.close .fam+.fam{padding-inline-start:7px;margin-inline-start:2px}
+.list .fam{display:none}.list #pick{display:block}
 header{grid-area:head/1/auto/-1;display:grid;grid-template-columns:minmax(250px,1.1fr) minmax(0,3fr);border-bottom:1px solid var(--line)}
 #stages{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 .name{padding:9px 14px 8px 20px;align-self:center}.name h1{font-size:20px}.name p{color:var(--soft);font-size:13.5px;line-height:1.3;margin-top:3px}
@@ -45,7 +47,7 @@ header{grid-area:head/1/auto/-1;display:grid;grid-template-columns:minmax(250px,
 .stage b{font-size:16.5px;font-stretch:112%;font-weight:750;line-height:1.25;flex:1 0 100%}.stage span{font-size:14px;line-height:1.3;text-wrap:balance}
 .stage .p{display:none}
 .stage[aria-pressed=false]{background:var(--bg);color:var(--soft);box-shadow:inset 0 5px 0 var(--c)}
-.tools{display:flex;gap:8px;align-items:center;margin-inline-start:auto;position:relative;flex:0 1 270px}
+.tools{display:flex;gap:8px;align-items:center;margin-inline-start:auto;position:relative;flex:0 1 270px;min-width:130px}
 #q{width:100%;min-width:90px;height:34px;border:1px solid #b4c0c7;border-radius:4px;background:var(--bg);padding:0 11px;font-size:15px}
 #q::placeholder{color:var(--soft)}
 .lang{display:flex;flex:none;background:var(--bg);border:1px solid #b4c0c7;border-radius:4px;overflow:hidden}
@@ -133,14 +135,15 @@ header{grid-area:head/1/auto/-1;display:grid;grid-template-columns:minmax(250px,
 .unit{color:var(--soft);font-size:14px;margin-top:2px}.part{margin-top:6px;font-size:16px}.part b{font-size:20px;font-stretch:112%}
 
 @media(max-width:1500px){.fam span{display:none}}
-@media(max-width:1280px){.fam{display:none}#pick{display:block;flex:0 1 300px;height:36px;border-radius:4px;border:1px solid #b4c0c7;background:var(--bg);padding:0 10px;font-size:16px;font-weight:600}}
+@media(max-width:1360px) and (min-width:901px){.tabs button{padding:0 5px;font-size:13.5px}}
 @media(max-width:1180px) and (min-width:901px){.tabs.six button{font-size:13.5px;padding:0 4px}header{grid-template-columns:minmax(200px,1fr) minmax(0,3fr)}.stage{padding:8px 12px}}
 @media(max-width:900px){
 html,body{height:auto}body{display:block}
-.site{padding:0;min-height:44px}.brand{display:none}.menu{flex:1}.menu a{padding:0 13px;min-height:44px}.top{flex-wrap:wrap;gap:8px;padding:8px 12px}#pick{flex:1 1 170px;height:42px}.tools{display:contents}.lang{order:1}.lang button{height:40px;min-width:40px}#q{order:2;height:40px;font-size:16px;flex:1 0 100%}#hits{top:100%;right:12px;left:12px;width:auto}.top{position:relative}
+.site{padding:0;min-height:44px}.brand{display:none}.menu{flex:1}.menu a{padding:0 13px;min-height:44px}.site div.lang{margin-inline:6px 10px}.top{flex-wrap:wrap;gap:8px;padding:8px 12px}.fam{display:none}#pick{display:block;flex:1 1 170px;height:42px}.tools{display:contents}.lang{order:1}.lang button{height:40px;min-width:40px}#q{order:2;height:40px;font-size:16px;flex:1 0 100%}#hits{top:100%;right:12px;left:12px;width:auto}.top{position:relative}
 header{grid-template-columns:minmax(0,1fr)}.name{padding:9px 16px 8px}.name h1{font-size:18px}.name p{display:none}.stage{padding:8px 12px}.stage b{font-size:15px}.stage span{font-size:13px}
 #map{height:clamp(360px,62vh,600px);touch-action:pan-y}#panel{border:0;border-top:1px solid var(--line);overflow:visible}.pad{padding:20px 16px 48px}.berth{margin-inline:-16px;padding-inline:16px}.note{max-width:62%}}
 @media(max-width:480px){.ratio{flex-wrap:wrap;height:auto}.ratio div{min-height:62px}#stages.four{grid-template-columns:1fr 1fr;grid-auto-flow:row}.stage{padding:9px 10px}.stage span+span,.stage.two span{display:none}.stage.two .p{display:inline}.seg span,.lim u,.note u{display:none}.lim input{width:clamp(70px,26vw,110px);margin:0 8px 0 10px}.lim output{min-width:4.2em;padding-inline-end:8px}.big strong{font-size:34px}}
+@media(max-width:380px){.tabs button{padding:0 5px;font-size:13.5px}}
 @media(max-width:360px){.stage{padding:9px 7px}.stage b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media(max-width:560px){.menu a{padding:0 11px;font-size:14.5px}}
@@ -149,9 +152,10 @@ header{grid-template-columns:minmax(0,1fr)}.name{padding:9px 16px 8px}.name h1{f
 <body>
 <nav class="site" aria-label="Site">
   <a class="brand" href="./">Commodity Arbitrage Monitor</a>
-  <div class="menu"><a href="./" aria-current="page">Map</a><a href="overview.html">Overview</a><a href="balance.html">Supply &amp; demand</a><a href="freight.html">Freight</a><a href="news.html">News</a></div>
+  <div class="menu"><a href="./" aria-current="page" data-fr="Carte">Map</a><a href="overview.html" data-fr="Vue d’ensemble">Overview</a><a href="balance.html" data-fr="Offre et demande">Supply &amp; demand</a><a href="freight.html" data-fr="Fret">Freight</a><a href="news.html" data-fr="Actualités">News</a></div>
+  <div class="lang" role="group" aria-label="Language"><button id="l-en" aria-pressed="true">EN</button><button id="l-fr" aria-pressed="false">FR</button></div>
 </nav>
-<nav class="top" id="top"><div id="fams" class="views"></div><div class="tools"><input id="q" type="search" autocomplete="off"><div class="lang" role="group" aria-label="Language"><button id="l-fr" aria-pressed="false">FR</button><button id="l-en" aria-pressed="true">EN</button></div><div id="hits"></div></div></nav>
+<nav class="top" id="top"><div id="fams" class="views"></div><div class="tools"><input id="q" type="search" autocomplete="off"><div id="hits"></div></div></nav>
 <header>
   <div class="name"><h1 id="h1">Commodity and freight atlas</h1><p id="sub"></p></div>
   <div id="stages"></div>
