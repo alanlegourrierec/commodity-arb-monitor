@@ -31,8 +31,8 @@ def test_a_fund_gives_each_contract_its_month_and_its_price():
     assert {k for k, _ in freight.fetch_fund("BDRY", get=fakes.funds)[1]} == {"cape", "pmx", "smx"}
 
 
-def test_the_site_shows_seven_rates_with_their_change(rates):
-    assert list(rates) == ["cape", "pmx", "smx", "td3c", "td20", "tc20", "fbx"]
+def test_the_site_shows_eight_rates_with_their_change(rates):
+    assert list(rates) == ["cape", "pmx", "smx", "td3c", "td20", "tc20", "fbx", "back"]
     cape = rates["cape"]
     assert (cape["v"], cape["m"], cape["d"]) == (35579.0, "2027-01", "2026-12-31") and len(cape["next"]) == 3
     assert cape["w"] is not None and cape["mo"] is not None           # the first run reads a week and a month back

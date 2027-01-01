@@ -27,12 +27,27 @@ def test_the_file_of_the_day_holds_every_number_of_the_pages(built):
     out, page = built
     today = json.loads((out / "today.json").read_text(encoding="utf-8"))
     assert today["day"] == "2026-12-31" and today["session"] == "2026-12-30"
-    assert set(today) == {"day", "built", "session", "board", "trades", "ceilings", "assumed", "rules", "freight", "straits", "balance", "news"}
-    assert len(today["trades"]) == 8 and len(today["freight"]["rates"]) == 7 and len(today["balance"]["markets"]) == 20
+    assert set(today) == {"day", "built", "session", "board", "trades", "ceilings", "paid", "assumed", "rules", "freight", "straits", "balance", "news", "gone"}
+    assert len(today["trades"]) == 8 and len(today["freight"]["rates"]) == 8 and len(today["balance"]["markets"]) == 20
     assert set(today["freight"]["funds"]) == {"BDRY", "BWET"} and today["straits"][0]["k"] == "hormuz"
     assert (out / "today.json").stat().st_size < 400_000
     ids = {m["id"] for m in today["balance"]["markets"]}
     assert {r["market"] for rows in today["board"].values() for r in rows} <= ids               # every price opens a market
+
+
+def test_what_a_person_should_read_again_is_listed(built):
+    out, page = built
+    seen = json.loads((out / "check.json").read_text(encoding="utf-8"))
+    assert {"old", "dead", "watch", "tested", "day", "french"} == set(seen) and seen["tested"] == 0                  # no site is asked in a test
+    facts = [f for m in page["balance"]["markets"] for rows in m["facts"].values() for f in rows]
+    assert sorted(f["old"] for f in facts if "old" in f) == sorted(r["days"] for r in seen["old"])
+
+
+def test_old_facts_and_dead_links_are_marked_on_the_page():
+    page = {"balance": {"markets": [{"id": "zinc", "facts": {"supply": [{"text": "a"}, {"text": "b"}]}}, {"id": "lead", "facts": {"supply": [{"text": "a"}]}}]}}
+    run.mark(page, dict(old=[dict(market="zinc", text="a", days=90)], dead=[dict(url="https://paper.example/1")]))
+    zinc, lead = (m["facts"]["supply"] for m in page["balance"]["markets"])
+    assert zinc == [{"text": "a", "old": 90}, {"text": "b"}] and lead == [{"text": "a"}] and page["gone"] == ["https://paper.example/1"]
 
 
 def test_a_day_without_prices_leaves_the_last_pages_online(tmp_path):

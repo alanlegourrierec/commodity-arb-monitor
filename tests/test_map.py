@@ -10,6 +10,7 @@ from run import WEB
 DATA = WEB / "data"
 read = lambda name: json.loads((DATA / name).read_text(encoding="utf-8"))
 CHAINS = [c for family in read("atlas.json")["fam"] for c in family["c"]]
+NOW = read("atlas.json")["now"]                    # the second map of a commodity, with the trades of this year
 BY_LAND = {"lnd", "pip"}
 
 
@@ -34,12 +35,12 @@ def on_earth(x, y):
     return -180 <= x <= 180 and -80 <= y <= 85
 
 
-def test_the_menu_has_every_family_and_cobalt():
-    assert len(CHAINS) == len(set(CHAINS)) == 13 and "cobalt" in CHAINS
-    assert {p.stem for p in DATA.glob("*.json")} == set(CHAINS) | {"atlas", "index", "market", "places", "reserves", "sites", "world"}
+def test_the_menu_has_every_chain():
+    assert len(CHAINS) == len(set(CHAINS)) == 15 and {"cobalt", "uranium", "rare"} <= set(CHAINS)
+    assert {p.stem for p in DATA.glob("*.json")} == set(CHAINS) | set(NOW.values()) | {"atlas", "index", "market", "places", "reserves", "sites", "world"}
 
 
-@pytest.mark.parametrize("chain", CHAINS)
+@pytest.mark.parametrize("chain", CHAINS + list(NOW.values()))
 def test_every_route_can_be_drawn(chain):
     data, market = read(f"{chain}.json"), read("market.json")
     stages, lanes = {s["k"] for s in data["page"]["st"]}, len(data["sea"]["c"])
@@ -54,7 +55,7 @@ def test_every_route_can_be_drawn(chain):
         assert "h" not in r or r["h"] in ("cape", "pmx", "smx", "hdy", "td3c", "td20", "tc20"), r["id"]
 
 
-@pytest.mark.parametrize("chain", CHAINS)
+@pytest.mark.parametrize("chain", CHAINS + list(NOW.values()))
 def test_the_events_have_a_source_and_a_place_that_exists(chain):
     data = read(f"{chain}.json")
     ids = {r["id"] for r in data["routes"]}
@@ -95,12 +96,26 @@ def test_no_trade_is_larger_than_what_the_world_makes(chain):
     assert shares and all(0 <= w < 0.8 for _, w in shares), max(shares, key=lambda x: x[1])
 
 
+@pytest.mark.parametrize("parent, chain", NOW.items())
+def test_a_second_map_sets_each_trade_beside_what_it_was(parent, chain):
+    data = read(f"{chain}.json")
+    assert data["page"]["of"] == parent and data["page"]["cmp"] and len({r["id"][3:] for r in data["routes"]}) == len(data["routes"])        # a trade has one colour
+    for r in data["routes"]:
+        kind = "s3" if r["now"] < 30 else "s2" if r["now"] >= r["was"] else "s1"
+        assert r["s"] == kind and r["kt"] == pytest.approx(r["was"] if kind == "s3" else r["now"], abs=.1) and max(r["was"], r["now"]) >= 200, r["id"]
+
+
+def test_no_function_of_the_map_hides_another():
+    names = re.findall(r"^(?:async )?function (\w+)", (WEB / "app.js").read_text(encoding="utf-8"), re.M)
+    assert len(names) == len(set(names))
+
+
 def test_the_search_finds_routes_that_exist():
     rows, known = read("index.json"), {(c, r["id"]) for c in CHAINS if c != "freight" for r in read(f"{c}.json")["routes"]}
     assert rows and {(r[0], r[1]) for r in rows} <= known
 
 
-@pytest.mark.parametrize("chain", CHAINS)
+@pytest.mark.parametrize("chain", CHAINS + list(NOW.values()))
 def test_the_map_keeps_to_plain_punctuation(chain):
     data = read(f"{chain}.json")
     texts = [t for part in (data["page"], data["news"]) for t in words(part)] + [t for r in data["routes"] for key in ("why", "note") if isinstance(r.get(key), list) for t in r[key]]
