@@ -23,14 +23,14 @@ QUAKES = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_month.ge
 ALERTS = "https://www.gdacs.org/xml/rss.xml"
 PEOPLE = "https://query.wikidata.org/sparql"
 ASK = """SELECT ?iso ?role ?p ?en ?fr ?start WHERE {
+  hint:Query hint:optimizer "None" .
   ?c wdt:P297 ?iso .
-  { ?c p:P6 ?s . ?s ps:P6 ?p . BIND("gov" AS ?role) } UNION { ?c p:P35 ?s . ?s ps:P35 ?p . BIND("state" AS ?role) }
-  ?s a wikibase:BestRank .
+  { ?c p:P6 ?s . ?s a wikibase:BestRank ; ps:P6 ?p . BIND("gov" AS ?role) } UNION { ?c p:P35 ?s . ?s a wikibase:BestRank ; ps:P35 ?p . BIND("state" AS ?role) }
   FILTER NOT EXISTS { ?s pq:P582 ?end }
   OPTIONAL { ?s pq:P580 ?start }
   OPTIONAL { ?p rdfs:label ?en . FILTER(LANG(?en) = "en") }
   OPTIONAL { ?p rdfs:label ?fr . FILTER(LANG(?fr) = "fr") }
-}"""
+}"""                        # the clauses run in this order, which takes two seconds. Left to itself the service needs more than a minute
 DAYS = 30                  # an alert stays on the map for a month
 MOST = 40                  # and only the strongest are kept
 NEW = 400                  # days during which a change of leader is told
@@ -66,7 +66,7 @@ def near(name):
     word = re.split(r"[ ’]", name)[0]                   # a common name is written small, Port Hedland is not one
     if word in ("le", "la", "l"):
         return f"du {name[3:]}" if word == "le" else f"de {name}"
-    if word in ("terminal", "mouillage", "champ", "port"):
+    if word in ("terminal", "mouillage", "champ", "port", "canal"):
         return f"du {name}"
     if word in ("île", "usine", "embouchure"):
         return f"de l’{name}"
@@ -97,7 +97,7 @@ def places(web):
     for chain, rows in book["sites"].items():
         for s in rows:
             stage = int((s["s"][-1] if s["k"] == "plant" else s["s"][0])[1]) - 1
-            out.append(dict(n=both(s["n"]), what=said(book["words"][s["nm"]]), c=s["c"], ch=chain, tok=TOKEN[chain][stage], at=[(s["x"], s["y"])], z=s["z"], mine=s["k"] in ("mine", "field")))
+            out.append(dict(n=both(s["n"]), what=said(book["words"][s["nm"]]), c=s["c"], ch=chain, tok=TOKEN[chain][stage], at=[(s["x"], s["y"])], z=s["z"], mine=s["k"] in ("mine", "field"), kind="site"))
     seen = {}
     for r in read("all.json")["routes"]:
         if r.get("land") or r.get("pn"):
@@ -107,14 +107,17 @@ def places(web):
                 key = (both(name)[0], round(x, 1), round(y, 1))
                 size = r.get("w") or 0
                 if key not in seen or seen[key]["z"] < size:
-                    seen[key] = dict(n=both(name), what=("a port", "un port"), c=country, ch=r["ch"], tok=TOKEN[r["ch"]][int(r["st"][1]) - 1], at=[(x, y)], z=size, mine=False)
+                    seen[key] = dict(n=both(name), what=("a port", "un port"), c=country, ch=r["ch"], tok=TOKEN[r["ch"]][int(r["st"][1]) - 1], at=[(x, y)], z=size, mine=False, kind="port")
     out += [dict(p, z=min(1, p["z"] * 20)) for p in seen.values() if p["z"] > .0005]
     for p in read("pipes.json"):
         points = []
         for (x1, y1), (x2, y2) in zip(p["l"], p["l"][1:]):
             n = max(1, round(km(x1, y1, x2, y2) / 30))
             points += [(x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n) for i in range(n + 1)]
-        out.append(dict(n=line(p["n"]), label=both(p["n"]), what=("", ""), c=p["c"][0], ch="oil", tok="oil", at=points, z=min(1, (p.get("q") or 200) / 2000), mine=False))
+        out.append(dict(n=line(p["n"]), label=both(p["n"]), what=("", ""), c=p["c"][0], ch="oil", tok="oil", at=points, z=min(1, (p.get("q") or 200) / 2000), mine=False, kind="pipe"))
+    gate = next((g for g in read("places.json")["g"] if g["k"] == "panama"), None)
+    if gate:
+        out.append(dict(n=("the Panama Canal", "canal de Panama"), label=("Panama Canal", "canal de Panama"), what=("which runs on fresh water", "qui vit d’eau douce"), c="PA", ch="freight", tok="freight", at=[(gate["x"], gate["y"])], z=1, mine=False, kind="canal"))
     return out
 
 
@@ -135,11 +138,11 @@ def others(rows):
     return f" {en[0].upper() + en[1:]} {'are' if len(names) > 1 else 'is'} also within reach.", f" {fr[0].upper() + fr[1:]} {'sont' if len(names) > 1 else 'est'} aussi à portée."
 
 
-def card(key, day, x, y, rows, title, text, source, big):
+def card(key, day, x, y, rows, title, text, source, big, why=("the damage is not known yet", "les dégâts ne sont pas encore connus")):
     """An event in the form that the map reads."""
     tokens = list(dict.fromkeys(p["tok"] for _, p in rows))[:3]
     return dict(id=key, d=day, t=title, x=text, p=[round(x, 2), round(y, 2)], at=list(rows[0][1].get("label") or rows[0][1]["n"]), c=rows[0][1]["c"], ch=list(dict.fromkeys(p["ch"] for _, p in rows if p["ch"]))[:4] if big else [],
-                push=[[t, "0", ["the damage is not known yet", "les dégâts ne sont pas encore connus"]] for t in tokens], src=[source])
+                push=[[t, "0", list(why)] for t in tokens], src=[source])
 
 
 def decimal(v, fr=False):
@@ -189,7 +192,7 @@ def storms(raw, book, today):
         wind = float(speed.get("value") or 0) if speed is not None else 0
         if kind not in KIND or level not in COLOUR or (today - day).days > DAYS or level == "Green" and not (kind == "TC" and wind >= STORM):
             continue
-        rows = around(x, y, ROUND[kind], book)
+        rows = [r for r in around(x, y, ROUND[kind], book) if kind != "DR" or r[1]["kind"] in ("site", "canal")]      # a drought stops a mine or the canal, not a seaport
         if not rows:
             continue
         d, site = rows[0]
@@ -200,7 +203,7 @@ def storms(raw, book, today):
         out.append(card(f"{kind.lower()}{text_of(item, 'gdacs:eventid')}", min(day, today).isoformat(), x, y, rows,
             [f"{en} near {site['n'][0]}", f"{fr} près {near(site['n'][1])}"],
             [f"The alert of GDACS is {COLOUR[level][0]}. Its centre was {max(1, round(d))} km from {site['n'][0]}{what[0]}.{gust[0]}{more[0]}", f"L’alerte de GDACS est {COLOUR[level][1]}. Son centre était à {max(1, round(d))} km {near(site['n'][1])}{what[1]}.{gust[1]}{more[1]}"],
-            ["GDACS", min(day, today).isoformat(), text_of(item, "link") or "https://www.gdacs.org"], level != "Green"))
+            ["GDACS", min(day, today).isoformat(), text_of(item, "link") or "https://www.gdacs.org"], level != "Green", *([("water may run short", "l’eau peut manquer")] if kind == "DR" else [])))
     return out
 
 
@@ -246,14 +249,14 @@ def update(path, web, today, get=requests.get):
             log.warning("%s was not read, %s", name, exc)
 
     def ask(url, **more):
-        r = get(url, timeout=45, headers=head, **more)
+        r = get(url, timeout=60, headers=head, **more)
         r.raise_for_status()
         return r
 
     if (rows := read("the earthquakes", lambda: quakes(ask(QUAKES).json(), book, today))) is not None:
         kept["quakes"] = rows[:MOST]
     if (rows := read("the alerts of GDACS", lambda: storms(ask(ALERTS).content, book, today))) is not None:
-        first = {r["id"]: r for r in kept.get("storms") or []}                  # a storm leaves the feed after a few days
+        first = {r["id"]: r for r in kept.get("storms") or [] if r["id"][:2] != "dr"}      # a storm leaves the feed after a few days, a drought stays in it
         kept["storms"] = sorted({**first, **{r["id"]: r for r in rows}}.values(), key=lambda r: r["d"], reverse=True)[:MOST]
     if now := read("the leaders", lambda: leaders(ask(PEOPLE, params=dict(query=ASK, format="json")).json())):
         kept["changes"] = changes(kept.get("leaders"), now, kept.get("changes") or [], today)
