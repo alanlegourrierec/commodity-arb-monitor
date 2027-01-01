@@ -3,8 +3,8 @@
     python run.py                       reads every source and writes site/
     python run.py --offline             the same with the files of tests/fixtures, no network needed
 
-The pages in web/ never change. Each run writes site/today.json, which holds every number of the day, and keeps in data/
-what the next run needs.
+The pages in web/ never change. Each run writes site/today.json, which holds every number of the day, site/fr.json, which
+holds its French, and site/check.json, the list of what a person should read again. It keeps in data/ what the next run needs.
 """
 
 import argparse
@@ -16,7 +16,7 @@ from pathlib import Path
 
 import requests
 
-from arb import balance, freight, news, ports, prices, stocks, trades
+from arb import balance, checks, customs, freight, french, news, ports, prices, stocks, trades
 
 ROOT = Path(__file__).parent
 DATA, WEB, OUT = ROOT / "data", ROOT / "web", ROOT / "site"
@@ -81,13 +81,15 @@ def build(today, out, scan=requests.post, funds=requests.get, feeds=requests.get
         straits_file, flows_file = ports.update_straits(data / "chokepoints.json", today, session), ports.update_flows(data / "port_flows.json", today, session)
         weeks, gas = stocks.update(data / "us_stocks.csv", data / "us_gas.json", session)
     straits, flows = ports.straits(straits_file), ports.flows(flows_file)
-    full, half = trades.evaluate(market, ships)
+    kept = customs.load(data / "paid.json") if offline else customs.update(data / "paid.json", today)
+    paid = {g: p for g in customs.GOODS if (p := customs.paid(kept, g, today))}
+    full, half = trades.evaluate(market, ships, paid)
     feed = news.load_feed(data / "news_feed.json") if offline else news.update_feed(data / "news_feed.json", today, feeds)
     sessions = [r["d"] for rows in board.values() for r in rows if r["d"]]
     page = dict(
         day=day, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), session=max(sorted(set(sessions)), key=sessions.count),
         board=board,
-        trades=trades.remember(data / "trades.csv", full, day), ceilings=half, assumed=[list(v) for v in trades.ASSUMED.values()], rules=[list(r) for r in trades.RULES],
+        trades=trades.remember(data / "trades.csv", full, day), ceilings=half, paid=paid, assumed=[list(v) for v in trades.ASSUMED.values()], rules=[list(r) for r in trades.RULES],
         freight=dict(d=max((r["d"] for r in rates.values()), default=None), rates=rates, voyages=voyages(ships, rates, board),
                      fuel={hub: dict(v=round(ships.fuel(hub, 15), 1), d=market.day("VLSFO_RDM" if hub == "rt" else "VLSFO_SG")) for hub in ("sg", "rt") if ships.fuel(hub, 15)},
                      funds=freight.with_last(freight.fetch_funds_history(history), data / "funds.json")),
@@ -95,11 +97,28 @@ def build(today, out, scan=requests.post, funds=requests.get, feeds=requests.get
         balance=balance.assemble(balance.load(data / "balance.json"), market, flows, weeks, gas, straits),
         news=news.assemble(news.load_events(data / "news.json"), feed, today),
     )
+    seen = checks.run(data.parent, today, ask=not offline)
+    mark(page, seen)
+    words, missing = french.of(page, json.loads((data / "fr.json").read_text(encoding="utf-8")) if (data / "fr.json").exists() else {})
+    if missing:
+        logging.warning("%d texts have no French yet and stay in English: %s", len(missing), missing[:5])
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(WEB, out)
-    (out / "today.json").write_text(json.dumps(page, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    for name, what in (("today", page), ("fr", words), ("check", dict(seen, day=day, french=missing))):
+        (out / f"{name}.json").write_text(json.dumps(what, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return page
+
+
+def mark(page, seen):
+    """Writes on each fact how old it is when it is old, and gives the list of the links that are dead."""
+    old = {(r["market"], r["text"]): r["days"] for r in seen["old"]}
+    for m in page["balance"]["markets"]:
+        for facts in m["facts"].values():
+            for f in facts:
+                if (m["id"], f["text"]) in old:
+                    f["old"] = old[m["id"], f["text"]]
+    page["gone"] = [r["url"] for r in seen["dead"]]
 
 
 def main():
