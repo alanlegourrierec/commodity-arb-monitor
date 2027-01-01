@@ -59,7 +59,7 @@ window.TEXT = {
   a_year: ['a year', 'par an'], of_year: [p => `${p} of a year`, p => `${p} d’une année`], 
   loading: ['Loading the map', 'Chargement de la carte'], fail: ['The map data did not load. Please reload the page.', 'Les données de la carte ne se sont pas chargées. Rechargez la page.'],
   only: [s => `Only ${s}. Show all`, s => `${s} seulement. Tout afficher`],
-  here: ['Passing here', 'Passent ici'], more: [n => `and ${n} more`, n => `et ${n} autres`],
+  here: ['Passing here', 'Passent ici'], more: [n => `and ${n} more`, n => `et ${n} autre${n > 1 ? 's' : ''}`],
   routesN: [n => `${n} route${n > 1 ? 's' : ''}`, n => `${n} trajet${n > 1 ? 's' : ''}`],
 
   /* overview */
