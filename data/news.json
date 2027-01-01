@@ -1,6 +1,39 @@
 {
- "written": "2026-12-31",
+ "written": "2027-01-01",
  "events": [
+  {
+   "id": "bauxite-quota",
+   "date": "2026-12-31",
+   "title": "Guinea puts its bauxite exports under a yearly quota",
+   "text": "A decree lets the mines minister set how much may leave each year. No figure is known yet. Guinea supplies almost four fifths of the bauxite that China imports.",
+   "source": "Guineenews, 1 Jan 2027",
+   "url": "https://guineenews.org/2027/01/01/guinee-les-exportations-de-bauxite-desormais-soumises-a-des-quotas-annuels-decret/",
+   "place": [
+    "Boké",
+    -14.3,
+    10.9
+   ],
+   "touches": "policy",
+   "same": [
+    "aluminium:guinea"
+   ],
+   "push": [
+    {
+     "market": "aluminium",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Less bauxite from Guinea would make alumina dearer."
+    },
+    {
+     "market": "dry-bulk",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "A low quota would take long trips away from Capesizes."
+    }
+   ]
+  },
   {
    "id": "iran-strikes",
    "date": "2026-12-31",
@@ -89,7 +122,7 @@
    "id": "redsea-ports",
    "date": "2026-12-30",
    "title": "The Houthis tell seven Saudi Red Sea ports to evacuate",
-   "text": "Jeddah, Yanbu and Jizan are on the list. Hours later a tanker was hit at the Aramco refinery in Jizan.",
+   "text": "Jeddah, Yanbu and Jazan are on the list. Hours later a tanker was hit at the Aramco refinery in Jazan.",
    "source": "Splash247, 30 Dec 2026",
    "url": "https://splash247.com/houthis-demand-evacuation-of-saudi-red-sea-ports/",
    "place": [
@@ -111,7 +144,7 @@
      "dir": "up",
      "kind": "indirect",
      "stage": "Logistics",
-     "why": "The refineries of Yanbu and Jizan ship their diesel from these ports."
+     "why": "The refineries of Yanbu ship their diesel from there, and the one of Jazan has been shut since July."
     },
     {
      "market": "aluminium",
@@ -140,7 +173,7 @@
    "id": "us-stocks",
    "date": "2026-12-30",
    "title": "US crude and diesel stocks rise more than expected",
-   "text": "In the week to 25 December crude stocks rose 5.0 Mbbl to 428.3 and distillates 4.4 Mbbl to 119.4. Gasoline fell 0.5 Mbbl when a rise was expected.",
+   "text": "In the week to 25 December crude stocks rose 5.0 mb to 428.3 and distillates 4.4 mb to 119.4. Gasoline fell 0.5 mb when a rise was expected.",
    "source": "EIA via BOE Report, 30 Dec 2026",
    "url": "https://boereport.com/2026/12/30/us-crude-stocks-and-distillate-inventories-rise-gasoline-inventories-fall-eia-says/",
    "push": [
@@ -149,7 +182,7 @@
      "dir": "down",
      "kind": "direct",
      "stage": "Stocks",
-     "why": "Analysts expected stocks to fall by 2.1 Mbbl."
+     "why": "Analysts expected stocks to fall by 2.1 mb."
     },
     {
      "market": "diesel",
@@ -163,7 +196,7 @@
      "dir": "up",
      "kind": "direct",
      "stage": "Stocks",
-     "why": "Analysts expected stocks to rise by 3.3 Mbbl."
+     "why": "Analysts expected stocks to rise by 3.3 mb."
     }
    ]
   },
@@ -270,7 +303,7 @@
   {
    "id": "gulf-exports",
    "date": "2026-12-30",
-   "title": "Middle East oil exports are at their highest of the war",
+   "title": "Kpler sees Middle East oil exports at their highest of the war",
    "text": "Kpler counted 23.8 mb/d of crude and fuel in December. Tankers now pass their cargo to other ships off Sohar and even off India, further from the attacks.",
    "source": "Bloomberg via gCaptain, 30 Dec 2026",
    "url": "https://gcaptain.com/vast-network-of-gulf-oil-transfers-shifts-to-evade-iran-attacks/",
@@ -334,7 +367,7 @@
    "id": "qatar-fleet",
    "date": "2026-12-29",
    "title": "A sixth Qatari LNG carrier is hit in the war",
-   "text": "The Bu Samra was struck in Hormuz on 28 December and no one was hurt. Six LNG carriers were hit in December, against four in the nine months before.",
+   "text": "The Bu Samra was struck in Hormuz on 28 December and no one was hurt. Six LNG carriers of all flags were hit in December, against four in the nine months before.",
    "source": "gCaptain, 29 Dec 2026",
    "url": "https://gcaptain.com/qatars-lng-fleet-comes-under-mounting-attack-as-hormuz-shipping-crisis-deepens/",
    "place": [
@@ -447,7 +480,7 @@
   {
    "id": "gulf-aluminium",
    "date": "2026-12-25",
-   "title": "Gulf smelters made 30% less aluminium this year",
+   "title": "Gulf smelters made 30% less aluminium in 2026",
    "text": "Their output was 3.93 Mt in eleven months. World output slipped 0.8% to 67.16 Mt.",
    "source": "IAI via AlCircle, 25 Dec 2026",
    "url": "https://www.alcircle.com/news/global-primary-aluminium-production-falls-0-81-per-cent-in-january-november-of-2026-as-gulf-and-african-output-declines-122522",
@@ -587,7 +620,7 @@
      "dir": "down",
      "kind": "direct",
      "stage": "Stocks",
-     "why": "India imports less when its own piles are full."
+     "why": "India needs fewer imports when its own mines refill the piles."
     },
     {
      "market": "dry-bulk",
@@ -601,7 +634,7 @@
   {
    "id": "china-steel-exports",
    "date": "2026-12-24",
-   "title": "China exports almost as much steel as last year",
+   "title": "China exported almost as much finished steel as in 2025",
    "text": "It sold 106.2 Mt of finished steel abroad in eleven months, down 1.4%. November alone was up 7.4%, to 10.72 Mt.",
    "source": "Chinese customs via GMK Center, 24 Dec 2026",
    "url": "https://gmk.center/en/news/cisa-forecasts-a-decline-in-china-s-steel-demand-over-the-next-decade/",
@@ -634,11 +667,11 @@
   },
   {
    "id": "lithium-zimbabwe",
-   "date": "2026-12-24",
-   "title": "Zimbabwe may delay its ban on lithium concentrate",
-   "text": "Only lithium sulphate may leave from 1 January, the cabinet said on 15 December. On the 24th the chamber of mines said that the government may wait and grant quotas.",
-   "source": "Reuters via CNBC Africa, 24 Dec 2026",
-   "url": "https://www.cnbcafrica.com/2026/zimbabwe-may-delay-lithium-concentrate-export-ban-grant-quotas",
+   "date": "2026-12-30",
+   "title": "Zimbabwe's lithium ban is set for 1 January",
+   "text": "Only lithium sulphate may leave from that day. Miners ask for nine more months, and the chamber of mines says that those who build a plant may still get quotas.",
+   "source": "The Rio Times, 30 Dec 2026",
+   "url": "https://www.riotimesonline.com/zimbabwe-lithium-export-ban-2027-processing/",
    "place": [
     "Zimbabwe mines",
     30.9,
@@ -651,18 +684,18 @@
    "push": [
     {
      "market": "lithium",
-     "dir": "down",
+     "dir": "up",
      "kind": "direct",
      "stage": "Policy",
-     "why": "If the ban waits, Zimbabwean ore keeps leaving for China."
+     "why": "China would have to buy this ore elsewhere."
     }
    ]
   },
   {
    "id": "iran-exports",
    "date": "2026-12-23",
-   "title": "Iran has shipped no crude since July",
-   "text": "Its exports averaged about 1.7 mb/d in 2025 and are close to zero under the US blockade. Tankers in the Gulf hold about 43 Mbbl.",
+   "title": "Iran has shipped almost no crude since July",
+   "text": "Its exports averaged about 1.7 mb/d in 2025 and are close to zero under the US blockade. Tankers in the Gulf hold about 43 mb.",
    "source": "New York Times via Hellenic Shipping News, 28 Dec 2026",
    "url": "https://www.hellenicshippingnews.com/iran-crude-exports-fall-near-zero-amid-us-naval-blockade/",
    "place": [
@@ -920,7 +953,7 @@
   {
    "id": "tanker-fleet",
    "date": "2026-12-18",
-   "title": "359 new tankers joined the fleet this year",
+   "title": "359 new tankers joined the fleet in 2026",
    "text": "That is the most since 2009. The order book is 24% of the fleet, and 45% for VLCCs.",
    "source": "Gibson, 18 Dec 2026",
    "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/",
@@ -937,7 +970,7 @@
      "dir": "down",
      "kind": "direct",
      "stage": "Supply",
-     "why": "123 MRs had been delivered this year by 18 December."
+     "why": "123 MRs had been delivered in 2026 by 18 December."
     }
    ]
   },
@@ -1000,7 +1033,7 @@
      "dir": "down",
      "kind": "indirect",
      "stage": "Refining",
-     "why": "Crude that is not refined at home is exported."
+     "why": "Part of the crude that is not refined at home is exported."
     },
     {
      "market": "tankers",
@@ -1060,7 +1093,7 @@
    "id": "simandou",
    "date": "2026-12-15",
    "title": "The Simandou mine ramps up faster than expected",
-   "text": "It should ship 28 to 31 Mt this year, against forecasts of 16 to 19. Ore in Singapore fell to 85.45 $/t on 14 December, a four-year low.",
+   "text": "It should have shipped 28 to 31 Mt in 2026, against earlier forecasts of 16 to 19. Ore in Singapore fell to 85.45 $/t on 14 December, a four-year low.",
    "source": "Reuters via Mining.com.au, 15 Dec 2026",
    "url": "https://www.mining.com.au/simandou-ramp-up-weighs-on-iron-ore-prices/",
    "place": [

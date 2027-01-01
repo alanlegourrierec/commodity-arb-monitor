@@ -1,5 +1,5 @@
 {
- "written": "2026-12-31",
+ "written": "2027-01-01",
  "markets": [
   {
    "id": "crude",
@@ -8,18 +8,18 @@
    "chain": "oil",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply fell in November as attacks cut output, mostly in the Gulf, then exports from the Middle East rose to their highest of the war in December. Stocks on land are being rebuilt and are still far below their level before the war.",
+   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply fell in November as attacks cut output, mostly in the Gulf. In December exports from the Middle East were the highest of the war on the count of Kpler. Stocks on land are being rebuilt and are still far below their level before the war.",
    "supply": [
     1,
     "World supply fell by 2.3 mb/d in November"
    ],
    "demand": [
     -1,
-    "Falls by 2.7 mb/d this year"
+    "Falls by 2.7 mb/d in 2026"
    ],
    "stocks": [
     1,
-    "419 Mbbl below the level before the war"
+    "419 mb below the level before the war"
    ],
    "curves": [
     "BRENT",
@@ -60,19 +60,19 @@
     ],
     "Demand": [
      {
-      "text": "World demand falls 2.7 mb/d this year. In 2027 the IEA sees 104.4 mb/d of demand against 106.9 of supply.",
+      "text": "The IEA puts the fall of world demand in 2026 at 2.7 mb/d. In 2027 it sees 104.4 mb/d of demand against 106.9 of supply.",
       "source": "IEA via Green Building Africa, 22 Dec 2026",
       "url": "https://www.greenbuildingafrica.co.za/oil-supply-slides-as-attacks-cloud-recovery-outlook-iea-reports/"
      }
     ],
     "Stocks": [
      {
-      "text": "Observed stocks fell 38 Mbbl in November. Oil on water lost 95 Mbbl while stocks on land gained 57 Mbbl, and they are still 419 Mbbl below pre-war.",
+      "text": "Observed stocks fell 38 mb in November. Oil on water lost 95 mb while stocks on land gained 57 mb, and they are still 419 mb below pre-war.",
       "source": "IEA via Green Building Africa, 22 Dec 2026",
       "url": "https://www.greenbuildingafrica.co.za/oil-supply-slides-as-attacks-cloud-recovery-outlook-iea-reports/"
      },
      {
-      "text": "Governments had released 349 Mbbl of reserves by mid November, with 71 Mbbl still to come by the end of February.",
+      "text": "Governments had released 349 mb of reserves by mid November, with 71 mb still to come by the end of February.",
       "source": "IEA via Energy News Beat, 14 Nov 2026",
       "url": "https://energynewsbeat.co/crude-oil/oil-swings-back-to-surplus-diesel-doesnt/"
      }
@@ -114,11 +114,11 @@
    ],
    "demand": [
     -1,
-    "Europe burns 5% less than last year"
+    "Europe burnt 5% less in 2026 than in 2025"
    ],
    "stocks": [
     1,
-    "Below last year in the US and in Europe"
+    "Lower than a year ago in the US and in Europe"
    ],
    "curves": [
     "GASOIL_ICE",
@@ -162,7 +162,7 @@
     ],
     "Stocks": [
      {
-      "text": "US distillate stocks rose 4.4 Mbbl to 119.4 Mbbl in the week to 25 December. That is 12.6 Mbbl more than four weeks earlier and 4.3 Mbbl less than a year earlier.",
+      "text": "US distillate stocks rose 4.4 mb to 119.4 mb in the week to 25 December. That is 12.6 mb more than four weeks earlier and 4.3 mb less than a year earlier.",
       "source": "EIA, 30 Dec 2026",
       "url": "https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm"
      },
@@ -203,11 +203,11 @@
    ],
    "demand": [
     -1,
-    "US demand is about 1% lower than last year"
+    "US demand is about 1% lower than a year ago"
    ],
    "stocks": [
     0,
-    "Rising since October, still under last year"
+    "Rising since October, still lower than a year ago"
    ],
    "curves": [
     "RBOB"
@@ -248,7 +248,7 @@
     ],
     "Stocks": [
      {
-      "text": "US gasoline stocks fell 0.5 Mbbl to 226.8 Mbbl in the week to 25 December. That is 7.9 Mbbl more than four weeks earlier and 3% less than a year earlier.",
+      "text": "US gasoline stocks fell 0.5 mb to 226.8 mb in the week to 25 December. That is 7.9 mb more than four weeks earlier and 3% less than a year earlier.",
       "source": "EIA, 30 Dec 2026",
       "url": "https://www.eia.gov/dnav/pet/pet_stoc_wstk_dcu_nus_w.htm"
      }
@@ -269,7 +269,7 @@
    ],
    "demand": [
     1,
-    "Europe is on course for a record in December"
+    "Europe was on course for a record in December"
    ],
    "stocks": [
     1,
@@ -307,12 +307,12 @@
     ],
     "Demand": [
      {
-      "text": "US LNG plants took 21.0 Bcf/d of gas on average in December so far, above November's record of 20.5.",
+      "text": "US LNG plants took 21.0 Bcf/d of gas on average in December up to the 24th, above November's record of 20.5.",
       "source": "NGI, 24 Dec 2026",
       "url": "https://naturalgasintel.com/news/us-lng-export-records-mount-as-global-supply-disruptions-drag-on/"
      },
      {
-      "text": "The EU and the UK are on course to import a record of almost 13 Mt of LNG in December, about 30% more than a year earlier.",
+      "text": "On 24 December the EU and the UK were on course to import a record of almost 13 Mt of LNG in the month, about 30% more than a year earlier.",
       "source": "Kpler via bne IntelliNews, 24 Dec 2026",
       "url": "https://www.intellinews.com/european-gas-falls-for-a-sixth-week-as-us-lng-pours-in-intellinews-lambda/"
      }
@@ -354,7 +354,7 @@
    "chain": "coal",
    "state": "Tight in Asia",
    "tone": "tight",
-   "read": "Indonesia ships about a tenth less than last year and China mines less. India has rebuilt its stocks and buys less, China too, while Korea buys more. The loss of LNG from Hormuz makes gas dear and lifts world coal use to a record.",
+   "read": "Indonesia shipped about a tenth less in 2026 than in 2025 and China mined less. India is rebuilding its stocks and bought less abroad, China too, while Korea bought more. The loss of LNG from Hormuz makes gas dear and lifts world coal use to a record.",
    "supply": [
     1,
     "Indonesia exports 11% less, China mines less"
@@ -389,7 +389,7 @@
       "url": "https://www.bloombergtechnoz.com/detail-news/131149/rkab-batu-bara-2027-dibatasi-ruang-ekspor-margin-tambang-susut/2"
      },
      {
-      "text": "The IEA expects Indonesian output to fall 9% this year, on lower quotas and on barges held back by low water.",
+      "text": "The IEA expects Indonesian output to have fallen 9% in 2026, on lower quotas and on barges held back by low water.",
       "source": "IEA, 17 Dec 2026",
       "url": "https://www.iea.org/reports/coal-2026/executive-summary"
      },
@@ -401,12 +401,12 @@
     ],
     "Demand": [
      {
-      "text": "The IEA expects India to import 158 Mt of thermal coal this year, 8 Mt less than last year, and China 293 Mt by sea, against 331. Imports of Korea should grow by 13%.",
+      "text": "The IEA expects India to have imported 158 Mt of thermal coal in 2026, 8 Mt less than in 2025, and China 293 Mt by sea, against 331. It sees the imports of Korea up by 13%.",
       "source": "IEA, 17 Dec 2026",
       "url": "https://www.iea.org/reports/coal-2026/trade"
      },
      {
-      "text": "South Korea imported 8.95 Mt of coal of all kinds in November, 7% less than a year earlier. Over the year so far it is ahead of 2025.",
+      "text": "South Korea imported 8.95 Mt of coal of all kinds in November, 7% less than a year earlier. Over eleven months it was ahead of 2025.",
       "source": "Mysteel, 24 Dec 2026",
       "url": "https://www.mysteel.net/news/5154732-south-koreas-nov-coal-imports-slide-yet-cumulative-inflows-outpace-last-yr"
      },
@@ -467,12 +467,12 @@
    "facts": {
     "Supply": [
      {
-      "text": "World shipments were 170.4 Mt in October, up 0.65% on the year. Australia shipped 95.9 Mt and Brazil 40.3 Mt.",
+      "text": "World shipments were 170.4 Mt in the five weeks counted as October, up 0.65% on the year. Australia shipped 95.9 Mt and Brazil 40.3 Mt.",
       "source": "SMM, 13 Nov 2026",
       "url": "https://news.metal.com/newscontent/K3474JV2GCUJIRVEAJC2ZHHP4KK56QNMWKDLGVY-smm-iron-ore-import-analysis-oct-imports-down-379-mom-turn-lower-yoy-nov-arrivals-recover-imports-may-rebound"
      },
      {
-      "text": "Simandou loaded a record 5.31 Mt in October and sent its first two cargoes to Europe in late November. Kpler expects 31.5 Mt from the mine this year and 72.6 Mt in 2027.",
+      "text": "Simandou loaded a record 5.31 Mt in October and sent its first two cargoes to Europe in late November. Kpler expected 31.5 Mt from the mine in 2026 and expects 72.6 Mt in 2027.",
       "source": "Kpler, 27 Nov 2026",
       "url": "https://www.kpler.com/blog/simandou-iron-ore-heads-to-europe-for-the-first-time"
      },
@@ -508,7 +508,7 @@
     ],
     "Watch": [
      {
-      "text": "The seaborne surplus is expected to almost double in 2027 to about 23 Mt. ING sees ore at 90 $/t on average, against about 98 this year.",
+      "text": "The seaborne surplus is expected to almost double in 2027 to about 23 Mt. ING sees ore at 90 $/t on average, against about 98 in 2026.",
       "source": "ING via Hellenic Shipping News, 21 Dec 2026",
       "url": "https://www.hellenicshippingnews.com/iron-ore-surplus-set-to-widen-in-2027/"
      }
@@ -576,7 +576,7 @@
     ],
     "Watch": [
      {
-      "text": "Mongolia stopped loading coal at Tsagaan Khad on 22 December to clear more than 1,000 trucks stranded before the Chinese border.",
+      "text": "Mongolia stopped loading coal at Tsagaan Khad on 22 December to clear more than 1,700 trucks stranded before the Chinese border.",
       "source": "Mysteel, 23 Dec 2026",
       "url": "https://www.mysteel.net/analysis/5154455-mongolias-tsagaan-khad-halts-coal-loading-as-trucks-are-stranded"
      }
@@ -612,7 +612,7 @@
       "url": "https://gmk.center/en/news/cisa-forecasts-a-decline-in-china-s-steel-demand-over-the-next-decade/"
      },
      {
-      "text": "US steel imports fell 3.4% in eleven months, and rolled products 6.1%. Finished imports hold 17% of the market so far this year.",
+      "text": "US steel imports fell 3.4% in eleven months, and rolled products 6.1%. Finished imports held 17% of the market over these months.",
       "source": "AISI via GMK Center, 23 Dec 2026",
       "url": "https://gmk.center/en/news/the-us-reduced-steel-imports-by-1-7-m-m-in-november/"
      }
@@ -667,7 +667,7 @@
    "chain": "alloys",
    "state": "Long",
    "tone": "long",
-   "read": "Southern Africa ships more chrome than ever, because its own smelters cannot pay for power. Stocks in China are high and starting to fall. Zimbabwe stops exports of concentrates too on 1 January.",
+   "read": "Southern Africa ships more chrome than ever, because the price of power has shut most of its own furnaces. Two South African plants have restarted since September on a cheaper contract. Stocks in China are high and starting to fall. Zimbabwe stops exports of concentrates too on 1 January.",
    "supply": [
     -1,
     "Record chrome shipments from southern Africa"
@@ -719,7 +719,7 @@
       "url": "https://news.metal.com/newscontent/NGUPRQDSD4KF5QYZJQVZ4TV5RZBWQAWLYDLR35Y-smm-chromium-flash-zimbabwe-chrome-producers-form-interim-committee-ahead-of-january-2027-export-ban"
      },
      {
-      "text": "Fewer than a dozen of the 66 ferrochrome smelters of South Africa were running in October, because power costs too much.",
+      "text": "Fewer than a dozen of the 66 ferrochrome furnaces of South Africa were running in October, because power cost too much.",
       "source": "Splash247, 11 Dec 2026",
       "url": "https://splash247.com/south-africas-smelter-crisis-fuels-record-chrome-ore-trades/"
      }
@@ -744,7 +744,7 @@
    ],
    "stocks": [
     -1,
-    "735,000 t in the US, twice the LME"
+    "735,000 t on COMEX, twice the LME"
    ],
    "curves": [
     "LME_COPPER",
@@ -758,7 +758,7 @@
       "url": "https://copper.com.au/news/mining/copper-weekly-brief-to-12-november-2026/"
      },
      {
-      "text": "Cochilco expects Chile's output to fall 8.4% this year to 4.94 Mt, the lowest in 23 years.",
+      "text": "Cochilco expects Chile's output to have fallen 8.4% in 2026 to 4.94 Mt, the lowest in 23 years.",
       "source": "ICA Australia, 19 Nov 2026",
       "url": "https://copper.com.au/news/mining/copper-weekly-brief-19-november-2026/"
      },
@@ -813,7 +813,7 @@
    "chain": "aluminium",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Gulf smelters are coming back, but a good part of their output is still missing. Premiums have dropped in the US and in Europe, and the squeeze on the LME is almost over.",
+   "read": "Gulf smelters are coming back and Al Taweelah runs in full again, while Bahrain and Qatar still make less. Guinea now puts its bauxite exports under a yearly quota. Premiums have dropped in the US and in Europe, and the squeeze on the LME is almost over.",
    "supply": [
     1,
     "Gulf smelters made 30% less in eleven months"
@@ -837,9 +837,9 @@
       "url": "https://www.alcircle.com/news/global-primary-aluminium-production-falls-0-81-per-cent-in-january-november-of-2026-as-gulf-and-african-output-declines-122522"
      },
      {
-      "text": "EGA expects full production at its Al Taweelah smelter in the first quarter of 2027.",
-      "source": "AlCircle, 16 Nov 2026",
-      "url": "https://alcircle.com/news/ega-allocates-400-million-to-restore-al-taweelah-smelter-production-121967"
+      "text": "EGA runs its Al Taweelah smelter in full again. The last cells restarted on 28 December, nine months after the Iranian strikes.",
+      "source": "Khaleej Times, 30 Dec 2026",
+      "url": "https://www.khaleejtimes.com/business/ega-restores-full-production-at-al-taweelah-ahead-of-schedule"
      },
      {
       "text": "Qatalum is back at 70% of capacity. Smelters outside China made 0.4% more aluminium in November than a year earlier.",
@@ -874,6 +874,13 @@
       "text": "The LME halved its cap on one-day backwardation to 0.25% of the cash price on 24 December. It was its fourth step in a month against the squeeze.",
       "source": "AlCircle, 25 Dec 2026",
       "url": "https://www.alcircle.com/news/lme-halves-aluminium-tom-next-backwardation-cap-to-0-25-on-dec-24-122516"
+     }
+    ],
+    "Watch": [
+     {
+      "text": "Guinea puts its bauxite exports under a yearly quota by a decree of 31 December. The mines minister will set the volume and no figure is known yet.",
+      "source": "Guineenews, 1 Jan 2027",
+      "url": "https://guineenews.org/2027/01/01/guinee-les-exportations-de-bauxite-desormais-soumises-a-des-quotas-annuels-decret/"
      }
     ]
    }
@@ -915,7 +922,7 @@
       "url": "https://www.fastmarkets.com/insights/teck-antamina-shifts-to-copper-only-ore-in-q2-cuts-zinc-output-by-62/"
      },
      {
-      "text": "Kipushi made a record 70,177 t of zinc in the second quarter and aims for 240,000 to 290,000 t this year.",
+      "text": "Kipushi made a record 70,177 t of zinc in the second quarter of 2026.",
       "source": "Fastmarkets, 13 Jul 2026",
       "url": "https://www.fastmarkets.com/insights/key-developments-zinc-concentrate-participants-are-watching-from-record-kipushi-output-to-korea-smelter-fire/"
      }
@@ -1088,7 +1095,7 @@
    "chain": "tin",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "Indonesia ships less and changes its export rules, and LME stocks are close to their lowest of the year. Even so the price ends the year a little under its level of last December, far from its peak of June.",
+   "read": "Indonesia ships less and changes its export rules, and LME stocks are close to their lowest of 2026. Even so the price ended 2026 a little under its level of December 2025, far from its peak of June.",
    "supply": [
     1,
     "Indonesia shipped 9% less in ten months"
@@ -1162,7 +1169,7 @@
    "chain": "lithium",
    "state": "Tight, easing",
    "tone": "tight",
-   "read": "The world used more lithium than it made in 2026, but forecasts turn to a surplus for 2027 and the price has more than halved since May. Closed Australian mines start again and China imports more ore than ever. Zimbabwe may delay the ban on concentrates due on 1 January.",
+   "read": "The world used more lithium than it made in 2026, but forecasts turn to a surplus for 2027 and the price has more than halved since May. Closed Australian mines start again and China imports more ore than ever. Zimbabwe bans the export of concentrates from 1 January, and some mines may still get quotas.",
    "supply": [
     -1,
     "Closed Australian mines start again"
@@ -1249,7 +1256,7 @@
    "read": "Rates are off their October record and still about ten times normal. War risk sets the price in the Gulf, while empty ships are plentiful in the East.",
    "supply": [
     -1,
-    "359 new tankers of all kinds this year"
+    "359 new tankers of all kinds in 2026"
    ],
    "demand": [
     1,
@@ -1280,14 +1287,14 @@
       "url": "https://www.thesignalgroup.com/weekly-market-monitor/weekly-tanker-market-monitor-weeks-49-51-2026"
      },
      {
-      "text": "The tanker orderbook is 24% of the fleet, and 45% for VLCCs. 359 tankers were delivered this year, the most since 2009.",
+      "text": "The tanker orderbook is 24% of the fleet, and 45% for VLCCs. 359 tankers were delivered in 2026, the most since 2009.",
       "source": "Gibson, 18 Dec 2026",
       "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/"
      }
     ],
     "Rates": [
      {
-      "text": "The Gulf to China route set 30 records this year and peaked above 1.4 M$ a day in early October. The US Gulf to China route passed 630,000 $ a day.",
+      "text": "The Gulf to China route set 30 records in 2026 and peaked above 1.4 M$ a day in early October. The US Gulf to China route passed 630,000 $ a day.",
       "source": "Gibson, 18 Dec 2026",
       "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/"
      },
@@ -1299,7 +1306,7 @@
     ],
     "Watch": [
      {
-      "text": "War risk cover for Hormuz has risen to about 7% of the value of the ship, from about 5% in recent weeks.",
+      "text": "War risk cover for Hormuz had risen to about 7% of the value of the ship by 21 December, from about 5% in the weeks before.",
       "source": "McGill and Partners via Insurance Journal, 21 Dec 2026",
       "url": "https://www.insurancejournal.com/news/international/2026/12/21/896623.htm"
      },
@@ -1318,14 +1325,14 @@
    "chain": "freight",
    "state": "Split",
    "tone": "mixed",
-   "read": "Rates are strong on the Atlantic, where MRs of the US Gulf earned more than 100,000 $ a day in mid December. Over the year the fleet has 14% less work, because the large LR2s lost the exports of the Gulf.",
+   "read": "Rates are strong on the Atlantic, where MRs of the US Gulf earned more than 100,000 $ a day in mid December. In 2026 the fleet had 14% less work, because the large LR2s lost the exports of the Gulf.",
    "supply": [
     1,
     "LR2s leave for crude, 145 still carry fuel"
    ],
    "demand": [
     -1,
-    "Tonne-miles are down 14% this year"
+    "Tonne-miles fell by 14% in 2026"
    ],
    "stocks": [
     -1,
@@ -1339,7 +1346,7 @@
       "url": "https://www.gibsons.co.uk/report/cracks-are-showing/"
      },
      {
-      "text": "Tonne-miles of clean products fell 14% this year. LR2s lost 40% and MRs gained 7%.",
+      "text": "Tonne-miles of clean products fell 14% in 2026. LR2s lost 40% and MRs gained 7%.",
       "source": "Gibson, 18 Dec 2026",
       "url": "https://www.gibsons.co.uk/report/rewriting-the-record-books/"
      },
@@ -1351,7 +1358,7 @@
     ],
     "Supply": [
      {
-      "text": "116 MRs and 73 LR2s had been delivered this year by 20 November. Another 163 MRs and 82 LR2s were then due by the end of 2027, 8% and 11% of their fleets.",
+      "text": "116 MRs and 73 LR2s had been delivered in 2026 by 20 November. Another 163 MRs and 82 LR2s were then due by the end of 2027, 8% and 11% of their fleets.",
       "source": "Gibson, 20 Nov 2026",
       "url": "https://www.gibsons.co.uk/report/cracks-are-showing/"
      },
@@ -1389,14 +1396,14 @@
    "chain": "freight",
    "state": "Long",
    "tone": "long",
-   "read": "There are too many LNG ships. A carrier on the Atlantic earns less than it costs to run even with record cargoes expected in Europe, because the voyages are short.",
+   "read": "There are too many LNG ships. A carrier on the Atlantic earns less than it costs to run even with record cargoes for Europe in December, because the voyages are short.",
    "supply": [
     -1,
-    "About 100 new ships this year"
+    "About 100 new ships in 2026"
    ],
    "demand": [
     -1,
-    "Record cargoes expected, but on short trips"
+    "Record cargoes for Europe, but on short trips"
    ],
    "stocks": [
     -1,
@@ -1405,7 +1412,7 @@
    "facts": {
     "Demand": [
      {
-      "text": "The EU and the UK are on course for a record of almost 13 Mt of LNG in December.",
+      "text": "On 24 December the EU and the UK were on course for a record of almost 13 Mt of LNG in the month.",
       "source": "Kpler via bne IntelliNews, 24 Dec 2026",
       "url": "https://www.intellinews.com/european-gas-falls-for-a-sixth-week-as-us-lng-pours-in-intellinews-lambda/"
      },
@@ -1417,7 +1424,7 @@
     ],
     "Supply": [
      {
-      "text": "55 carriers were delivered in the first seven months of 2026. Close to 100 are due this year and about 95 in 2027.",
+      "text": "55 carriers were delivered in the first seven months of 2026. Close to 100 were due in 2026 and about 95 are in 2027.",
       "source": "Ship Universe, 7 Oct 2026",
       "url": "https://www.shipuniverse.com/?p=22138"
      },
@@ -1455,7 +1462,7 @@
    "chain": "freight",
    "state": "Firm",
    "tone": "mixed",
-   "read": "Capesizes earn well on Pacific ore and longer hauls. From next year the fleet grows faster than the cargo.",
+   "read": "Capesizes earn well on Pacific ore and longer hauls. In 2027 the fleet should grow faster than the cargo.",
    "supply": [
     -1,
     "Few ships scrapped, more due in 2027"
@@ -1493,7 +1500,7 @@
       "url": "https://www.hellenicshippingnews.com/guinea-climbs-to-third-largest-iron-ore-exporter-as-shipments-surpass-5m-tonnes/"
      },
      {
-      "text": "Seaborne trade in thermal coal falls by 27 Mt this year to 1,025 Mt. Coking coal rises from 302 to 314 Mt.",
+      "text": "The IEA sees seaborne trade in thermal coal down by 27 Mt in 2026 to 1,025 Mt, and coking coal up from 302 to 314 Mt.",
       "source": "IEA via Safety4Sea, 22 Dec 2026",
       "url": "https://safety4sea.com/iea-hormuz-crisis-pushes-global-coal-demand-to-record-levels/"
      }
