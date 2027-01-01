@@ -8,15 +8,17 @@ holds its French, and site/check.json, the list of what a person should read aga
 """
 
 import argparse
+import hashlib
 import json
 import logging
+import re
 import shutil
 from datetime import datetime, timezone
 from pathlib import Path
 
 import requests
 
-from arb import balance, checks, customs, freight, french, news, ports, prices, stocks, trades
+from arb import alerts, balance, checks, customs, freight, french, news, ports, prices, stocks, trades
 
 ROOT = Path(__file__).parent
 DATA, WEB, OUT = ROOT / "data", ROOT / "web", ROOT / "site"
@@ -85,6 +87,7 @@ def build(today, out, scan=requests.post, funds=requests.get, feeds=requests.get
     paid = {g: p for g in customs.GOODS if (p := customs.paid(kept, g, today))}
     full, half = trades.evaluate(market, ships, paid)
     feed = news.load_feed(data / "news_feed.json") if offline else news.update_feed(data / "news_feed.json", today, feeds)
+    hazards, power = alerts.page(alerts.load(data / "alerts.json") if offline else alerts.update(data / "alerts.json", WEB / "data", today), WEB / "data", today)
     sessions = [r["d"] for rows in board.values() for r in rows if r["d"]]
     page = dict(
         day=day, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), session=max(sorted(set(sessions)), key=sessions.count),
@@ -100,14 +103,25 @@ def build(today, out, scan=requests.post, funds=requests.get, feeds=requests.get
     seen = checks.run(data.parent, today, ask=not offline)
     mark(page, seen)
     words, missing = french.of(page, json.loads((data / "fr.json").read_text(encoding="utf-8")) if (data / "fr.json").exists() else {})
+    page.update(hazards=hazards, power=power)                  # already in both languages
     if missing:
         logging.warning("%d texts have no French yet and stay in English: %s", len(missing), missing[:5])
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(WEB, out)
-    for name, what in (("today", page), ("fr", words), ("check", dict(seen, day=day, french=missing))):
+    stamp(out)
+    for name, what in (("today", page), ("fr", words), ("check", dict(seen, day=day, french=missing, leaders=power))):
         (out / f"{name}.json").write_text(json.dumps(what, ensure_ascii=False, separators=(",", ":"), allow_nan=False), encoding="utf-8")
     return page
+
+
+def stamp(out):
+    """Puts one version on the programs, the styles and the data of the map, so that a browser never mixes old ones with new ones."""
+    ours = sorted(p for p in out.rglob("*") if p.suffix in (".js", ".css", ".json"))
+    version = hashlib.sha1(b"".join(p.read_bytes() for p in ours)).hexdigest()[:8]
+    for path in out.glob("*.html"):
+        text = re.sub(r'((?:src|href)="[\w-]+\.(?:js|css))"', rf'\g<1>?v={version}"', path.read_text(encoding="utf-8"))
+        path.write_text(text.replace("<html ", f'<html data-v="{version}" ', 1), encoding="utf-8")
 
 
 def mark(page, seen):
