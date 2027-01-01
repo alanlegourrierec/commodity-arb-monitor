@@ -4,6 +4,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const T = window.TEXT, SHIP = window.SHIPS, FL = window.FLEET;
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+const visit = { get: k => { try { return sessionStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch { } } };      // kept until the tab is closed
 const host = /github\.io$/.test(location.hostname) || /\/atlas\//.test(location.pathname);       // inside the monitor, which is in English
 let lang = store.get('atlas-lang') || (!host && (navigator.language || 'en').toLowerCase().startsWith('fr') ? 'fr' : 'en');
 /* numbers never break away from their thousands or their unit */
@@ -76,7 +77,7 @@ const madeOf = (v, s) => { const u = CH.page.make.u?.[s]; return u ? num(v, v < 
 /* ---------- mines, plants and ports ---------- */
 const LAY = { mine: 'mine', field: 'mine', plant: 'plant', lng_out: 'port', lng_in: 'port', port: 'port' }, MARK = { mine: 'M6 1.2L11.2 10.4H.8z', plant: 'M1.6 1.6H10.4V10.4H1.6z', port: 'M6 1A5 5 0 1 0 6 11A5 5 0 1 0 6 1z' };
 const ICON = { ...MARK, route: 'M.8 9.6C3 1.4 6 11.4 11.2 2.4', news: 'M6 .6L11.4 6L6 11.4L.6 6z' };
-const lay = new Set((store.get('atlas-layers') ?? 'mine,plant,route,news').split(',').filter(k => ICON[k]));      // mines, plants, routes and news are on until they are switched off
+const lay = new Set((visit.get('atlas-layers') ?? 'mine,plant,port,route,news').split(',').filter(k => ICON[k]));      // everything is on at each visit, one click takes a layer away
 let SI = null, wait4 = null;                                                 // every site of the atlas, loaded the first time one is asked for
 const loadSites = () => wait4 ||= get('sites.json').then(d => { SI = d; dirty = true; }).catch(() => { wait4 = null; });
 const layers = () => (isF() || cmp() ? ['port'] : ['mine', 'plant', 'port'].filter(k => k !== 'plant' || CH.id !== 'gas' && CH.id !== 'coal')).concat(make ? 'route' : [], 'news'), layName = k => tr(T.places[CH.id]?.[k] || T.places[''][k]);
@@ -148,8 +149,8 @@ function size() {
 }
 function whole() { return { k: Math.max(W / 306, H / 235, 1.9), x: W < 620 ? 48 : 21, y: 13 }; }
 function clampView() { view.k = Math.max(kMin, Math.min(60, view.k)); while (view.x > 180) view.x -= 360; while (view.x < -180) view.x += 360; view.y = Math.max(-62, Math.min(92, view.y)); }
-let fly = null, ctl = [298, 60], foot = [348, 74];     // room taken by the switches at the top left and by the note at the bottom left
-const room = () => { const e = $('#sea'), n = $('#note'); ctl = [e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]; foot = [n.offsetLeft + n.offsetWidth + 6, H - n.offsetTop + 6]; };
+let fly = null, ctl = [298, 60], foot = [348, 74];     // room taken by the switches at the top left and by the legend at the bottom left
+const room = () => { const e = $('#sea'), n = $('#note'); ctl = [e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]; foot = n.hidden ? [0, 0] : [n.offsetLeft + n.offsetWidth + 6, H - n.offsetTop + 6]; };
 function go(v, ms = 650) {
   let dx = v.x - view.x; if (dx > 180) dx -= 360; if (dx < -180) dx += 360;
   if (reduce.matches || !ms) { Object.assign(view, v); clampView(); dirty = true; return; }
@@ -650,10 +651,11 @@ function limits() {
   x.max = a.length - 1; x.value = all ? a.length - 1 : i; const t = all ? tr(T.lim.every)(R.length) : tr(isF() ? T.lim.perF : cmp() ? T.c_per : T.lim.per)(lim); $('#l-out').innerHTML = all ? esc(t) : less(t); x.setAttribute('aria-valuetext', t);
 }
 function limit(n) { lim = n >= most() ? Infinity : n; store.set('atlas-lim', lim === Infinity ? 'all' : lim); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); }
+/* a short legend, only for the signs that the switches above the map do not already show */
+const LEG = { pipe: '<path d="M1 6H29" stroke-width="5"/><path d="M1 6H29" stroke="var(--land)" stroke-width="1.8"/>', land: '<path d="M1 6H29" stroke-width="3" stroke-dasharray="5 4"/>', in: '<circle cx="15" cy="6" r="3.4" stroke-width="3" fill="var(--bg)"/>', dep: '<path d="M15 1.6L20.4 10.4H9.6z" stroke-width="1.8" fill="var(--bg)"/>', was: '<path d="M1 6H29" stroke="#bd8878" stroke-width="8"/>' };
 function note() {
-  const n = perIcon(), pip = R.some(r => r.g === 'pip'), lnd = R.some(r => r.g === 'lnd'), dash = pip && lnd ? tr(T.n_pl) : pip ? tr(T.n_p) : lnd ? tr(T.n_l) : '', news = lay.has('news') && evs().some(e => e.p) ? tr(T.n_news) : '';
-  const l = making() ? [tr(CH.page.make.circle).replace(/\. .*$/, '.'), tr(T.n_res), lay.has('mine') && extra().length ? `<u>${tr(T.n_dep)}</u>` : '', news] : isF() ? [tr(T.notef)(R.filter(r => (!!ship || r.rk < lim)).length), news] : [tr(cmp() ? T.c_w : T.n_w), cmp() ? tr(T.c_pale) : lay.has('mine') || lay.has('plant') ? tr(T.n_big) : dash && `<u>${dash}</u>`, lay.has('port') ? `<u>${tr(T.n_hole)}</u>` : `<u>${tr(cmp() ? T.c_note : T.n_pc)}</u>`, news || `<u>${tr(T.n_s)(n)}</u>`];
-  $('#note').innerHTML = l.filter(Boolean).join(' ');
+  const drawn = R.filter(shown), k = [cmp() && 'was', !making() && drawn.some(r => r.g === 'pip') && 'pipe', !making() && drawn.some(r => r.g === 'lnd') && 'land', !making() && lay.has('port') && 'in', making() && lay.has('mine') && extra().length && 'dep'].filter(Boolean);
+  $('#note').hidden = !k.length; $('#note').innerHTML = k.map(x => `<span><svg viewBox="0 0 30 12" aria-hidden="true">${LEG[x]}</svg>${tr(T.leg[x])}</span>`).join('');
 }
 function fleet() {
   const el = $('#fleet'), G = groups(), w = el.clientWidth, thin = f => f.id === 'lnd' || f.id === 'pip', L = f => thin(f) ? 149 : SHIP[f.id].L + 8, min = f => ({ ppmx: 94, box: 112, lnd: 92, cst: 80, ror: 62, afra: 92, ctk: 92, lng: 88, pip: 80 })[f.id] || 80, wd = (f, k) => Math.max(min(f), L(f) * k) + 14, T1 = k => sum(G.map(f => wd(f, k)));
@@ -666,7 +668,7 @@ function setShip(id) { ship = ship === id ? null : id; sel = null; hist = []; if
 $('#fleet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setShip(b.dataset.f); });
 $('#stages').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const s = b.dataset.s; on[s] = !on[s]; if (!ST.some(k => on[k])) ST.forEach(k => on[k] = true); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); $('#s-' + s).focus(); });
 $('#l-main').onclick = () => limit(MAIN); $('#l-all').onclick = () => limit(Infinity); $('#l-n').addEventListener('input', e => limit(steps()[+e.target.value]));
-$('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.year) location.hash = b.dataset.year; else if (b.dataset.make) show(b.dataset.make === '1'); else if (b.dataset.lay) { const k = b.dataset.lay; lay.has(k) ? lay.delete(k) : lay.add(k); store.set('atlas-layers', [...lay].join(',')); loadSites(); heads(); dirty = true; $(`#views [data-lay=${k}]`).focus(); } else setShip(ship); });
+$('#views').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.year) location.hash = b.dataset.year; else if (b.dataset.make) show(b.dataset.make === '1'); else if (b.dataset.lay) { const k = b.dataset.lay; lay.has(k) ? lay.delete(k) : lay.add(k); visit.set('atlas-layers', [...lay].join(',')); loadSites(); heads(); dirty = true; $(`#views [data-lay=${k}]`).focus(); } else setShip(ship); });
 function show(m) { make = m && MADE.length > 0; tab = 'home'; if (make) loadRes(); if (sel || ship) { sel = ship = null; hist = []; weigh(); fleet(); go(whole()); } heads(); render(true); address(); }
 $('#z-in').onclick = () => zoom(1.5); $('#z-out').onclick = () => zoom(1 / 1.5); $('#z-all').onclick = () => { if (sel) { sel = null; hist = []; render(true); address(); } go(whole()); };
 $('#z-play').onclick = () => { playing = !playing; heads(); };
@@ -749,7 +751,6 @@ async function use(id, quiet) {
     new ResizeObserver(() => { const w0 = W, whole0 = Math.abs(view.k - whole().k) < .02; size(); if (whole0 || !w0) Object.assign(view, whole()); clampView(); fleet(); room(); drawBase(); drawTop(); }).observe(box);
     addEventListener('hashchange', () => { if (location.hash.slice(1) !== here) fromHash(); });
     document.fonts?.ready.then(() => { dirty = true; room(); });
-    let kn = 0; setInterval(() => { if (CH && perIcon() !== kn) { kn = perIcon(); note(); room(); dirty = true; } }, 400);
   } catch (e) { console.error(e); const w = $('#wait'); if (w) w.textContent = tr(T.fail); }
 })();
 }

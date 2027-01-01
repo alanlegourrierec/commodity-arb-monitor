@@ -69,8 +69,8 @@ header{grid-area:head/1/auto/-1;display:grid;grid-template-columns:minmax(250px,
 .places span{padding-inline-end:11px}.places button{display:flex;align-items:center;gap:6px;white-space:nowrap}.places svg{width:11px;height:11px;fill:currentColor;flex:none}.places .i-route{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}.places .i-news{stroke:#14181b;stroke-width:.8;fill:var(--warn);width:13px;height:13px}.places button+button{border-inline-start:1px solid var(--line)}
 .views{display:contents}.lim button{white-space:nowrap}.lim u{text-decoration:none}.lim input{width:120px;margin:0 6px 0 14px;accent-color:var(--ink);cursor:pointer}.lim output{align-self:center;color:var(--soft);padding-inline-end:12px;min-width:7.4em;white-space:nowrap;font-variant-numeric:tabular-nums}
 .chip{background:var(--ink);color:var(--bg);border-radius:4px;padding:0 14px;min-height:42px;font-size:14px;font-weight:600}
-.note{position:absolute;left:12px;bottom:12px;font-size:13px;line-height:1.35;color:var(--ink);max-width:min(430px,46%);background:color-mix(in srgb,var(--bg) 84%,transparent);padding:5px 9px;border-radius:4px;pointer-events:none}
-.note u{text-decoration:none}
+.note{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:1px 14px;max-width:min(560px,58%);font-size:12.5px;line-height:1.5;color:var(--ink);background:color-mix(in srgb,var(--bg) 84%,transparent);padding:3px 9px;border-radius:4px;pointer-events:none}
+.note span{display:flex;align-items:center;gap:6px;white-space:nowrap}.note svg{width:26px;height:11px;flex:none;fill:none;stroke:currentColor}
 #tip{position:absolute;z-index:5;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:320px;display:none}
 #tip p+p{margin-top:7px}#tip .res{border-top:1px solid var(--line);margin:7px 0 3px;padding-top:6px}#tip .res b{display:block}#tip div u{text-decoration:none;color:var(--soft);min-width:2.7em;text-align:end}#tip small{color:var(--soft);font-size:13px}
 #tip b{display:block;font-size:15px}#tip strong{font-size:15px}#tip div{display:flex;gap:8px;align-items:baseline}#tip i{flex:none;width:14px;height:4px;border-radius:2px;background:var(--c);align-self:center}#tip em{margin-inline-start:auto;font-style:normal;font-weight:700;white-space:nowrap}
@@ -141,8 +141,8 @@ header{grid-area:head/1/auto/-1;display:grid;grid-template-columns:minmax(250px,
 html,body{height:auto}body{display:block}
 .site{padding:0;min-height:44px}.brand{display:none}.menu{flex:1}.menu a{padding:0 13px;min-height:44px}.site div.lang{margin-inline:6px 10px}.top{flex-wrap:wrap;gap:8px;padding:8px 12px}.fam{display:none}#pick{display:block;flex:1 1 170px;height:42px}.tools{display:contents}.lang{order:1}.lang button{height:40px;min-width:40px}#q{order:2;height:40px;font-size:16px;flex:1 0 100%}#hits{top:100%;right:12px;left:12px;width:auto}.top{position:relative}
 header{grid-template-columns:minmax(0,1fr)}.name{padding:9px 16px 8px}.name h1{font-size:18px}.name p{display:none}.stage{padding:8px 12px}.stage b{font-size:15px}.stage span{font-size:13px}
-#map{height:clamp(360px,62vh,600px);touch-action:pan-y}#panel{border:0;border-top:1px solid var(--line);overflow:visible}.pad{padding:20px 16px 48px}.berth{margin-inline:-16px;padding-inline:16px}.note{max-width:62%}}
-@media(max-width:480px){.ratio{flex-wrap:wrap;height:auto}.ratio div{min-height:62px}#stages.four{grid-template-columns:1fr 1fr;grid-auto-flow:row}.stage{padding:9px 10px}.stage span+span,.stage.two span{display:none}.stage.two .p{display:inline}.seg span,.lim u,.note u{display:none}.lim input{width:clamp(70px,26vw,110px);margin:0 8px 0 10px}.lim output{min-width:4.2em;padding-inline-end:8px}.big strong{font-size:34px}}
+#map{height:clamp(360px,62vh,600px);touch-action:pan-y}#panel{border:0;border-top:1px solid var(--line);overflow:visible}.pad{padding:20px 16px 48px}.berth{margin-inline:-16px;padding-inline:16px}.note{max-width:calc(100% - 76px)}}
+@media(max-width:480px){.ratio{flex-wrap:wrap;height:auto}.ratio div{min-height:62px}#stages.four{grid-template-columns:1fr 1fr;grid-auto-flow:row}.stage{padding:9px 10px}.stage span+span,.stage.two span{display:none}.stage.two .p{display:inline}.seg span,.lim u{display:none}.lim input{width:clamp(70px,26vw,110px);margin:0 8px 0 10px}.lim output{min-width:4.2em;padding-inline-end:8px}.big strong{font-size:34px}}
 @media(max-width:380px){.tabs button{padding:0 5px;font-size:13.5px}}
 @media(max-width:360px){.stage{padding:9px 7px}.stage b{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -165,7 +165,7 @@ header{grid-template-columns:minmax(0,1fr)}.name{padding:9px 16px 8px}.name h1{f
   <canvas id="mid" aria-hidden="true"></canvas>
   <canvas id="words" aria-hidden="true"></canvas>
   <div class="sea" id="sea"><div class="views" id="views"></div><div class="seg lim" id="lim" role="group"><button id="l-main"></button><button id="l-all"></button><input id="l-n" type="range" min="0" max="10" step="1"><output id="l-out" for="l-n"></output></div></div>
-  <p class="note" id="note"></p>
+  <div class="note" id="note" role="note"></div>
   <div class="ctl">
     <button id="z-play"></button>
     <button id="z-in"><svg viewBox="0 0 20 20"><path d="M10 4v12M4 10h12"/></svg></button>
