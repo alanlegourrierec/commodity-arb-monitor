@@ -81,6 +81,14 @@ def test_a_cyclone_near_port_hedland(book):
     assert alerts.storms(rss("TC", "Red", 118.6, -19.6, day="not a date"), book, DAY) == []
 
 
+def test_a_drought_is_told_for_the_canal_and_the_mines_but_not_for_a_seaport(book):
+    r = alerts.storms(rss("DR", "Orange", -79.55, 9.16, name=""), book, DAY)[0]
+    assert r["t"] == ["Drought near the Panama Canal", "Sécheresse près du canal de Panama"] and r["c"] == "PA" and r["ch"][0] == "freight"
+    assert "which runs on fresh water" in r["x"][0] and "du canal de Panama, qui vit d’eau douce" in r["x"][1] and r["push"][0][2] == ["water may run short", "l’eau peut manquer"]
+    ports = [p for p in book if p["kind"] == "port" and not alerts.around(*p["at"][0], 200, [q for q in book if q["kind"] in ("site", "canal")])]
+    assert ports and alerts.storms(rss("DR", "Orange", *ports[0]["at"][0], name=""), book, DAY) == []
+
+
 def test_french_names_take_the_right_little_word():
     assert [alerts.near(n) for n in ("Escondida", "Kiruna", "mouillage de Taboneo", "île de Das", "baie de Saldanha", "El Teniente", "Habshan", "Port Hedland", "l’oléoduc Kirkouk à Ceyhan", "le réseau de la Baltique")] == [
         "d’Escondida", "de Kiruna", "du mouillage de Taboneo", "de l’île de Das", "de la baie de Saldanha", "d’El Teniente", "de Habshan", "de Port Hedland", "de l’oléoduc Kirkouk à Ceyhan", "du réseau de la Baltique"]
