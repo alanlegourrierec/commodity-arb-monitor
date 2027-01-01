@@ -1,6 +1,26 @@
 {
  "bad": {
+  "https://bayan-resources.dev.webarq.net/balikpapan-coal-terminal": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
   "https://dti.gov.ph/archives/regional-archives/region-4a-news-regional-archives/japan-firm-8th-plant-laguna": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
+  "https://fr.sjport.com/s/Saint-John-Port-Authority-Practices-and-Procedures-2017.pdf": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
+  "https://hafen-hamburg.de/en/special/fairway-adjustment/": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
+  "https://index.repsol.com/content/dam/repsol-corporate/es/conocenos/documentos-conocenos/repsol-terminal-tanker-info-cartagena-01.pdf": {
    "last": "2027-01-01",
    "nights": 1,
    "since": "2027-01-01"
@@ -16,6 +36,16 @@
    "since": "2027-01-01"
   },
   "https://news.metal.com/newscontent/5EC6T2SF6FHRD2EA6VD3X7Q3XF6BZWYBNG6MGJI-smelter-losses-on-production-widen-november-china-imported-zinc-concentrates-volume-below-expectations-smm-analysis": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
+  "https://ofac.treasury.gov/media/937416/download": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
+  "https://saladeimprensa.vale.com/in/japan": {
    "last": "2027-01-01",
    "nights": 1,
    "since": "2027-01-01"
@@ -36,6 +66,11 @@
    "since": "2027-01-01"
   },
   "https://www.industryabout.com/country-territories-3/2091-quebec/aluminium-industry/32035-alouette-sept-iles-aluminium-smelter": {
+   "last": "2027-01-01",
+   "nights": 1,
+   "since": "2027-01-01"
+  },
+  "https://www.kpler.com/pt/blog/iran-appears-to-ready-itself-to-test-the-blockade-with-small-tankers-but-no-sign-of-a-breakout-yet": {
    "last": "2027-01-01",
    "nights": 1,
    "since": "2027-01-01"

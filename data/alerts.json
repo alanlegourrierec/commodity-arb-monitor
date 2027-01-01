@@ -1,0 +1,234 @@
+{
+"quakes": [
+{
+"at": [
+"Cauchari-Olaroz",
+"Cauchari-Olaroz"
+],
+"c": "AR",
+"ch": [
+"lithium"
+],
+"d": "2026-12-30",
+"id": "us7000u9d2",
+"p": [
+-66.74,
+-23.98
+],
+"push": [
+[
+"lithium",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+]
+],
+"src": [
+[
+"USGS",
+"2026-12-30",
+"https://earthquake.usgs.gov/earthquakes/eventpage/us7000u9d2"
+]
+],
+"t": [
+"Earthquake of magnitude 6.0 near Cauchari-Olaroz",
+"Séisme de magnitude 6,0 près de Cauchari-Olaroz"
+],
+"x": [
+"The centre was 21 km from Cauchari-Olaroz, a lithium brine, and 187 km deep. Olaroz is also within reach. The USGS expects little or no damage.",
+"Le centre était à 21 km de Cauchari-Olaroz, saumure de lithium, et à 187 km de profondeur. Olaroz est aussi à portée. L’USGS attend peu ou pas de dégâts."
+]
+},
+{
+"at": [
+"Coral South",
+"Coral South"
+],
+"c": "MZ",
+"ch": [],
+"d": "2026-12-12",
+"id": "us7000u5u9",
+"p": [
+41.38,
+-10.84
+],
+"push": [
+[
+"lng",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+]
+],
+"src": [
+[
+"USGS",
+"2026-12-12",
+"https://earthquake.usgs.gov/earthquakes/eventpage/us7000u5u9"
+]
+],
+"t": [
+"Earthquake of magnitude 5.2 near Coral South",
+"Séisme de magnitude 5,2 près de Coral South"
+],
+"x": [
+"The centre was 50 km from Coral South, an LNG export plant, and 10 km deep. No estimate of the damage was published.",
+"Le centre était à 50 km de Coral South, usine d’exportation de GNL, et à 10 km de profondeur. Aucune estimation des dégâts n’a été publiée."
+]
+},
+{
+"at": [
+"Trans Alaska Pipeline",
+"Oléoduc trans-Alaska"
+],
+"c": "US",
+"ch": [],
+"d": "2026-12-11",
+"id": "aka2026yltogv",
+"p": [
+-149.4,
+65.23
+],
+"push": [
+[
+"oil",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+]
+],
+"src": [
+[
+"USGS",
+"2026-12-11",
+"https://earthquake.usgs.gov/earthquakes/eventpage/aka2026yltogv"
+]
+],
+"t": [
+"Earthquake of magnitude 5.2 near the Trans Alaska Pipeline",
+"Séisme de magnitude 5,2 près de l’oléoduc trans-Alaska"
+],
+"x": [
+"The centre was 38 km from the Trans Alaska Pipeline and 5 km deep. The USGS expects little or no damage.",
+"Le centre était à 38 km de l’oléoduc trans-Alaska et à 5 km de profondeur. L’USGS attend peu ou pas de dégâts."
+]
+}
+],
+"storms": [
+{
+"at": [
+"Puerto Barrios",
+"Puerto Barrios"
+],
+"c": "GT",
+"ch": [
+"gas",
+"nickel",
+"oil"
+],
+"d": "2026-12-30",
+"id": "dr1027449",
+"p": [
+-88.56,
+14.4
+],
+"push": [
+[
+"lpg",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+],
+[
+"nickel",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+],
+[
+"fuels",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+]
+],
+"src": [
+[
+"GDACS",
+"2026-12-30",
+"http://www.gdacs.org/report.aspx?eventtype=DR&eventid=1027449"
+]
+],
+"t": [
+"Drought near Puerto Barrios",
+"Sécheresse près de Puerto Barrios"
+],
+"x": [
+"The alert of GDACS is orange. Its centre was 153 km from Puerto Barrios, a port. Santo Tomás de Castilla and Acajutla are also within reach.",
+"L’alerte de GDACS est orange. Son centre était à 153 km de Puerto Barrios, un port. Santo Tomás de Castilla et Acajutla sont aussi à portée."
+]
+},
+{
+"at": [
+"Bahía Las Minas, Colón",
+"Bahía Las Minas, Colón"
+],
+"c": "PA",
+"ch": [
+"oil",
+"copper"
+],
+"d": "2026-12-30",
+"id": "dr1023877",
+"p": [
+-79.55,
+9.16
+],
+"push": [
+[
+"fuels",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+],
+[
+"copper",
+"0",
+[
+"the damage is not known yet",
+"les dégâts ne sont pas encore connus"
+]
+]
+],
+"src": [
+[
+"GDACS",
+"2026-12-30",
+"http://www.gdacs.org/report.aspx?eventtype=DR&eventid=1023877"
+]
+],
+"t": [
+"Drought near Bahía Las Minas, Colón",
+"Sécheresse près de Bahía Las Minas, Colón"
+],
+"x": [
+"The alert of GDACS is orange. Its centre was 38 km from Bahía Las Minas, Colón, a port. Cobre Panamá is also within reach.",
+"L’alerte de GDACS est orange. Son centre était à 38 km de Bahía Las Minas, Colón, un port. Cobre Panamá est aussi à portée."
+]
+}
+]
+}
