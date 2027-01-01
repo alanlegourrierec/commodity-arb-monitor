@@ -1,4 +1,3095 @@
 {
+"changes": [],
+"leaders": {
+"AD": {
+"gov": [
+"Q21001195",
+"Xavier Espot Zamora",
+"Xavier Espot Zamora",
+"2019-05-16"
+],
+"state": [
+"Q93244592",
+"Josep-Lluís Serrano Pentinat",
+"Josep-Lluís Serrano Pentinat",
+"2025-01-01"
+]
+},
+"AE": {
+"gov": [
+"Q57655",
+"Mohammed bin Rashid Al Maktoum",
+"Mohammed ben Rachid Al Maktoum",
+""
+],
+"state": [
+"Q1951896",
+"Mohammed Bin Zayed Al Nahyan",
+"Mohammed ben Zayed Al Nahyane",
+"2022-05-14"
+]
+},
+"AF": {
+"gov": [
+"Q108444479",
+"Mohammad Hasan Akhund",
+"Mohammad Hassan Akhund",
+"2023-07-17"
+],
+"state": [
+"Q24237654",
+"Hibatullah Akhundzada",
+"Haibatullah Akhundzada",
+"2021-08-15"
+]
+},
+"AG": {
+"gov": [
+"Q17177542",
+"Gaston Browne",
+"Gaston Browne",
+""
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"AI": {
+"gov": [
+"Q56235950",
+"Cora Richardson-Hodge",
+"Cora Richardson-Hodge",
+"2025-02-27"
+]
+},
+"AL": {
+"gov": [
+"Q316901",
+"Edi Rama",
+"Edi Rama",
+""
+],
+"state": [
+"Q107422711",
+"Bajram Begaj",
+"Bajram Begaj",
+"2022-07-24"
+]
+},
+"AM": {
+"gov": [
+"Q7035479",
+"Nikol Pashinyan",
+"Nikol Pachinian",
+"2018-05-08"
+],
+"state": [
+"Q3553274",
+"Vahagn Khachatryan",
+"Vahagn Khatchatrian",
+"2022-03-13"
+]
+},
+"AO": {
+"gov": [
+"Q28650390",
+"João Lourenço",
+"João Lourenço",
+"2017-09-26"
+],
+"state": [
+"Q28650390",
+"João Lourenço",
+"João Lourenço",
+"2017-08-23"
+]
+},
+"AR": {
+"gov": [
+"Q52395487",
+"Javier Milei",
+"Javier Milei",
+"2023-12-10"
+],
+"state": [
+"Q52395487",
+"Javier Milei",
+"Javier Milei",
+"2023-12-10"
+]
+},
+"AS": {
+"gov": [
+"Q131299388",
+"Pula Nikolao Pula",
+"Pula Nikolao Pula",
+"2025-01-01"
+]
+},
+"AT": {
+"gov": [
+"Q64576653",
+"Christian Stocker",
+"Christian Stocker",
+"2025-03-03"
+],
+"state": [
+"Q78869",
+"Alexander Van der Bellen",
+"Alexander Van der Bellen",
+"2017-01-26"
+]
+},
+"AU": {
+"gov": [
+"Q335697",
+"Anthony Albanese",
+"Anthony Albanese",
+"2022-05-23"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"AW": {
+"gov": [
+"Q1268462",
+"Mike Eman",
+"Mike Eman",
+"2025-03-28"
+],
+"state": [
+"Q154952",
+"William Alexander of the Netherlands",
+"Willem-Alexander des Pays-Bas",
+""
+]
+},
+"AX": {
+"gov": [
+"Q2269243",
+"Katrin Sjögren",
+"Katrin Sjögren",
+""
+]
+},
+"AZ": {
+"gov": [
+"Q12850075",
+"Ali Asadov",
+"Ali Asadow",
+"2018-10-08"
+],
+"state": [
+"Q57371",
+"Ilham Aliyev",
+"Ilham Aliyev",
+"2003-10-31"
+]
+},
+"BA": {
+"gov": [
+"Q387491",
+"Borjana Krišto",
+"Borjana Krišto",
+"2022-12-28"
+],
+"state": [
+"Q5528031",
+"Željka Cvijanović",
+"Željka Cvijanović",
+"2022-11-16"
+]
+},
+"BB": {
+"gov": [
+"Q6827147",
+"Mia Mottley",
+"Mia Mottley",
+"2018-05-25"
+],
+"state": [
+"Q9333540",
+"Sandra Mason",
+"Sandra Mason",
+"2021-11-30"
+]
+},
+"BD": {
+"gov": [
+"Q7686199",
+"Tarique Rahman",
+"Tarique Rahman",
+"2026-02-17"
+]
+},
+"BE": {
+"gov": [
+"Q336599",
+"Bart De Wever",
+"Bart De Wever",
+"2025-02-03"
+],
+"state": [
+"Q155004",
+"Philippe of Belgium",
+"Philippe de Belgique",
+"2013-07-21"
+]
+},
+"BF": {
+"gov": [
+"Q114835874",
+"Apollinaire Joachim Kyélem de Tambèla",
+"Apollinaire Joachim Kyélem de Tambèla",
+"2022-01-23"
+],
+"state": [
+"Q114341246",
+"Ibrahim Traoré",
+"Ibrahim Traoré",
+"2022-10-06"
+]
+},
+"BG": {
+"gov": [
+"Q26257557",
+"Rumen Radev",
+"Roumen Radev",
+"2026-05-08"
+],
+"state": [
+"Q433338",
+"Iliana Iotova",
+"Iliana Iotova",
+"2026-01-23"
+]
+},
+"BH": {
+"gov": [
+"Q58140",
+"Salman bin Hamad, Crown Prince of Bahrain",
+"Salman bin Hamad bin Isa Al Khalifa",
+"2020-11-11"
+],
+"state": [
+"Q57352",
+"Hamad II of Bahrain",
+"Hamed ben Issa al-Khalifa",
+"1999-03-06"
+]
+},
+"BI": {
+"gov": [
+"Q107136851",
+"Gervais Ndirakobuca",
+"Gervais Ndirakobuca",
+"2023-09-07"
+],
+"state": [
+"Q27329764",
+"Évariste Ndayishimiye",
+"Évariste Ndayishimiye",
+"2020-06-18"
+]
+},
+"BJ": {
+"gov": [
+"Q16669148",
+"Patrice Talon",
+"Patrice Talon",
+"2016-04-06"
+],
+"state": [
+"Q24951128",
+"Romuald Wadagni",
+"Romuald Wadagni",
+"2026-05-24"
+]
+},
+"BM": {
+"gov": [
+"Q33120852",
+"E. David Burt",
+"David Burt",
+""
+],
+"state": [
+"Q15429094",
+"John Rankin",
+"John Rankin",
+""
+]
+},
+"BN": {
+"gov": [
+"Q57327",
+"Hassanal Bolkiah I of Brunei",
+"Hassanal Bolkiah",
+""
+],
+"state": [
+"Q57327",
+"Hassanal Bolkiah I of Brunei",
+"Hassanal Bolkiah",
+""
+]
+},
+"BO": {
+"gov": [
+"Q110520817",
+"Rodrigo Paz",
+"Rodrigo Paz Pereira",
+"2025-11-08"
+],
+"state": [
+"Q110520817",
+"Rodrigo Paz",
+"Rodrigo Paz Pereira",
+"2025-11-08"
+]
+},
+"BR": {
+"gov": [
+"Q37181",
+"Luiz Inácio Lula da Silva",
+"Luiz Inácio Lula da Silva",
+"2023-01-01"
+],
+"state": [
+"Q37181",
+"Luiz Inácio Lula da Silva",
+"Luiz Inácio Lula da Silva",
+"2023-01-01"
+]
+},
+"BS": {
+"gov": [
+"Q7183082",
+"Philip \"Brave\" Davis",
+"Philip \"Brave\" Davis",
+"2021-09-17"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"BT": {
+"gov": [
+"Q7849613",
+"Tshering Tobgay",
+"Tshering Tobgay",
+"2024-01-28"
+],
+"state": [
+"Q57376",
+"Jigme Khesar Namgyel Wangchuck",
+"Jigme Khesar Namgyel Wangchuck",
+"2008-11-06"
+]
+},
+"BW": {
+"state": [
+"Q18618881",
+"Duma Boko",
+"Duma Boko",
+"2024-11-01"
+]
+},
+"BY": {
+"gov": [
+"Q56235580",
+"Alexander Turchyn",
+"Alaxandare Tourchine",
+"2025-03-10"
+],
+"state": [
+"Q2866",
+"Alexander Lukashenka",
+"Alexandre Loukachenko",
+"1994-07-20"
+]
+},
+"BZ": {
+"gov": [
+"Q6266369",
+"Johnny Briceño",
+"Johnny Briceño",
+"2020-11-12"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"CA": {
+"gov": [
+"Q192533",
+"Mark Carney",
+"Mark Carney",
+"2025-03-14"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"CC": {
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"CD": {
+"gov": [
+"Q63967715",
+"Ilunga Ilunkamba Sylvestre",
+"Sylvestre Ilunga Ilunkamba",
+"2019-09-07"
+],
+"state": [
+"Q29032770",
+"Félix Tshisekedi",
+"Félix Tshisekedi",
+"2019-01-24"
+]
+},
+"CF": {
+"gov": [
+"Q88310768",
+"Félix Moloua",
+"Félix Moloua",
+"2022-02-07"
+],
+"state": [
+"Q57758",
+"Faustin-Archange Touadéra",
+"Faustin-Archange Touadéra",
+"2016-03-30"
+]
+},
+"CG": {
+"gov": [
+"Q4752077",
+"Anatole Collinet Makosso",
+"Anatole Collinet Makosso",
+"2021-05-12"
+],
+"state": [
+"Q57418",
+"Denis Sassou-Nguesso",
+"Denis Sassou-Nguesso",
+"1997-10-25"
+]
+},
+"CH": {
+"gov": [
+"Q30917",
+"Swiss Federal Council",
+"Conseil fédéral",
+""
+],
+"state": [
+"Q30917",
+"Swiss Federal Council",
+"Conseil fédéral",
+""
+]
+},
+"CI": {
+"gov": [
+"Q3434569",
+"Robert Beugré Mambé",
+"Robert Beugré Mambé",
+"2023-10-16"
+],
+"state": [
+"Q57413",
+"Alassane Ouattara",
+"Alassane Ouattara",
+"2010-12-04"
+]
+},
+"CK": {
+"gov": [
+"Q6766871",
+"Mark Brown",
+"Mark Brown",
+"2020-10-01"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"CL": {
+"gov": [
+"Q5937916",
+"José Antonio Kast",
+"José Antonio Kast",
+"2026-03-11"
+],
+"state": [
+"Q5937916",
+"José Antonio Kast",
+"José Antonio Kast",
+"2026-03-11"
+]
+},
+"CM": {
+"gov": [
+"Q60441515",
+"Joseph Ngute",
+"Joseph Dion Ngute",
+"2019-01-04"
+],
+"state": [
+"Q57272",
+"Paul Biya",
+"Paul Biya",
+"1982-11-06"
+]
+},
+"CN": {
+"gov": [
+"Q4414390",
+"Li Qiang",
+"Li Qiang",
+"2023-03-11"
+],
+"state": [
+"Q15031",
+"Xi Jinping",
+"Xi Jinping",
+"2013-03-14"
+]
+},
+"CO": {
+"gov": [
+"Q137204778",
+"Abelardo de la Espriella",
+"Abelardo de la Espriella",
+"2026-08-07"
+],
+"state": [
+"Q137204778",
+"Abelardo de la Espriella",
+"Abelardo de la Espriella",
+"2026-08-07"
+]
+},
+"CR": {
+"gov": [
+"Q114705150",
+"Laura Fernández Delgado",
+"Laura Fernández Delgado",
+"2026-05-08"
+],
+"state": [
+"Q114705150",
+"Laura Fernández Delgado",
+"Laura Fernández Delgado",
+"2026-05-08"
+]
+},
+"CU": {
+"gov": [
+"Q79358625",
+"Manuel Marrero Cruz",
+"Manuel Marrero Cruz",
+"2019-12-21"
+]
+},
+"CV": {
+"gov": [
+"Q139594211",
+"Francisco Carvalho",
+"Francisco Carvalho",
+"2026-06-19"
+],
+"state": [
+"Q57649",
+"José Maria Neves",
+"José Maria Neves",
+"2021-11-09"
+]
+},
+"CW": {
+"gov": [
+"Q29030093",
+"Gilmar Pisas",
+"Gilmar Pisas",
+"2021-03-20"
+],
+"state": [
+"Q154952",
+"William Alexander of the Netherlands",
+"Willem-Alexander des Pays-Bas",
+""
+]
+},
+"CY": {
+"gov": [
+"Q48905549",
+"Nicos Christodoulides",
+"Níkos Christodoulídis",
+"2023-02-28"
+],
+"state": [
+"Q48905549",
+"Nicos Christodoulides",
+"Níkos Christodoulídis",
+"2023-02-28"
+]
+},
+"CZ": {
+"gov": [
+"Q10819807",
+"Andrej Babiš",
+"Andrej Babiš",
+"2025-12-09"
+],
+"state": [
+"Q2080040",
+"Petr Pavel",
+"Petr Pavel",
+"2023-03-09"
+]
+},
+"DE": {
+"gov": [
+"Q566257",
+"Friedrich Merz",
+"Friedrich Merz",
+"2025-05-06"
+],
+"state": [
+"Q76658",
+"Frank-Walter Steinmeier",
+"Frank-Walter Steinmeier",
+"2017-03-19"
+]
+},
+"DJ": {
+"gov": [
+"Q10522744",
+"Abdoulkader Kamil Mohamed",
+"Abdoulkader Kamil Mohamed",
+"2013-04-01"
+],
+"state": [
+"Q57390",
+"Ismail Omar Guelleh",
+"Ismail Omar Guelleh",
+"1999-05-08"
+]
+},
+"DK": {
+"gov": [
+"Q5015",
+"Mette Frederiksen",
+"Mette Frederiksen",
+"2019-06-27"
+],
+"state": [
+"Q1004037",
+"Frederik X of Denmark",
+"Frédéric X de Danemark",
+"2024-01-14"
+]
+},
+"DM": {
+"gov": [
+"Q57823",
+"Roosevelt Skerrit",
+"Roosevelt Skerrit",
+"2004-01-08"
+],
+"state": [
+"Q122208779",
+"Sylvanie Burton",
+"Sylvanie Burton",
+"2023-10-02"
+]
+},
+"DO": {
+"gov": [
+"Q16594097",
+"Luis Abinader",
+"Luis Abinader",
+"2020-08-16"
+],
+"state": [
+"Q16594097",
+"Luis Abinader",
+"Luis Abinader",
+"2020-08-16"
+]
+},
+"DZ": {
+"gov": [
+"Q133540883",
+"Sifi Ghrieb",
+"Sifi Ghrieb",
+"2025-08-28"
+],
+"state": [
+"Q2821166",
+"Abdelmadjid Tebboune",
+"Abdelmadjid Tebboune",
+"2019-12-19"
+]
+},
+"EC": {
+"gov": [
+"Q112075625",
+"Daniel Noboa",
+"Daniel Noboa",
+"2023-11-23"
+],
+"state": [
+"Q112075625",
+"Daniel Noboa",
+"Daniel Noboa",
+"2023-11-23"
+]
+},
+"EE": {
+"gov": [
+"Q1789192",
+"Kristen Michal",
+"Kristen Michal",
+"2024-07-23"
+],
+"state": [
+"Q16407395",
+"Ülle Madise",
+"Ülle Madise",
+"2026-10-12"
+]
+},
+"EG": {
+"gov": [
+"Q54901515",
+"Mostafa Madbouly",
+"Moustafa Madbouli",
+"2018-06-14"
+],
+"state": [
+"Q307871",
+"Abdel Fattah el-Sisi",
+"Abdel Fattah al-Sissi",
+"2014-06-08"
+]
+},
+"ER": {
+"gov": [
+"Q57348",
+"Isaias Afwerki",
+"Issayas Afewerki",
+"1993-01-01"
+],
+"state": [
+"Q57348",
+"Isaias Afwerki",
+"Issayas Afewerki",
+"1993-01-01"
+]
+},
+"ES": {
+"gov": [
+"Q6070218",
+"Pedro Sánchez",
+"Pedro Sánchez",
+"2018-06-02"
+],
+"state": [
+"Q191045",
+"Felipe VI of Spain",
+"Philippe VI d'Espagne",
+"2014-06-19"
+]
+},
+"ET": {
+"gov": [
+"Q50365049",
+"Abiy Ahmed",
+"Abiy Ahmed",
+"2018-04-01"
+],
+"state": [
+"Q124831090",
+"Taye Atske Selassie",
+"Taye Atskeselassie",
+"2024-10-07"
+]
+},
+"FI": {
+"gov": [
+"Q6029546",
+"Petteri Orpo",
+"Petteri Orpo",
+"2023-06-20"
+],
+"state": [
+"Q503143",
+"Alexander Stubb",
+"Alexander Stubb",
+"2024-03-01"
+]
+},
+"FJ": {
+"gov": [
+"Q981549",
+"Sitiveni Rabuka",
+"Sitiveni Rabuka",
+"2022-12-24"
+],
+"state": [
+"Q109012733",
+"Wiliame Katonivere",
+"Wiliame Katonivere",
+"2021-11-12"
+]
+},
+"FK": {
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"FM": {
+"gov": [
+"Q7984081",
+"Wesley Simina",
+"Wesley Simina",
+"2023-01-01"
+],
+"state": [
+"Q7984081",
+"Wesley Simina",
+"Wesley Simina",
+"2023-01-01"
+]
+},
+"FO": {
+"gov": [
+"Q69304565",
+"Beinir Johannesen",
+"Beinir Johannesen",
+"2026-04-13"
+],
+"state": [
+"Q1004037",
+"Frederik X of Denmark",
+"Frédéric X de Danemark",
+"2024-01-14"
+]
+},
+"FR": {
+"gov": [
+"Q20089181",
+"Sébastien Lecornu",
+"Sébastien Lecornu",
+"2025-09-09"
+],
+"state": [
+"Q3052772",
+"Emmanuel Macron",
+"Emmanuel Macron",
+"2017-05-14"
+]
+},
+"GA": {
+"gov": [
+"Q57856",
+"Raymond Ndong Sima",
+"Raymond Ndong Sima",
+"2023-09-07"
+],
+"state": [
+"Q122067521",
+"Brice Clotaire Oligui Nguema",
+"Brice Oligui Nguema",
+"2023-08-30"
+]
+},
+"GB": {
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"GD": {
+"gov": [
+"Q112679881",
+"Dickon Mitchell",
+"Dickon Mitchell",
+"2022-01-01"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"GE": {
+"gov": [
+"Q27885302",
+"Irakli Kobakhidze",
+"Irakli Kobakhidzé",
+"2024-02-08"
+],
+"state": [
+"Q711893",
+"Mikheil Kavelashvili",
+"Mikheïl Kavelachvili",
+"2024-12-29"
+]
+},
+"GF": {
+"gov": [
+"Q3108632",
+"Rodolphe Alexandre",
+"Rodolphe Alexandre",
+""
+]
+},
+"GG": {
+"gov": [
+"Q135400747",
+"Lindsay de Sausmarez",
+"Lindsay de Sausmarez",
+"2025-07-01"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"GH": {
+"gov": [
+"Q718601",
+"Nana Akufo-Addo",
+"Nana Addo Dankwa Akufo-Addo",
+"2017-01-01"
+],
+"state": [
+"Q50678",
+"John Mahama",
+"John Dramani Mahama",
+"2025-01-07"
+]
+},
+"GI": {
+"gov": [
+"Q140680112",
+"Gemma Arias-Vasquez",
+"Gemma Arias-Vasquez",
+"2026-12-17"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"GL": {
+"gov": [
+"Q16262782",
+"Jens-Frederik Nielsen",
+"Jens Frederik Nielsen",
+"2025-03-28"
+],
+"state": [
+"Q1004037",
+"Frederik X of Denmark",
+"Frédéric X de Danemark",
+"2024-01-14"
+]
+},
+"GM": {
+"gov": [
+"Q27917049",
+"Adama Barrow",
+"Adama Barrow",
+"2017-01-21"
+],
+"state": [
+"Q27917049",
+"Adama Barrow",
+"Adama Barrow",
+"2017-01-21"
+]
+},
+"GN": {
+"gov": [
+"Q22209348",
+"Bah Oury",
+"Bah Oury",
+"2024-02-27"
+],
+"state": [
+"Q108418519",
+"Mamadi Doumbouya",
+"Mamadi Doumbouya",
+"2021-10-01"
+]
+},
+"GP": {
+"gov": [
+"Q2866091",
+"Ary Chalus",
+"Ary Chalus",
+"2015-12-18"
+]
+},
+"GQ": {
+"gov": [
+"Q129263796",
+"Manuel Osa Nsue Nsua",
+"Manuel Osa Nsue Nsua",
+"2024-08-17"
+],
+"state": [
+"Q57385",
+"Teodoro Obiang",
+"Teodoro Obiang Nguema Mbasogo",
+"1979-08-03"
+]
+},
+"GR": {
+"gov": [
+"Q552751",
+"Kyriakos Mitsotakis",
+"Kyriákos Mitsotákis",
+"2019-06-08"
+],
+"state": [
+"Q20995518",
+"Konstantinos Tasoulas",
+"Konstantínos Tasoúlas",
+"2025-03-13"
+]
+},
+"GS": {
+"gov": [
+"Q3341354",
+"Nigel Haywood",
+"Nigel Haywood",
+""
+]
+},
+"GT": {
+"gov": [
+"Q107254030",
+"Bernardo Arévalo de León",
+"Bernardo Arévalo",
+"2024-01-15"
+],
+"state": [
+"Q107254030",
+"Bernardo Arévalo de León",
+"Bernardo Arévalo",
+"2024-01-15"
+]
+},
+"GU": {
+"gov": [
+"Q21066675",
+"Lou Leon Guerrero",
+"Lou Leon Guerrero",
+"2019-01-07"
+]
+},
+"GW": {
+"gov": [
+"Q627337",
+"Rui Duarte de Barros",
+"Rui Duarte de Barros",
+"2023-12-21"
+]
+},
+"GY": {
+"gov": [
+"Q98053664",
+"Hugo Chávez",
+"Mark Phillips",
+"2020-08-02"
+],
+"state": [
+"Q64840184",
+"Irfaan Ali",
+"Irfaan Ali",
+"2020-08-02"
+]
+},
+"HK": {
+"gov": [
+"Q9051824",
+"John Lee",
+"John Lee",
+"2022-07-01"
+]
+},
+"HN": {
+"gov": [
+"Q16146159",
+"Nasry Asfura",
+"Nasry Asfura",
+"2026-01-27"
+],
+"state": [
+"Q16146159",
+"Nasry Asfura",
+"Nasry Asfura",
+"2026-01-27"
+]
+},
+"HR": {
+"gov": [
+"Q11685764",
+"Andrej Plenković",
+"Andrej Plenković",
+"2016-10-19"
+],
+"state": [
+"Q57687",
+"Zoran Milanović",
+"Zoran Milanović",
+"2020-02-19"
+]
+},
+"HT": {
+"gov": [
+"Q131140314",
+"Alix Didier Fils-Aimé",
+"Alix Didier Fils-Aimé",
+"2024-11-11"
+],
+"state": [
+"Q124846311",
+"Transitional Presidential Council",
+"Conseil présidentiel de transition",
+"2024-04-25"
+]
+},
+"HU": {
+"state": [
+"Q788903",
+"András Baka",
+"Andras Baka",
+"2026-08-19"
+]
+},
+"ID": {
+"gov": [
+"Q2107268",
+"Prabowo Subianto",
+"Prabowo Subianto",
+""
+],
+"state": [
+"Q2107268",
+"Prabowo Subianto",
+"Prabowo Subianto",
+"2024-10-20"
+]
+},
+"IE": {
+"gov": [
+"Q920403",
+"Micheál Martin",
+"Micheál Martin",
+"2025-01-23"
+],
+"state": [
+"Q5052598",
+"Catherine Connolly",
+"Catherine Connolly",
+"2025-11-11"
+]
+},
+"IL": {
+"gov": [
+"Q796885",
+"Gadi Eisenkot",
+"Gadi Eisenkot",
+"2026-12-10"
+],
+"state": [
+"Q983258",
+"Isaac Herzog",
+"Isaac Herzog",
+"2021-07-07"
+]
+},
+"IM": {
+"gov": [
+"Q112577965",
+"Chris Thomas",
+"Chris Thomas",
+"2026-10-13"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"IN": {
+"gov": [
+"Q1058",
+"Narendra Modi",
+"Narendra Modi",
+"2014-05-26"
+],
+"state": [
+"Q19901232",
+"Droupadi Murmu",
+"Draupadi Murmu",
+"2022-07-25"
+]
+},
+"IQ": {
+"gov": [
+"Q3700793",
+"Muhammad Shia' al-Sudani",
+"Mohammed Chia al-Soudani",
+"2022-10-27"
+],
+"state": [
+"Q115579547",
+"Nizar Amidi",
+"Nizar Mohammed Saïd Amidi",
+"2022-10-17"
+]
+},
+"IR": {
+"gov": [
+"Q5933752",
+"Masoud Pezeshkian",
+"Masoud Pezeshkian",
+"2024-07-28"
+],
+"state": [
+"Q2919350",
+"Mojtaba Khamenei",
+"Mojtaba Khamenei",
+"2026-03-08"
+]
+},
+"IS": {
+"gov": [
+"Q108856371",
+"Kristrún Mjöll Frostadóttir",
+"Kristrún Mjöll Frostadóttir",
+"2024-12-21"
+],
+"state": [
+"Q24494577",
+"Halla Tómasdóttir",
+"Halla Tómasdóttir",
+"2024-08-01"
+]
+},
+"IT": {
+"state": [
+"Q3956186",
+"Sergio Mattarella",
+"Sergio Mattarella",
+"2015-02-03"
+]
+},
+"JE": {
+"gov": [
+"Q12057510",
+"Lyndon Farnham",
+"Lyndon Farnham",
+"2024-01-30"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"JM": {
+"gov": [
+"Q505200",
+"Andrew Holness",
+"Andrew Holness",
+""
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"JO": {
+"gov": [
+"Q97011032",
+"Jafar Hassan",
+"Jafar Hassan",
+"2024-09-15"
+],
+"state": [
+"Q57464",
+"Abdullah II of Jordan",
+"Abdallah II de Jordanie",
+""
+]
+},
+"JP": {
+"gov": [
+"Q1705028",
+"Sanae Takaichi",
+"Sanae Takaichi",
+"2025-10-21"
+],
+"state": [
+"Q217096",
+"Naruhito",
+"Naruhito",
+"2019-05-01"
+]
+},
+"KE": {
+"gov": [
+"Q195725",
+"William Ruto",
+"William Ruto",
+"2022-09-13"
+],
+"state": [
+"Q195725",
+"William Ruto",
+"William Ruto",
+"2022-09-13"
+]
+},
+"KG": {
+"gov": [
+"Q112703041",
+"Adylbek Kasymaliev",
+"Adylbek Kasymaliev",
+"2024-12-16"
+],
+"state": [
+"Q25597826",
+"Sadyr Japarov",
+"Sadyr Japarov",
+"2021-01-28"
+]
+},
+"KH": {
+"gov": [
+"Q13024351",
+"Hun Manet",
+"Hun Manet",
+""
+],
+"state": [
+"Q57319",
+"Norodom Sihamoni",
+"Norodom Sihamoni",
+"2004-10-14"
+]
+},
+"KI": {
+"gov": [
+"Q23034482",
+"Taneti Maamau",
+"Taneti Maamau",
+"2016-03-11"
+],
+"state": [
+"Q23034482",
+"Taneti Maamau",
+"Taneti Maamau",
+"2016-03-11"
+]
+},
+"KM": {
+"gov": [
+"Q515602",
+"Azali Assoumani",
+"Azali Assoumani",
+"2016-05-26"
+],
+"state": [
+"Q515602",
+"Azali Assoumani",
+"Azali Assoumani",
+"2016-01-01"
+]
+},
+"KN": {
+"gov": [
+"Q113443525",
+"Terrance Drew",
+"Terrance Drew",
+"2022-01-01"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"KP": {
+"gov": [
+"Q16905281",
+"Pak Thae-song",
+"Pak Thae-song",
+"2024-12-01"
+],
+"state": [
+"Q56226",
+"Kim Jong-un",
+"Kim Jong-un",
+"2011-12-30"
+]
+},
+"KR": {
+"gov": [
+"Q55082182",
+"Han Seong-sook",
+"Han Seong-sook",
+"2026-07-01"
+],
+"state": [
+"Q12612463",
+"Lee Jae Myung",
+"Lee Jae-myung",
+"2025-06-04"
+]
+},
+"KW": {
+"gov": [
+"Q12219691",
+"Sabah Al-Khalid Al-Sabah",
+"Sabah Al-Khalid Al-Sabah",
+""
+],
+"state": [
+"Q12243161",
+"Mishal Al-Ahmad Al-Jaber Al-Sabah",
+"Mechaal al-Ahmad al-Jaber al-Sabah",
+"2023-12-16"
+]
+},
+"KY": {
+"gov": [
+"Q109772130",
+"Andre M. Ebanks",
+"André Ebanks",
+"2025-05-06"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+""
+]
+},
+"KZ": {
+"gov": [
+"Q124436646",
+"Olzhas Bektenov",
+"Oljas Bektenov",
+"2024-02-06"
+],
+"state": [
+"Q200881",
+"Kassym-Jomart Tokayev",
+"Kassym-Jomart Tokaïev",
+"2019-03-20"
+]
+},
+"LA": {
+"gov": [
+"Q104914585",
+"Sonexay Siphandone",
+"Sonexay Siphandone",
+"2022-12-30"
+],
+"state": [
+"Q58323",
+"Thongloun Sisoulith",
+"Thongloun Sisoulith",
+""
+]
+},
+"LB": {
+"gov": [
+"Q638463",
+"Nawaf Salam",
+"Nawaf Salam",
+"2025-02-08"
+],
+"state": [
+"Q29033962",
+"Joseph Aoun",
+"Joseph Aoun",
+"2025-01-09"
+]
+},
+"LC": {
+"gov": [
+"Q7184214",
+"Philip J. Pierre",
+"Philip Pierre",
+"2021-07-28"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"LI": {
+"gov": [
+"Q129676165",
+"Brigitte Haas",
+"Brigitte Haas",
+"2025-04-10"
+],
+"state": [
+"Q57454",
+"Hans-Adam II, Prince of Liechtenstein",
+"Hans-Adam II de Liechtenstein",
+"1989-11-13"
+]
+},
+"LK": {
+"gov": [
+"Q98298397",
+"Harini Amarasuriya",
+"Harini Amarasuriya",
+"2024-09-24"
+],
+"state": [
+"Q4777855",
+"Anura Kurankan Dissanayake",
+"Anura Kumara Dissanayake",
+"2024-09-23"
+]
+},
+"LR": {
+"gov": [
+"Q2630483",
+"Joseph Boakai",
+"Joseph Boakai",
+"2024-01-01"
+],
+"state": [
+"Q2630483",
+"Joseph Boakai",
+"Joseph Boakai",
+"2024-01-01"
+]
+},
+"LS": {
+"gov": [
+"Q114588964",
+"Sam Matekane",
+"Sam Matekane",
+"2022-10-28"
+],
+"state": [
+"Q57537",
+"Letsie III of Lesotho",
+"Letsie III du Lesotho",
+"1996-02-07"
+]
+},
+"LT": {
+"gov": [
+"Q1936326",
+"Mindaugas Sinkevičius",
+"Mindaugas Sinkevičius",
+"2026-07-14"
+],
+"state": [
+"Q9268379",
+"Gitanas Nausėda",
+"Gitanas Nausėda",
+"2019-07-12"
+]
+},
+"LU": {
+"gov": [
+"Q592101",
+"Luc Frieden",
+"Luc Frieden",
+"2023-11-17"
+],
+"state": [
+"Q161319",
+"Guillaume V, Grand Duke of Luxembourg",
+"Guillaume V, Grand Duc de Luxembourg",
+"2025-10-03"
+]
+},
+"LV": {
+"gov": [
+"Q115604300",
+"Andris Kulbergs",
+"Andris Kulbergs",
+"2026-05-28"
+],
+"state": [
+"Q3047551",
+"Edgars Rinkēvičs",
+"Edgars Rinkēvičs",
+"2023-07-08"
+]
+},
+"LY": {
+"gov": [
+"Q105319569",
+"Abd al-Hamid Al-Dabiba",
+"Abdelhamid Dabeibah",
+"2021-02-05"
+],
+"state": [
+"Q105319610",
+"Mohamed al-Menfi",
+"Mohamed Menfi",
+"2021-03-15"
+]
+},
+"MA": {
+"gov": [
+"Q3067221",
+"Fatima Ezzahra El Mansouri",
+"Fatima Ezzahra El Mansouri",
+"2026-09-29"
+],
+"state": [
+"Q57553",
+"Mohammed VI of Morocco",
+"Mohammed VI",
+"1999-07-23"
+]
+},
+"MC": {
+"gov": [
+"Q29934395",
+"Christophe Mirmand",
+"Christophe Mirmand",
+"2025-07-21"
+],
+"state": [
+"Q3910",
+"Albert II, Prince of Monaco",
+"Albert II de Monaco",
+"2005-04-06"
+]
+},
+"MD": {
+"gov": [
+"Q140480413",
+"Vasile Tofan",
+"Vasile Tofan",
+"2026-07-22"
+],
+"state": [
+"Q15071069",
+"Maia Sandu",
+"Maia Sandu",
+"2020-12-24"
+]
+},
+"ME": {
+"gov": [
+"Q101225458",
+"Milojko Spajić",
+"Milojko Spajić",
+"2023-10-31"
+],
+"state": [
+"Q104417661",
+"Jakov Milatović",
+"Jakov Milatović",
+"2023-05-20"
+]
+},
+"MF": {
+"gov": [
+"Q111397019",
+"Louis Mussington",
+"Louis Mussington",
+"2022-04-03"
+]
+},
+"MG": {
+"gov": [
+"Q138678989",
+"Mamitiana Rajaonarison",
+"Mamitiana Rajaonarison",
+"2026-03-15"
+],
+"state": [
+"Q136500275",
+"Michael Randrianirina",
+"Michael Randrianirina",
+"2025-10-14"
+]
+},
+"MH": {
+"gov": [
+"Q20090884",
+"Hilda Heine",
+"Hilda Heine",
+"2024-01-03"
+],
+"state": [
+"Q20090884",
+"Hilda Heine",
+"Hilda Heine",
+"2024-01-03"
+]
+},
+"MK": {
+"gov": [
+"Q46675558",
+"Hristijan Mickoski",
+"Hristijan Mickoski",
+"2024-06-23"
+],
+"state": [
+"Q12277168",
+"Gordana Siljanovska-Davkova",
+"Gordana Siljanovska-Davkova",
+"2024-05-12"
+]
+},
+"ML": {
+"gov": [
+"Q113577661",
+"Abdoulaye Maïga",
+"Abdoulaye Maïga",
+"2022-08-21"
+],
+"state": [
+"Q98497406",
+"Assimi Goïta",
+"Assimi Goïta",
+"2021-05-24"
+]
+},
+"MM": {
+"gov": [
+"Q3462649",
+"Min Aung Hlaing",
+"Min Aung Hlaing",
+"2021-02-01"
+],
+"state": [
+"Q3331362",
+"Myint Swe",
+"Myint Swe",
+"2021-02-01"
+]
+},
+"MN": {
+"gov": [
+"Q110962738",
+"Uchral Nyam-Osor",
+"Uchral Nyam-Osor",
+"2026-03-30"
+],
+"state": [
+"Q27058418",
+"Khurelsukh Ukhnaa",
+"Ukhnaagiin Khürelsükh",
+"2021-06-25"
+]
+},
+"MO": {
+"gov": [
+"Q7407632",
+"Sam Hou Fai",
+"Sam Hou Fai",
+"2024-12-20"
+]
+},
+"MP": {
+"gov": [
+"Q108413751",
+"David M. Apatang",
+"David M. Apatang",
+"2025-07-23"
+]
+},
+"MQ": {
+"gov": [
+"Q608242",
+"Serge Letchimy",
+"Serge Letchimy",
+""
+]
+},
+"MR": {
+"gov": [
+"Q66793577",
+"Moctar Ould Djay",
+"Moctar Ould Djay",
+"2024-08-02"
+],
+"state": [
+"Q12241106",
+"Mohamed Ould Ghazouani",
+"Mohammed ould al-Ghazouani",
+"2019-08-01"
+]
+},
+"MS": {
+"gov": [
+"Q1862326",
+"Reuben Meade",
+"Reuben Meade",
+""
+],
+"state": [
+"Q98425237",
+"Harriet Cross",
+"Harriet Cross",
+"2025-04-08"
+]
+},
+"MT": {
+"gov": [
+"Q37860840",
+"Robert Abela",
+"Robert Abela",
+"2020-01-01"
+],
+"state": [
+"Q1647394",
+"Myriam Spiteri Debono",
+"Myriam Spiteri Debono",
+"2024-04-04"
+]
+},
+"MU": {
+"gov": [
+"Q3401447",
+"Pravind Jugnauth",
+"Pravind Jugnauth",
+"2017-01-23"
+],
+"state": [
+"Q131403499",
+"Dharam Gokhool",
+"Dharam Gokhool",
+"2024-12-06"
+]
+},
+"MV": {
+"gov": [
+"Q116293030",
+"Mohamed Muizzu",
+"Mohamed Muizzu",
+"2023-11-17"
+],
+"state": [
+"Q116293030",
+"Mohamed Muizzu",
+"Mohamed Muizzu",
+"2023-11-17"
+]
+},
+"MW": {
+"gov": [
+"Q16202782",
+"Lazarus Chakwera",
+"Lazarus Chakwera",
+""
+],
+"state": [
+"Q7176020",
+"Peter Mutharika",
+"Peter Mutharika",
+""
+]
+},
+"MY": {
+"gov": [
+"Q299574",
+"Anwar Ibrahim",
+"Anwar Ibrahim",
+"2022-11-24"
+],
+"state": [
+"Q2657043",
+"Ibrahim Iskandar of Johor",
+"Ibrahim Ismail de Johor",
+"2024-01-31"
+]
+},
+"MZ": {
+"gov": [
+"Q6761049",
+"Maria Benvinda Levy",
+"Maria Benvida Levy",
+"2025-01-15"
+],
+"state": [
+"Q97058466",
+"Daniel Chapo",
+"Daniel Chapo",
+"2025-01-15"
+]
+},
+"NA": {
+"gov": [
+"Q5360975",
+"Elijah Ngurare",
+"Elijah Ngurare",
+"2025-03-21"
+],
+"state": [
+"Q527020",
+"Netumbo Nandi-Ndaitwah",
+"Netumbo Nandi-Ndaitwah",
+"2025-03-21"
+]
+},
+"NC": {
+"gov": [
+"Q65743450",
+"Milakulo Tukumuli",
+"Milakulo Tukumuli",
+"2026-07-31"
+]
+},
+"NE": {
+"gov": [
+"Q2646711",
+"Ali Lamine Zeine",
+"Ali Mahamane Lamine Zeine",
+"2023-08-08"
+],
+"state": [
+"Q120965176",
+"Abdourahamane Tiani",
+"Abdourahamane Tchiani",
+"2023-07-28"
+]
+},
+"NG": {
+"gov": [
+"Q3510872",
+"Bola Tinubu",
+"Bola Tinubu",
+"2023-05-29"
+],
+"state": [
+"Q3510872",
+"Bola Tinubu",
+"Bola Tinubu",
+"2023-05-29"
+]
+},
+"NI": {
+"gov": [
+"Q57402",
+"Daniel Ortega",
+"Daniel Ortega",
+"2007-01-10"
+],
+"state": [
+"Q57402",
+"Daniel Ortega",
+"Daniel Ortega",
+"2007-01-10"
+]
+},
+"NL": {
+"gov": [
+"Q28860866",
+"Rob Jetten",
+"Rob Jetten",
+"2026-02-23"
+],
+"state": [
+"Q154952",
+"William Alexander of the Netherlands",
+"Willem-Alexander des Pays-Bas",
+"2013-04-30"
+]
+},
+"NO": {
+"gov": [
+"Q467948",
+"Jonas Gahr Støre",
+"Jonas Gahr Støre",
+"2021-10-14"
+],
+"state": [
+"Q165241",
+"Haakon VIII of Norway",
+"Haakon VIII de Norvège",
+"2026-08-28"
+]
+},
+"NP": {
+"gov": [
+"Q315500",
+"Pushpa Kamal Dahal",
+"Pushpa Kamal Dahal",
+"2022-12-26"
+],
+"state": [
+"Q3183124",
+"Ram Chandra Poudel",
+"Ram Chandra Poudel",
+"2023-01-01"
+]
+},
+"NR": {
+"gov": [
+"Q58096",
+"David Adeang",
+"David Adeang",
+"2023-10-30"
+],
+"state": [
+"Q58096",
+"David Adeang",
+"David Adeang",
+"2023-09-30"
+]
+},
+"NU": {
+"gov": [
+"Q19876617",
+"Dalton Tagelagi",
+"Dalton Tagelagi",
+"2020-06-11"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"NZ": {
+"gov": [
+"Q74370310",
+"Christopher Luxon",
+"Christopher Luxon",
+"2023-11-27"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"OM": {
+"gov": [
+"Q12250314",
+"Haitham bin Tarik Al Said",
+"Haïtham bin Tariq Al Saïd",
+"2020-01-11"
+],
+"state": [
+"Q12250314",
+"Haitham bin Tarik Al Said",
+"Haïtham bin Tariq Al Saïd",
+"2020-01-11"
+]
+},
+"PA": {
+"gov": [
+"Q108454869",
+"José Raúl Mulino",
+"José Raúl Mulino",
+"2024-07-01"
+],
+"state": [
+"Q108454869",
+"José Raúl Mulino",
+"José Raúl Mulino",
+"2024-07-01"
+]
+},
+"PE": {
+"state": [
+"Q235137",
+"Keiko Fujimori",
+"Keiko Fujimori",
+"2026-07-28"
+]
+},
+"PF": {
+"gov": [
+"Q1106890",
+"Édouard Fritch",
+"Édouard Fritch",
+""
+]
+},
+"PG": {
+"gov": [
+"Q6138903",
+"James Marape",
+"James Marape",
+"2019-05-30"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"PH": {
+"gov": [
+"Q983324",
+"Bongbong Marcos",
+"Bongbong Marcos",
+"2022-06-30"
+],
+"state": [
+"Q983324",
+"Bongbong Marcos",
+"Bongbong Marcos",
+"2022-06-30"
+]
+},
+"PK": {
+"gov": [
+"Q2096387",
+"Shehbaz Sharif",
+"Shahbaz Sharif",
+"2022-04-11"
+],
+"state": [
+"Q57373",
+"Asif Ali Zardari",
+"Asif Ali Zardari",
+"2024-01-01"
+]
+},
+"PL": {
+"gov": [
+"Q946",
+"Donald Tusk",
+"Donald Tusk",
+"2023-12-13"
+],
+"state": [
+"Q17704749",
+"Karol Nawrocki",
+"Karol Nawrocki",
+"2025-08-06"
+]
+},
+"PM": {
+"gov": [
+"Q3501568",
+"Stéphane Artano",
+"Stéphane Artano",
+""
+]
+},
+"PN": {
+"gov": [
+"Q16215208",
+"Shawn Christian",
+"Shawn Christian",
+"2026-01-01"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"PR": {
+"gov": [
+"Q16215793",
+"Jenniffer González",
+"Jenniffer González",
+"2025-01-01"
+]
+},
+"PS": {
+"gov": [
+"Q20423278",
+"Mohammad Mustafa",
+"Mohammad Mustafa",
+""
+],
+"state": [
+"Q127998",
+"Mahmoud Abbas",
+"Mahmoud Abbas",
+"2005-01-15"
+]
+},
+"PT": {
+"gov": [
+"Q11764394",
+"Luís Montenegro",
+"Luís Montenegro",
+"2024-04-02"
+],
+"state": [
+"Q1580316",
+"António José Seguro",
+"António José Seguro",
+"2026-03-09"
+]
+},
+"PW": {
+"gov": [
+"Q26703072",
+"Surangel Whipps Jr.",
+"Surangel Whipps Jr.",
+"2021-01-21"
+],
+"state": [
+"Q26703072",
+"Surangel Whipps Jr.",
+"Surangel Whipps Jr.",
+"2021-01-21"
+]
+},
+"PY": {
+"gov": [
+"Q51885479",
+"Pedro Alliana",
+"Pedro Alliana",
+"2026-11-07"
+],
+"state": [
+"Q51885479",
+"Pedro Alliana",
+"Pedro Alliana",
+"2026-11-07"
+]
+},
+"QA": {
+"gov": [
+"Q23020336",
+"Mohammed bin Abdulrahman Al Thani",
+"Mohammed ben Abderrahmane Al-Thani",
+"2023-01-01"
+],
+"state": [
+"Q1855372",
+"Tamim bin Hamad Al Thani",
+"Tamim ben Hamad Al Thani",
+"2013-06-25"
+]
+},
+"RE": {
+"gov": [
+"Q3142774",
+"Huguette Bello",
+"Huguette Bello",
+"2021-01-01"
+]
+},
+"RO": {
+"gov": [
+"Q121140873",
+"Luca Niculescu",
+"Luca Niculescu",
+"2026-10-20"
+],
+"state": [
+"Q11163124",
+"Nicușor Dan",
+"Nicușor Dan",
+"2025-05-26"
+]
+},
+"RS": {
+"gov": [
+"Q42478807",
+"Đuro Macut",
+"Duro Macut",
+"2025-04-16"
+]
+},
+"RU": {
+"gov": [
+"Q4298520",
+"Mikhail Mishustin",
+"Mikhaïl Michoustine",
+"2020-01-16"
+],
+"state": [
+"Q7747",
+"Vladimir Putin",
+"Vladimir Poutine",
+"2012-05-07"
+]
+},
+"RW": {
+"gov": [
+"Q135454730",
+"Justin Nsengiyumva",
+"Justin Nsengiyumva",
+"2025-07-25"
+],
+"state": [
+"Q1231345",
+"Paul Kagame",
+"Paul Kagame",
+"2000-03-24"
+]
+},
+"SA": {
+"gov": [
+"Q367825",
+"Salman bin Abdulaziz Al Saud",
+"Salmane ben Abdelaziz Al Saoud",
+"2015-01-23"
+],
+"state": [
+"Q367825",
+"Salman bin Abdulaziz Al Saud",
+"Salmane ben Abdelaziz Al Saoud",
+"2015-01-23"
+]
+},
+"SB": {
+"gov": [
+"Q6180897",
+"Jeremiah Manele",
+"Jeremiah Manele",
+"2024-05-02"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"SC": {
+"gov": [
+"Q16190544",
+"Patrick Herminie",
+"Patrick Herminie",
+"2025-10-26"
+],
+"state": [
+"Q16190544",
+"Patrick Herminie",
+"Patrick Herminie",
+"2025-10-26"
+]
+},
+"SD": {
+"gov": [
+"Q27654948",
+"Abdalla Hamdok",
+"Abdallah Hamdok",
+"2019-08-21"
+],
+"state": [
+"Q63111184",
+"Abdel Fattah al-Burhan",
+"Abdel Fattah Abdelrahmane al-Burhan",
+"2019-04-12"
+]
+},
+"SE": {
+"gov": [
+"Q1780398",
+"Ulf Kristersson",
+"Ulf Kristersson",
+"2022-10-18"
+],
+"state": [
+"Q45068",
+"Carl XVI Gustaf of Sweden",
+"Charles XVI Gustave de Suède",
+"1973-09-15"
+]
+},
+"SG": {
+"gov": [
+"Q6504758",
+"Lawrence Wong",
+"Lawrence Wong",
+"2024-05-15"
+],
+"state": [
+"Q983752",
+"Tharman Shanmugaratnam",
+"Tharman Shanmugaratnam",
+"2023-09-14"
+]
+},
+"SH": {
+"gov": [
+"Q59638933",
+"Philip Rushbrook",
+"Philip Rushbrook",
+""
+]
+},
+"SI": {
+"gov": [
+"Q57627",
+"Janez Janša",
+"Janez Janša",
+"2026-06-04"
+],
+"state": [
+"Q12797332",
+"Nataša Pirc Musar",
+"Nataša Pirc Musar",
+"2022-12-22"
+]
+},
+"SK": {
+"gov": [
+"Q57606",
+"Robert Fico",
+"Robert Fico",
+"2023-10-25"
+],
+"state": [
+"Q17330556",
+"Peter Pellegrini",
+"Peter Pellegrini",
+"2024-06-15"
+]
+},
+"SL": {
+"gov": [
+"Q23728768",
+"David Sengeh",
+"David Sengeh",
+"2023-01-01"
+],
+"state": [
+"Q283829",
+"Julius Maada Bio",
+"Julius Maada Bio",
+"2018-04-04"
+]
+},
+"SM": {
+"state": [
+"Q57546",
+"Denise Bronzetti",
+"Denise Bronzetti",
+"2025-04-01"
+]
+},
+"SN": {
+"gov": [
+"Q124382437",
+"Bassirou Diomaye Faye",
+"Bassirou Diomaye Faye",
+"2024-04-02"
+],
+"state": [
+"Q124382437",
+"Bassirou Diomaye Faye",
+"Bassirou Diomaye Faye",
+"2024-04-02"
+]
+},
+"SO": {
+"gov": [
+"Q112598575",
+"Hamza Abdi Barre",
+"Hamza Abdi Barre",
+"2022-06-25"
+],
+"state": [
+"Q319153",
+"Hassan Sheikh Mohamud",
+"Hassan Sheikh Mohamoud",
+"2022-05-15"
+]
+},
+"SR": {
+"gov": [
+"Q440403",
+"Jennifer Geerlings-Simons",
+"Jennifer Simons",
+"2025-07-16"
+],
+"state": [
+"Q440403",
+"Jennifer Geerlings-Simons",
+"Jennifer Simons",
+"2025-07-16"
+]
+},
+"SS": {
+"gov": [
+"Q57315",
+"Salva Kiir Mayardit",
+"Salva Kiir",
+""
+],
+"state": [
+"Q57315",
+"Salva Kiir Mayardit",
+"Salva Kiir",
+"2011-07-09"
+]
+},
+"ST": {
+"gov": [
+"Q131749390",
+"Américo Ramos",
+"Américo Ramos",
+"2025-01-12"
+],
+"state": [
+"Q27982047",
+"Carlos Vila Nova",
+"Carlos Vila Nova",
+"2021-10-02"
+]
+},
+"SV": {
+"gov": [
+"Q17712353",
+"Nayib Bukele",
+"Nayib Bukele",
+"2019-06-01"
+],
+"state": [
+"Q17712353",
+"Nayib Bukele",
+"Nayib Bukele",
+"2019-06-01"
+]
+},
+"SX": {
+"gov": [
+"Q124343904",
+"Luc Mercelina",
+"Luc Mercelina",
+"2024-05-03"
+],
+"state": [
+"Q154952",
+"William Alexander of the Netherlands",
+"Willem-Alexander des Pays-Bas",
+""
+]
+},
+"SY": {
+"state": [
+"Q7934206",
+"Ahmed al-Sharaa",
+"Ahmed el-Charaa",
+"2025-01-29"
+]
+},
+"SZ": {
+"gov": [
+"Q123342092",
+"Edeupa Yerimin",
+"Russell Dlamini",
+"2023-11-04"
+],
+"state": [
+"Q57340",
+"Mswati III",
+"Mswati III",
+"1986-04-25"
+]
+},
+"TC": {
+"gov": [
+"Q7972058",
+"Washington Misick",
+"Washington Misick",
+"2021-02-20"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+""
+]
+},
+"TD": {
+"state": [
+"Q16206405",
+"Mahamat Déby",
+"Mahamat Idriss Déby",
+""
+]
+},
+"TG": {
+"gov": [
+"Q4414",
+"Faure Essozimna Gnassingbé",
+"Faure Essozimna Gnassingbé",
+"2025-05-03"
+],
+"state": [
+"Q6169516",
+"Jean-Lucien Savi de Tové",
+"Jean-Lucien Savi de Tové",
+"2025-05-03"
+]
+},
+"TH": {
+"gov": [
+"Q13026319",
+"Paetongtarn Shinawatra",
+"Paethongtarn Shinawatra",
+"2024-08-16"
+],
+"state": [
+"Q548733",
+"Rama X of Thailand",
+"Rama X",
+"2016-10-13"
+]
+},
+"TJ": {
+"gov": [
+"Q15222839",
+"Kokhir Rasulzoda",
+"Kokhir Rasulzoda",
+"2013-11-23"
+],
+"state": [
+"Q57366",
+"Emomali Rahmon",
+"Emomalii Rahmon",
+""
+]
+},
+"TK": {
+"gov": [
+"Q125145901",
+"Alapati Tavite",
+"Alapati Tavite",
+"2026-03-09"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"TL": {
+"gov": [
+"Q11509",
+"Xanana Gusmão",
+"Xanana Gusmão",
+"2023-01-01"
+],
+"state": [
+"Q11665",
+"José Ramos-Horta",
+"José Ramos-Horta",
+"2022-05-20"
+]
+},
+"TM": {
+"gov": [
+"Q51874548",
+"Serdar Berdimuhamedow",
+"Serdar Berdimuhamedow",
+"2022-03-19"
+],
+"state": [
+"Q51874548",
+"Serdar Berdimuhamedow",
+"Serdar Berdimuhamedow",
+"2022-03-19"
+]
+},
+"TN": {
+"gov": [
+"Q108892374",
+"Sarra Zaafrani",
+"Sarra Zaafrani",
+"2025-03-21"
+],
+"state": [
+"Q16120878",
+"Kais Saied",
+"Kaïs Saïed",
+"2019-10-23"
+]
+},
+"TO": {
+"gov": [
+"Q5437258",
+"Fatafehi Fakafānua, 8th Lord Fakafānua",
+"Fatafehi Fakafanua",
+"2025-12-18"
+],
+"state": [
+"Q208497",
+"Tupou VI of Tonga",
+"Tupou VI de Tonga",
+"2012-03-18"
+]
+},
+"TR": {
+"gov": [
+"Q39259",
+"Recep Tayyip Erdoğan",
+"Recep Tayyip Erdoğan",
+"2018-06-24"
+],
+"state": [
+"Q39259",
+"Recep Tayyip Erdoğan",
+"Recep Tayyip Erdoğan",
+"2014-08-28"
+]
+},
+"TT": {
+"gov": [
+"Q57712",
+"Kamla Persad-Bissessar",
+"Kamla Persad-Bissessar",
+"2025-05-01"
+],
+"state": [
+"Q97400315",
+"Christine Kangaloo",
+"Christine Kangaloo",
+"2023-03-20"
+]
+},
+"TV": {
+"gov": [
+"Q5441662",
+"Ben Do",
+"Feleti Teo",
+"2024-02-26"
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"TW": {
+"gov": [
+"Q5116472",
+"Cho Jung-tai",
+"Cho Jung-tai",
+"2024-05-20"
+],
+"state": [
+"Q3847080",
+"Lai Ching-te",
+"Lai Ching‑te",
+"2024-05-20"
+]
+},
+"TZ": {
+"gov": [
+"Q16193885",
+"Samia Suluhu Hassan",
+"Samia Suluhu Hassan",
+""
+],
+"state": [
+"Q16193885",
+"Samia Suluhu Hassan",
+"Samia Suluhu Hassan",
+"2021-03-19"
+]
+},
+"UA": {
+"gov": [
+"Q124101558",
+"Serhii Koretskyi",
+"Serhiï Koretskyï",
+"2026-07-16"
+],
+"state": [
+"Q3874799",
+"Volodymyr Zelenskyy",
+"Volodymyr Zelensky",
+"2019-05-20"
+]
+},
+"UG": {
+"gov": [
+"Q62481397",
+"Nabbanja Robinah",
+"Robinah Nabbanja",
+"2021-06-01"
+],
+"state": [
+"Q57274",
+"Yoweri Museveni",
+"Yoweri Museveni",
+"1986-01-29"
+]
+},
+"US": {
+"gov": [
+"Q22686",
+"Donald Trump",
+"Donald Trump",
+"2025-01-20"
+],
+"state": [
+"Q22686",
+"Donald Trump",
+"Donald Trump",
+"2025-01-20"
+]
+},
+"UY": {
+"gov": [
+"Q19946921",
+"Yamandú Orsi",
+"Yamandú Orsi",
+"2025-03-01"
+],
+"state": [
+"Q19946921",
+"Yamandú Orsi",
+"Yamandú Orsi",
+"2025-03-01"
+]
+},
+"UZ": {
+"gov": [
+"Q57808",
+"Shavkat Mirziyoyev",
+"Chavkat Mirzioïev",
+"2016-12-14"
+],
+"state": [
+"Q57808",
+"Shavkat Mirziyoyev",
+"Chavkat Mirzioïev",
+"2016-09-08"
+]
+},
+"VA": {
+"gov": [
+"Q109385659",
+"Raffaella Petrini",
+"Raffaella Petrini",
+"2025-03-01"
+],
+"state": [
+"Q6109517",
+"Leo XIV",
+"Léon XIV",
+"2025-05-08"
+]
+},
+"VC": {
+"gov": [
+"Q28319076",
+"Godwin Friday",
+"Godwin Friday",
+""
+],
+"state": [
+"Q43274",
+"Charles III",
+"Charles III",
+"2022-09-08"
+]
+},
+"VE": {
+"state": [
+"Q15081116",
+"Delcy Rodriguez",
+"Delcy Rodríguez",
+"2026-01-03"
+]
+},
+"VG": {
+"gov": [
+"Q109887658",
+"Natalio D. Wheatley",
+"Natalio Wheatley",
+"2022-05-05"
+]
+},
+"VI": {
+"gov": [
+"Q59302363",
+"Albert Bryan Jr.",
+"Albert Bryan",
+"2019-01-07"
+]
+},
+"VN": {
+"gov": [
+"Q10806940",
+"Phạm Minh Chính",
+"Phạm Minh Chính",
+"2021-04-05"
+],
+"state": [
+"Q10831196",
+"Tô Lâm",
+"Tô Lâm",
+"2024-05-22"
+]
+},
+"VU": {
+"gov": [
+"Q16190741",
+"Bob Loughman",
+"Bob Loughman",
+"2020-04-20"
+],
+"state": [
+"Q113239716",
+"Nikenike Vurobaravu",
+"Nikenike Vurobaravu",
+"2022-07-23"
+]
+},
+"WS": {
+"gov": [
+"Q5446290",
+"Fiamē Naomi Mataʻafa",
+"Naomi Mataʻafa",
+"2021-05-24"
+],
+"state": [
+"Q32014514",
+"Va'aletoa Sualauvi II",
+"Va'aletoa Sualauvi II",
+"2017-07-21"
+]
+},
+"XK": {
+"gov": [
+"Q441633",
+"Albin Kurti",
+"Albin Kurti",
+"2021-03-22"
+],
+"state": [
+"Q124608726",
+"Justina Shiroka Pula",
+"Justina Pula",
+"2026-10-07"
+]
+},
+"YE": {
+"gov": [
+"Q68837007",
+"Salem Saleh bin Braik",
+"Salem Saleh ben Braik",
+"2025-05-03"
+],
+"state": [
+"Q12213376",
+"Rashad al-Alimi",
+"Rashad al-Alimi",
+"2022-04-07"
+]
+},
+"YT": {
+"gov": [
+"Q63765801",
+"Ben Issa Ousseni",
+"Ben Issa Ousseni",
+"2021-07-01"
+]
+},
+"ZA": {
+"gov": [
+"Q1148669",
+"Cyril Ramaphosa",
+"Cyril Ramaphosa",
+"2018-02-15"
+],
+"state": [
+"Q1148669",
+"Cyril Ramaphosa",
+"Cyril Ramaphosa",
+"2018-02-15"
+]
+},
+"ZM": {
+"gov": [
+"Q18352991",
+"Edgar Lungu",
+"Edgar Lungu",
+""
+],
+"state": [
+"Q717185",
+"Hakainde Hichilema",
+"Hakainde Hichilema",
+"2021-08-24"
+]
+},
+"ZW": {
+"gov": [
+"Q510523",
+"Emmerson Mnangagwa",
+"Emmerson Mnangagwa",
+"2017-11-24"
+],
+"state": [
+"Q510523",
+"Emmerson Mnangagwa",
+"Emmerson Mnangagwa",
+"2017-11-24"
+]
+}
+},
 "quakes": [
 {
 "at": [
@@ -123,71 +3214,12 @@
 "storms": [
 {
 "at": [
-"Puerto Barrios",
-"Puerto Barrios"
-],
-"c": "GT",
-"ch": [
-"gas",
-"nickel",
-"oil"
-],
-"d": "2026-12-30",
-"id": "dr1027449",
-"p": [
--88.56,
-14.4
-],
-"push": [
-[
-"lpg",
-"0",
-[
-"the damage is not known yet",
-"les dégâts ne sont pas encore connus"
-]
-],
-[
-"nickel",
-"0",
-[
-"the damage is not known yet",
-"les dégâts ne sont pas encore connus"
-]
-],
-[
-"fuels",
-"0",
-[
-"the damage is not known yet",
-"les dégâts ne sont pas encore connus"
-]
-]
-],
-"src": [
-[
-"GDACS",
-"2026-12-30",
-"http://www.gdacs.org/report.aspx?eventtype=DR&eventid=1027449"
-]
-],
-"t": [
-"Drought near Puerto Barrios",
-"Sécheresse près de Puerto Barrios"
-],
-"x": [
-"The alert of GDACS is orange. Its centre was 153 km from Puerto Barrios, a port. Santo Tomás de Castilla and Acajutla are also within reach.",
-"L’alerte de GDACS est orange. Son centre était à 153 km de Puerto Barrios, un port. Santo Tomás de Castilla et Acajutla sont aussi à portée."
-]
-},
-{
-"at": [
-"Bahía Las Minas, Colón",
-"Bahía Las Minas, Colón"
+"Panama Canal",
+"canal de Panama"
 ],
 "c": "PA",
 "ch": [
-"oil",
+"freight",
 "copper"
 ],
 "d": "2026-12-30",
@@ -198,19 +3230,19 @@
 ],
 "push": [
 [
-"fuels",
+"freight",
 "0",
 [
-"the damage is not known yet",
-"les dégâts ne sont pas encore connus"
+"water may run short",
+"l’eau peut manquer"
 ]
 ],
 [
 "copper",
 "0",
 [
-"the damage is not known yet",
-"les dégâts ne sont pas encore connus"
+"water may run short",
+"l’eau peut manquer"
 ]
 ]
 ],
@@ -222,12 +3254,12 @@
 ]
 ],
 "t": [
-"Drought near Bahía Las Minas, Colón",
-"Sécheresse près de Bahía Las Minas, Colón"
+"Drought near the Panama Canal",
+"Sécheresse près du canal de Panama"
 ],
 "x": [
-"The alert of GDACS is orange. Its centre was 38 km from Bahía Las Minas, Colón, a port. Cobre Panamá is also within reach.",
-"L’alerte de GDACS est orange. Son centre était à 38 km de Bahía Las Minas, Colón, un port. Cobre Panamá est aussi à portée."
+"The alert of GDACS is orange. Its centre was 18 km from the Panama Canal, which runs on fresh water. Cobre Panamá is also within reach.",
+"L’alerte de GDACS est orange. Son centre était à 18 km du canal de Panama, qui vit d’eau douce. Cobre Panamá est aussi à portée."
 ]
 }
 ]
