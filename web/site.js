@@ -30,7 +30,7 @@ const low = s => /^[A-Z]{2}/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1
 const old = f => f.old ? ` <i class="old">${L(`${Math.round(f.old / 30)} months old`, `a ${Math.round(f.old / 30)} mois`)}</i>` : '';
 const TONE = { tight: 'tight', long: 'long', mixed: '' };
 /* the map that shows an event, or the headline itself */
-const spot = e => e.p && e.c.length ? `./#${(e.same || [])[0]?.replace(':', '-n-') || e.c[0] + '-n-' + e.id}` : '';
+const spot = e => e.p && (e.c.length || e.same?.length) ? `./#${(e.same || [])[0]?.replace(':', '-n-') || e.c[0] + '-n-' + e.id}` : '';
 
 /* a line chart. rows is [{n, c, v}], x the label of a point, and a point can be missing */
 function lines(rows, x, o = {}) {
