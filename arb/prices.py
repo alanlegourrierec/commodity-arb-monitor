@@ -97,6 +97,7 @@ CURVES = {
     "EUA": dict(exchange="ICEENDEX", root="ECF", basis="expiry", unit="€/t", label="EU carbon"),
     "TC20": dict(exchange="NYMEX", root="TF2", basis="month", unit="$/t", label="Tanker, Gulf to Europe"),
     "FBX": dict(exchange="NYMEX", root="CS1", basis="month", unit="$/box", label="Containers, China to US West Coast"),
+    "FBX_BACK": dict(exchange="NYMEX", root="CS5", basis="month", unit="$/box", label="Containers, Europe to Asia"),
 }
 DEPTH = 7                 # contracts kept on a curve
 SETTLED_DAYS = 75         # an expired contract still prices the cargoes of its month

@@ -12,6 +12,8 @@ import csv
 from datetime import timedelta
 from pathlib import Path
 
+from .french import say
+
 LOAD = 30                  # days between the deal and the loading
 MONEY = .05                # cost of money, a year
 INSURANCE = .0005          # of the value of the cargo
@@ -35,12 +37,9 @@ ASSUMED = {
     "crude_misc": (.05, "Crude inspection and agency, $ a barrel"),
     "crude_loss": (.002, "Crude lost on the way, share of the cargo"),
     "loadout": (50.0, "Taking copper or aluminium out of an LME warehouse, $ a tonne"),
-    "copper_us": (90.0, "Copper freight from Rotterdam to the US East Coast, $ a tonne"),
-    "alu_us": (120.0, "Aluminium freight from Rotterdam to the US Midwest, $ a tonne"),
-    "alu_japan": (140.0, "Aluminium freight from Rotterdam to Japan, $ a tonne"),
+    "box": (26.0, "Tonnes of aluminium in a 40 foot container"),
+    "alu_inland": (110.0, "Aluminium from a US port to the Midwest by truck or barge, the 5 cents a pound that the trade press counts, $ a tonne"),
     "coil_port": (30.0, "Steel coil from a mill in the Ruhr to a ship in Antwerp, $ a tonne"),
-    "coil_us": (45.0, "Coil freight from Antwerp to Houston, $ a tonne"),
-    "coil_eu": (55.0, "Coil freight from China to Antwerp, $ a tonne"),
     "coil_discount": (70.0, "What an imported coil gives up against a US coil, port costs included, $ a tonne"),
     "lng_fee": (2.5, "Fee paid to liquefy the gas in the US, $ per MMBtu"),
     "lng_gas": (1.15, "Gas bought for a tonne of LNG, times the Henry Hub price"),
@@ -57,6 +56,21 @@ RULES = [
 ]
 
 
+MONTHS = ("January February March April May June July August September October November December".split(),
+          "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split())
+
+
+def paid(ship):
+    """The cost of a ship that US customs have seen, with the months it was paid in."""
+    (y, m), (z, n) = (x.split("-") for x in (ship["m"][0], ship["m"][-1]))
+    (en, fr), (en2, fr2) = ([names[int(x) - 1] for names in MONTHS] for x in (m, n))
+    if (y, m) == (z, n):
+        when = f"in {en2} {z}", f"en {fr2} {z}"
+    else:
+        when = f"from {en}{'' if y == z else ' ' + y} to {en2} {z}", f"{'d’' if fr[0] in 'ao' else 'de '}{fr}{'' if y == z else ' ' + y} à {fr2} {z}"
+    return say(f"Ship and insurance, as paid {when[0]}", f"Navire et assurance, prix payé {when[1]}"), ship["v"], "ship"
+
+
 def of_year(table, year):
     return table[min(max(year, min(table)), max(table))]
 
@@ -64,8 +78,8 @@ def of_year(table, year):
 class Desk:
     """Everything a trade needs, with the dates of its cargo."""
 
-    def __init__(self, market, ships):
-        self.m, self.ships = market, ships
+    def __init__(self, market, ships, paid=None):
+        self.m, self.ships, self.paid = market, ships, paid or {}
         self.month = (market.today + timedelta(days=LOAD)).timetuple()[:2]
 
     def sea(self, model, nm, cargo, key, hub="sg", **more):
@@ -141,38 +155,50 @@ def crude_other(d, value, days, loss=0.0):
 # ---- copper and aluminium
 
 def copper_us(d):
-    days, buy, sell = 14, d.m.at("LME_COPPER", LOAD), d.m.at("COMEX_COPPER", LOAD + 14)
-    if buy is None:
+    days, buy, sell, ship = 14, d.m.at("LME_COPPER", LOAD), d.m.at("COMEX_COPPER", LOAD + 14), d.paid.get("copper")
+    if buy is None or not ship:
         return None
     rate = of_year(US_COPPER, d.year(LOAD + days))
     return trade(d, "copper-eu-us", "copper", "Copper", "Rotterdam", "United States", "$/t", "Containers or a small ship", days, ("Copper in London", buy),
-                 [("Freight", A["copper_us"], "ship"), (f"US tariff, {rate:.0%}", rate * buy, "tax"), ("Warehouse, insurance and money", A["loadout"] + buy * INSURANCE + d.money(buy, days), "other")],
+                 [paid(ship), (f"US tariff, {rate:.0%}", rate * buy, "tax"), ("Warehouse and money", A["loadout"] + d.money(buy, days), "other")],
                  ("Copper in New York", None if sell is None else sell * LB), "copper-c-us")
 
 
-def alu(d, to):
-    us = to == "us"
-    days, buy, prem = (14 if us else 45), d.m.at("LME_ALU", LOAD), d.m.at("ALU_DUP_RDM", LOAD)
-    if buy is None or prem is None:
+def alu_us(d):
+    days, buy, prem, ship = 14, d.m.at("LME_ALU", LOAD), d.m.at("ALU_DUP_RDM", LOAD), d.paid.get("copper")
+    land, extra = d.m.at("LME_ALU", LOAD + days), d.m.at("MIDWEST_PREMIUM", LOAD + days)
+    if buy is None or prem is None or not ship:
         return None
-    land = d.m.at("LME_ALU", LOAD + days)
-    extra = d.m.at("MIDWEST_PREMIUM", LOAD + days) if us else d.m.at("JAPAN_PREMIUM", LOAD + days)
-    sell = None if land is None or extra is None else land + (extra * LB if us else extra)
-    return trade(d, "alu-eu-us" if us else "alu-eu-jp", "aluminium", "Aluminium", "Rotterdam", "United States" if us else "Japan", "$/t", "Containers or a small ship", days,
-                 ("London price and Rotterdam premium", buy + prem),
-                 [("Freight", A["alu_us"] if us else A["alu_japan"], "ship"), ("US tariff, 50%", .5 * (buy + prem) if us else 0.0, "tax"), ("Warehouse, insurance and money", A["loadout"] + buy * INSURANCE + d.money(buy, days), "other")],
-                 ("London price and US Midwest premium" if us else "London price and Japan premium", sell), "aluminium-c-us" if us else "aluminium-c-jp")
+    return trade(d, "alu-eu-us", "aluminium", "Aluminium", "Rotterdam", "United States", "$/t", "Containers or a small ship", days, ("London price and Rotterdam premium", buy + prem),
+                 [paid(ship), ("From the port to the Midwest", A["alu_inland"], "ship"), ("US tariff, 50%", .5 * (buy + prem), "tax"), ("Warehouse and money", A["loadout"] + d.money(buy, days), "other")],
+                 ("London price and US Midwest premium", None if land is None or extra is None else land + extra * LB), "aluminium-c-us",
+                 "Hardly any European aluminium goes to the US under this duty, so customs give no price for its ship. It is the one of copper, which fills the same container with the same weight.")
+
+
+def alu_japan(d, half=False):
+    """Paid at the container future from Europe to Asia. Without it the trade goes to the table of those that have no free rate."""
+    days, buy, prem, box = 45, d.m.at("LME_ALU", LOAD), d.m.at("ALU_DUP_RDM", LOAD), d.m.at("FBX_BACK", LOAD)
+    land, extra = d.m.at("LME_ALU", LOAD + days), d.m.at("JAPAN_PREMIUM", LOAD + days)
+    if None in (buy, prem, land, extra) or half != (box is None):
+        return None
+    other = A["loadout"] + buy * INSURANCE + d.money(buy, days)
+    if half:
+        left = land + extra - buy - prem - other
+        return ceiling("alu-eu-jp", "aluminium", "Aluminium", "Rotterdam", "Japan", "Container ship", days, "$/t", left, None, "aluminium-c-jp", "Paid by the tonne and not by the day.")
+    return trade(d, "alu-eu-jp", "aluminium", "Aluminium", "Rotterdam", "Japan", "$/t", "Container ship", days, ("London price and Rotterdam premium", buy + prem),
+                 [("Container from Europe to Asia", box / A["box"], "ship"), ("Warehouse, insurance and money", other, "other")], ("London price and Japan premium", land + extra), "aluminium-c-jp",
+                 "Ships go back to Asia half empty, so a container costs far less this way than the other.")
 
 
 # ---- steel coil
 
 def coil_us(d):
-    days, mill, us = 18, d.m.at("HRC_NWE", LOAD), d.m.at("HRC_US", LOAD + 18)
-    if mill is None:
+    days, mill, us, ship = 18, d.m.at("HRC_NWE", LOAD), d.m.at("HRC_US", LOAD + 18), d.paid.get("coil")
+    if mill is None or not ship:
         return None
     fob = mill + A["coil_port"]
     return trade(d, "steel-eu-us", "steel", "Steel coil", "Europe", "United States", "$/t", "Small ship, coils in the hold", days, ("Coil at a mill in the Ruhr", mill),
-                 [("To the port and freight", A["coil_port"] + A["coil_us"], "ship"), ("US tariff, 50%", .5 * fob, "tax"), ("Discount of an import, insurance and money", A["coil_discount"] + fob * INSURANCE + d.money(fob, days), "other")],
+                 [("From the mill to Antwerp", A["coil_port"], "ship"), paid(ship), ("US tariff, 50%", .5 * fob, "tax"), ("Discount of an import and money", A["coil_discount"] + d.money(fob, days), "other")],
                  ("Coil in the US Midwest", None if us is None else us * SHORT_TON), "steel-c-us")
 
 
@@ -184,13 +210,15 @@ def cbam(d, days):
 
 
 def coil_europe(d):
-    days, fob, eu = 40, d.m.at("HRC_CHINA", LOAD), d.m.at("HRC_NWE", LOAD + 40)
-    if fob is None:
+    """A Supramax at the rate of the day, round the Cape. On 10 and 17 March 2026 the same sum gave 52 and 53 dollars to Turkey, when traders paid 50 to 55 and 55."""
+    v, fob = d.sea("smx", 14449, 45_000, "smx", carbon=True), d.m.at("HRC_CHINA", LOAD)
+    if fob is None or v["per_t"] is None:
         return None
-    cif = fob + A["coil_eu"] + fob * INSURANCE
-    return trade(d, "steel-cn-eu", "steel", "Steel coil", "China", "Europe", "$/t", "Small ship, coils in the hold", days, ("Coil loaded in China", fob),
-                 [("Freight", A["coil_eu"], "ship"), ("EU duties on Chinese coil, 35.9%", .359 * cif, "tax"), ("EU carbon border charge", cbam(d, LOAD + days), "tax"), ("Insurance and money", fob * INSURANCE + d.money(fob, days), "other")],
-                 ("Coil in northern Europe", eu), "steel-s3-cn-it", f"Inside the EU quota. Outside it a duty of 50% adds {.5 * cif:.0f} $ a tonne.")
+    cif, eu = fob + v["per_t"] + fob * INSURANCE, d.m.at("HRC_NWE", LOAD + v["laden"])
+    return trade(d, "steel-cn-eu", "steel", "Steel coil", "China", "Europe", "$/t", "Supramax, 45,000 t", v["laden"], ("Coil loaded in China", fob),
+                 [("Ship", v["per_t"], "ship"), ("EU duties on Chinese coil, 35.9%", .359 * cif, "tax"), ("EU carbon border charge", cbam(d, LOAD + v["laden"]), "tax"), ("EU carbon for the ship", v["ets"], "tax"), ("Insurance and money", fob * INSURANCE + d.money(fob, v["laden"]), "other")],
+                 ("Coil in northern Europe", eu), "steel-s3-cn-it",
+                 say(f"Inside the EU quota. Outside it a duty of 50% adds {.5 * cif:.0f} $ a tonne.", f"Dans le quota de l’UE. Hors quota, un droit de 50\u00a0% ajoute {.5 * cif:.0f}\u00a0$ la tonne."))
 
 
 # ---- trades where the ship has no free rate
@@ -227,13 +255,14 @@ def lng(d, to):
 
 
 def ceiling(id, chain, name, frm, to, ship, days, unit, left, hire, route, note):
-    return dict(id=id, chain=chain, n=name, frm=frm, to=to, ship=ship, days=round(days), u=unit, left=round(left, 2), hire=round(max(hire, 0), -2), state="shut" if left <= 0 else "ceiling", route=route, note=note)
+    return dict(id=id, chain=chain, n=name, frm=frm, to=to, ship=ship, days=round(days), u=unit, left=round(left, 2), state="shut" if left <= 0 else "ceiling", route=route, note=note,
+                **({} if hire is None else {"hire": round(max(hire, 0), -2)}))
 
 
-def evaluate(market, ships):
-    d = Desk(market, ships)
-    full = [coal_europe(d), coal_japan(d), crude_europe(d), copper_us(d), alu(d, "us"), alu(d, "jp"), coil_us(d), coil_europe(d)]
-    half = [lng(d, "eu"), lng(d, "jp"), crude_asia(d)]
+def evaluate(market, ships, paid=None):
+    d = Desk(market, ships, paid)
+    full = [coal_europe(d), coal_japan(d), crude_europe(d), copper_us(d), alu_us(d), alu_japan(d), coil_us(d), coil_europe(d)]
+    half = [lng(d, "eu"), lng(d, "jp"), crude_asia(d), alu_japan(d, half=True)]
     order = {"open": 0, "near": 1, "shut": 2}
     return sorted((t for t in full if t), key=lambda t: (order[t["state"]], -t["pct"])), [t for t in half if t]
 

@@ -14,6 +14,8 @@ from pathlib import Path
 
 import requests
 
+from .prices import CURVES
+
 log = logging.getLogger(__name__)
 
 FEED = "https://firestore.googleapis.com/v1/projects/amplify-etfs-data-feed/databases/(default)/documents/funds/{}/holdings"
@@ -28,6 +30,7 @@ RATES = {                  # key: (name, route, unit, how the fund names the con
 CME = {                    # key: (name, route, unit, curve of prices.py)
     "tc20": ("LR2 product tanker", "Gulf to Europe", "$/t", "TC20"),
     "fbx": ("Container ship", "China to US West Coast", "$/box", "FBX"),
+    "back": ("Container ship", "Europe to Asia", "$/box", "FBX_BACK"),
 }
 MONTH = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\w* (\d\d)$")
 NAMES = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
@@ -134,7 +137,7 @@ def summary(rows, today):
             return None if not past else round((mine[last, near] / mine[max(past), near] - 1) * 100, 1)
 
         fund = "BDRY" if unit == "$/day" else "BWET"
-        src = ["CME, by way of TradingView", last, "https://www.tradingview.com/symbols/NYMEX-%s1%%21/" % ("TF2" if key == "tc20" else "CS1")] if key in CME \
+        src = ["CME, by way of TradingView", last, "https://www.tradingview.com/symbols/NYMEX-%s1%%21/" % CURVES[CME[key][3]]["root"]] if key in CME \
             else [f"Amplify, holdings of the fund {fund}", last, FUNDS[fund]]
         out[key] = dict(n=name, r=route, u=unit, v=mine[last, near], m=near, d=last, next=[[m, mine[last, m]] for m in months[:3]],
                         w=before(6), mo=before(28), src=src)
