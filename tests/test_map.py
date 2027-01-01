@@ -37,7 +37,7 @@ def on_earth(x, y):
 
 def test_the_menu_has_every_chain():
     assert len(CHAINS) == len(set(CHAINS)) == 15 and {"cobalt", "uranium", "rare"} <= set(CHAINS)
-    assert {p.stem for p in DATA.glob("*.json")} == set(CHAINS) | set(NOW.values()) | {"atlas", "index", "market", "places", "reserves", "sites", "world"}
+    assert {p.stem for p in DATA.glob("*.json")} == set(CHAINS) | set(NOW.values()) | {"all", "atlas", "countries", "harbours", "index", "market", "pipes", "places", "reserves", "sites", "world"}
 
 
 @pytest.mark.parametrize("chain", CHAINS + list(NOW.values()))
@@ -120,3 +120,64 @@ def test_the_map_keeps_to_plain_punctuation(chain):
     data = read(f"{chain}.json")
     texts = [t for part in (data["page"], data["news"]) for t in words(part)] + [t for r in data["routes"] for key in ("why", "note") if isinstance(r.get(key), list) for t in r[key]]
     assert [t for t in texts if not plain(t)] == []
+
+
+TOKENS = {"oil", "fuels", "gas", "lng", "lpg", "coal", "coking", "uranium", "iron", "steel", "scrap", "manganese", "chrome", "ferroalloys", "bauxite", "alumina", "aluminium", "copper", "zinc", "lead", "nickel", "cobalt", "tin", "lithium", "rare", "freight"}
+
+
+def good_push(rows):
+    return all(c in TOKENS and e in ("s-", "s+", "d-", "d+", "0") and len(w) == 2 for c, e, w in rows)
+
+
+def test_every_country_of_the_map_has_its_page():
+    book = read("countries.json")
+    shapes = {g["id"] for g in read("world.json")["objects"]["c"]["geometries"] if g.get("id")}
+    assert shapes <= set(book["c"]) and len(book["c"]) > 200 and re.fullmatch(r"\d{4}-\d\d-\d\d", book["asof"])
+    for code, f in book["c"].items():
+        x0, y0, x1, y1 = f["b"]
+        assert x0 < x1 and y0 < y1 and len(f["sum"]) == 2 and f["who"]["n"] and f["who"]["src"], code
+        assert all(s["v"] in ("for", "against", "mixed", "same") and s["c"] in TOKENS and s["src"] for s in f.get("st", [])), code
+        ids = [i["id"] for i in f.get("it", [])]
+        assert len(ids) == len(set(ids)), code
+        for i in f.get("it", []):
+            assert i["k"] in ("power", "law", "geo", "over", "site", "trade") and i["d"] <= book["asof"] and i["src"] and good_push(i["push"]), (code, i["id"])
+            assert ("p" not in i) or (on_earth(*i["p"]) and len(i["at"]) == 2), (code, i["id"])
+    texts = [t for f in book["c"].values() for key in ("sum", "st", "it", "was", "next") if key in f for t in words(f[key])]
+    assert [t for t in texts if not plain(t)] == []
+
+
+def test_the_events_have_a_light_reading():
+    rows = read("countries.json")["ev"]
+    assert len(rows) > 100 and all(good_push(e["push"]) for e in rows) and sum(bool(e["push"]) for e in rows) / len(rows) > .9
+    assert all(good_push(n.get("push", [])) for c in CHAINS for n in read(f"{c}.json")["news"])
+
+
+def test_the_file_of_all_routes_matches_the_maps():
+    book = read("all.json")
+    known = {(c, r["id"]): r for c in CHAINS if c != "freight" for r in read(f"{c}.json")["routes"]}
+    assert len(book["routes"]) > 1600 and len({r["id"] for r in book["routes"]}) == len(book["routes"])
+    for r in book["routes"]:
+        twin = known[r["ch"], r["rid"]]
+        assert r["kt"] == twin["kt"] and r.get("w") == twin.get("w") and r["st"] in book["st"][r["ch"]], r["id"]
+        assert r["p"] and all(1 <= abs(i) <= len(book["sea"]["c"]) for i in r["p"]), r["id"]
+
+
+def test_what_a_port_can_take():
+    book = read("harbours.json")
+    lent = book.pop("lent")                                # the ports that serve the country next door, with the country where they stand
+    assert lent["13.75,45.63"] == "IT" and all(len(c) == 2 for c in lent.values())
+    ports = {f"{p[2]:g},{p[1]:g}" for r in read("all.json")["routes"] for p in r["lp"] + r["dp"]}
+    assert len(book) > 200 and set(book) <= ports
+    for key, rows in book.items():
+        for h in rows:
+            assert h["g"] in ("tank", "bulk") and h["s"] in ("full", "buoy", "part", "anchor", "relay") and h["src"], key
+            assert h["s"] == "full" or len(h["t"]) == 2 and all(plain(t) for t in h["t"]), key
+            assert all(3 <= v <= 30 for k, v in h.get("max", {}).items() if k == "draft"), key
+
+
+def test_the_pipelines_are_lines_with_a_source():
+    rows = read("pipes.json")
+    assert len(rows) >= 40 and len({p["id"] for p in rows}) == len(rows)
+    for p in rows:
+        assert len(p["l"]) > 2 and all(on_earth(*q) for q in p["l"]) and p["src"] and p["now"] in ("running", "reduced", "shut", "more", "building"), p["id"]
+        assert all(plain(t) for t in p["n"] + p["t"]) and ("q" in p) <= ("y" in p), p["id"]

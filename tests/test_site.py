@@ -27,7 +27,7 @@ def test_the_file_of_the_day_holds_every_number_of_the_pages(built):
     out, page = built
     today = json.loads((out / "today.json").read_text(encoding="utf-8"))
     assert today["day"] == "2026-12-31" and today["session"] == "2026-12-30"
-    assert set(today) == {"day", "built", "session", "board", "trades", "ceilings", "paid", "assumed", "rules", "freight", "straits", "balance", "news", "gone"}
+    assert set(today) == {"day", "built", "session", "board", "trades", "ceilings", "paid", "assumed", "rules", "freight", "straits", "balance", "news", "gone", "hazards", "power"}
     assert len(today["trades"]) == 8 and len(today["freight"]["rates"]) == 8 and len(today["balance"]["markets"]) == 20
     assert set(today["freight"]["funds"]) == {"BDRY", "BWET"} and today["straits"][0]["k"] == "hormuz"
     assert (out / "today.json").stat().st_size < 400_000
@@ -38,7 +38,7 @@ def test_the_file_of_the_day_holds_every_number_of_the_pages(built):
 def test_what_a_person_should_read_again_is_listed(built):
     out, page = built
     seen = json.loads((out / "check.json").read_text(encoding="utf-8"))
-    assert {"old", "dead", "watch", "tested", "day", "french"} == set(seen) and seen["tested"] == 0                  # no site is asked in a test
+    assert {"old", "dead", "watch", "tested", "day", "french", "leaders"} == set(seen) and seen["tested"] == 0                  # no site is asked in a test
     facts = [f for m in page["balance"]["markets"] for rows in m["facts"].values() for f in rows]
     assert sorted(f["old"] for f in facts if "old" in f) == sorted(r["days"] for r in seen["old"])
 
@@ -76,7 +76,20 @@ def test_every_link_between_the_pages_opens(built):
         html = page.read_text(encoding="utf-8")
         for link in re.findall(r'(?:href|src)="([^"$#]+)[^"]*"', html):
             if not re.match(r"https?:|data:|/", link):
-                assert (out / link).exists() or link == "./", (page.name, link)
+                assert (out / link.split("?")[0]).exists() or link == "./", (page.name, link)
+
+
+def test_programs_and_data_carry_one_version(built):
+    out, _ = built
+    seen = set()
+    for page in out.glob("*.html"):
+        html = page.read_text(encoding="utf-8")
+        files = re.findall(r'(?:src|href)="([\w-]+\.(?:js|css))(\?v=[0-9a-f]{8})?"', html)
+        if page.name != "404.html":
+            assert files and all(v for _, v in files), page.name
+        seen |= {v for _, v in files}
+        assert not files or f'data-v="{files[0][1][3:]}"' in html, page.name
+    assert len(seen) == 1
 
 
 def test_the_old_address_of_the_map_still_works(built):
