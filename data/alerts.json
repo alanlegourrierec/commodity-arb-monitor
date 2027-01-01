@@ -1,5 +1,21 @@
 {
-"changes": [],
+"changes": [
+{
+"c": "BA",
+"d": "2022-11-16",
+"n": [
+"Željko Komšić",
+"Željko Komšić"
+],
+"q": "Q297825",
+"role": "state",
+"seen": "2027-01-01",
+"was": [
+"Željka Cvijanović",
+"Željka Cvijanović"
+]
+}
+],
 "leaders": {
 "AD": {
 "gov": [
@@ -201,9 +217,9 @@
 "2022-12-28"
 ],
 "state": [
-"Q5528031",
-"Željka Cvijanović",
-"Željka Cvijanović",
+"Q297825",
+"Željko Komšić",
+"Željko Komšić",
 "2022-11-16"
 ]
 },
