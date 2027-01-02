@@ -229,6 +229,29 @@
    ]
   },
   {
+   "id": "indonesia-gateway",
+   "date": "2027-01-01",
+   "title": "Indonesia's single export gateway starts",
+   "text": "Coal, palm oil and ferroalloys now leave through a state portal. The first cargo was 58,000 t of Bukit Asam coal, loaded at Tarahan for Bangladesh.",
+   "source": "CNBC Indonesia, 1 Jan 2027",
+   "url": "https://www.cnbcindonesia.com/market/20270101121203-17-799063/ekspor-satu-pintu-via-nadi-resmi-berlaku-dsi-cek-58000-ton-batu-bara",
+   "place": [
+    "Tarahan",
+    105.32,
+    -5.52
+   ],
+   "touches": "logistics",
+   "push": [
+    {
+     "market": "coal",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Every cargo now needs a clearance before it loads."
+    }
+   ]
+  },
+  {
    "id": "bauxite-quota",
    "date": "2026-12-31",
    "title": "Guinea puts its bauxite exports under a yearly quota",
@@ -258,6 +281,63 @@
      "kind": "indirect",
      "stage": "Cargoes",
      "why": "A low quota would take long trips away from Capesizes."
+    }
+   ]
+  },
+  {
+   "id": "petronet",
+   "date": "2026-12-31",
+   "title": "Qatar cuts its LNG for India's Petronet by a third",
+   "text": "The contract falls from 7.5 Mt a year to about 5 Mt in 2027, because of the damage at Ras Laffan. Petronet renewed force majeure on its own customers.",
+   "source": "Reuters via Egypt Oil & Gas, 31 Dec 2026",
+   "url": "https://egyptoil-gas.com/news/qatarenergy-disruption-prompts-indias-petronet-to-renew-force-majeure-on-lng-supplies/",
+   "place": [
+    "Dahej",
+    72.54,
+    21.67
+   ],
+   "touches": "logistics",
+   "push": [
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "India has to find this gas elsewhere."
+    }
+   ]
+  },
+  {
+   "id": "ferrochrome-output",
+   "date": "2026-12-31",
+   "title": "Chinese ferrochrome smelters cut output",
+   "text": "December output was 3.77% below a year earlier, the first such fall of 2026. Steel mills cut the price they pay in January by another 150 yuan a tonne.",
+   "source": "SMM, 31 Dec 2026",
+   "url": "https://news.metal.com/newscontent/SJISO56PRXCCRHEXJN7S3I6GPQSHRY2AO77OEPQ-smm-analysis-cost-inversion-deepens-cuts-widen-chinas-high-carbon-ferrochrome-output-turns-yoy-negative-in-dec",
+   "push": [
+    {
+     "market": "alloys",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Smelters that sell below their costs make less alloy."
+    }
+   ]
+  },
+  {
+   "id": "chrome-rebound",
+   "date": "2026-12-31",
+   "title": "Chrome ore stocks rise again in Chinese ports",
+   "text": "They were 5.13 Mt on 31 December, up 3.8% in a week, after a fall of 6% the week before. Prices did not move.",
+   "source": "SMM, 31 Dec 2026",
+   "url": "https://news.metal.com/newscontent/HB5QWLYFFP2TSWHGO76NJCSU2CHJTL65ZCWM5KQ-smm-analysis-chrome-ore-stock-rebound-prices-steady-tight-spot-supply-lifts-ferrochrome-slightly",
+   "push": [
+    {
+     "market": "alloys",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "More ore waits in the ports again."
     }
    ]
   },
@@ -543,6 +623,81 @@
    ]
   },
   {
+   "id": "eu-storage",
+   "date": "2026-12-30",
+   "title": "Europe has drawn almost 45% of its summer gas",
+   "text": "EU storage was 54.68% full on 28 December, 17.5 points under the five-year average. It was 63.7% full a year earlier.",
+   "source": "GIE via TASS, 30 Dec 2026",
+   "url": "https://tass.com/economy/2243381",
+   "push": [
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Stocks",
+     "why": "Less gas in store means more LNG to buy before spring."
+    }
+   ]
+  },
+  {
+   "id": "china-fuel-exports",
+   "date": "2026-12-30",
+   "title": "China is set to ship more diesel and far less gasoline",
+   "text": "Traders expect 1.3 to 1.5 Mt of diesel exports in January, against about 0.9 Mt in December. Gasoline would fall from 1.2 Mt to as little as 0.2 Mt.",
+   "source": "Reuters via OilPrice, 30 Dec 2026",
+   "url": "https://oilprice.com/Energy/Energy-General/Chinas-Diesel-Exports-Set-for-40-Jump-in-January.html",
+   "push": [
+    {
+     "market": "diesel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "More Chinese diesel reaches the buyers of Asia."
+    },
+    {
+     "market": "gasoline",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Chinese refiners keep their gasoline at home."
+    }
+   ]
+  },
+  {
+   "id": "chile-copper",
+   "date": "2026-12-30",
+   "title": "Chile mined 8% less copper in eleven months",
+   "text": "November output was 431,766 t, 3.8% less than a year earlier. Codelco's own mines made 96,930 t, 25,292 t less than in November 2025.",
+   "source": "Cochilco via The Rio Times, 30 Dec 2026",
+   "url": "https://www.riotimesonline.com/chile-copper-output-november-2026-cochilco/",
+   "push": [
+    {
+     "market": "copper",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Chile mines more copper than any other country."
+    }
+   ]
+  },
+  {
+   "id": "turkey-rebar",
+   "date": "2026-12-30",
+   "title": "Turkish rebar falls back to its August low",
+   "text": "Mills sold rebar at 578 $/t ex-works, 32 $ less than at the start of December. Imported scrap eased to 375 to 382 $/t CFR.",
+   "source": "SMM, 30 Dec 2026",
+   "url": "https://news.metal.com/newscontent/PW3UCCCB4ZG7LMPTG5ALCFTGKCD5C4SBYYM4GXY-smm-steel-turkish-mills-race-to-cut-rebar-prices-at-year-end-price-matches-august-low-and-may-fall-further",
+   "push": [
+    {
+     "market": "steel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "Turkish mills sell for less and pay less for their scrap."
+    }
+   ]
+  },
+  {
    "id": "iraq-syria",
    "date": "2026-12-29",
    "title": "Iraq trucks crude to Syria to avoid Hormuz",
@@ -636,6 +791,46 @@
      "kind": "indirect",
      "stage": "Logistics",
      "why": "About 72% of US LNG was heading to Europe, and the detour delays it."
+    }
+   ]
+  },
+  {
+   "id": "tin-exports",
+   "date": "2026-12-29",
+   "title": "Indonesian tin exports fall by three quarters",
+   "text": "Indonesia exported 1,863 t of refined tin in November, against 7,459 t a year earlier and 4,481 t in October. The trade ministry gave the figure on 29 December.",
+   "source": "SMM, 30 Dec 2026",
+   "url": "https://news.metal.com/newscontent/ZGYJHQB4QGFEGO4XZS2MGO7XKFKCEFIHLU23HZA-indonesias-november-refined-tin-exports-fall-75-yoy-to-1863-mt",
+   "push": [
+    {
+     "market": "tin",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Less Indonesian tin reaches buyers abroad."
+    }
+   ]
+  },
+  {
+   "id": "cbam-egypt",
+   "date": "2026-12-29",
+   "title": "The EU cuts its carbon default values for Egyptian steel",
+   "text": "From 1 January Egyptian hot-rolled coil counts for 0.734 t of CO2 a tonne at the border, against 4.049 before. Rebar and wire rod go from 3.996 to 0.725.",
+   "source": "GMK Center, 29 Dec 2026",
+   "url": "https://gmk.center/en/news/european-commission-sets-lower-default-cbam-values-for-egyptian-steel/",
+   "place": [
+    "Brussels",
+    4.35,
+    50.85
+   ],
+   "touches": "policy",
+   "push": [
+    {
+     "market": "steel",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "Egyptian steel pays a smaller carbon charge to enter Europe."
     }
    ]
   },
@@ -739,6 +934,23 @@
      "kind": "direct",
      "stage": "Stocks",
      "why": "Less ore waits in the ports."
+    }
+   ]
+  },
+  {
+   "id": "japan-premium",
+   "date": "2026-12-25",
+   "title": "Japanese buyers halve the premium they pay for aluminium",
+   "text": "A first deal for January to March was agreed at 125 $/t over the LME price, against 255 the quarter before. Talks with other producers go on.",
+   "source": "AlCircle, 28 Dec 2026",
+   "url": "https://www.alcircle.com/news/japan-s-primary-aluminium-buyers-negotiate-a-125-t-premium-for-q1-2027-122534",
+   "push": [
+    {
+     "market": "aluminium",
+     "dir": "down",
+     "kind": "direct",
+     "stage": "Price",
+     "why": "A lower premium in Japan means aluminium is easier to find in Asia."
     }
    ]
   },
