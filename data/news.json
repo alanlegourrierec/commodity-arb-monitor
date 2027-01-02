@@ -168,10 +168,10 @@
   {
    "id": "hormuz-support",
    "date": "2027-01-02",
-   "title": "The US military stops helping ships through Hormuz",
-   "text": "It told shipping companies that it could not promise the safety of ships or crews, and advised them not to cross. It gave no date for a return.",
-   "source": "Bloomberg via Reuters, 2 Jan 2027",
-   "url": "https://bdnews24.com/world/1dijg51l8z",
+   "title": "Tankers stop crossing Hormuz",
+   "text": "The US military stopped its support for ships, and shipowners halted their passages. Loading stopped at Fujairah and Sohar too, outside the strait, Bloomberg's sources say.",
+   "source": "Bloomberg via LB.ua, 2 Jan 2027",
+   "url": "https://en.lb.ua/news/2027/01/02/57304_bloomberg_shipping_through.html",
    "place": [
     "Strait of Hormuz",
     56.4,
@@ -195,6 +195,32 @@
      "kind": "direct",
      "stage": "Logistics",
      "why": "Without this help more cargoes stay in the Gulf."
+    }
+   ]
+  },
+  {
+   "id": "iran-petchem",
+   "date": "2027-01-02",
+   "title": "Strikes hit petrochemical plants in Iran",
+   "text": "Iranian officials name plants at Abadan, Mahshahr and Shazand. They deny that the Abadan refinery was hit. The Guards say that an answer is on its way.",
+   "source": "Türkiye Today, 2 Jan 2027",
+   "url": "https://www.turkiyetoday.com/business/renewed-us-israeli-strikes-hit-irans-13b-petrochemical-lifeline-3235760",
+   "place": [
+    "Mahshahr",
+    49.19,
+    30.56
+   ],
+   "touches": "production",
+   "same": [
+    "oil:petchem"
+   ],
+   "push": [
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Supply",
+     "why": "Refineries of the region could be hit in return."
     }
    ]
   },

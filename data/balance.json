@@ -8,10 +8,10 @@
    "chain": "oil",
    "state": "Tight, new shock",
    "tone": "tight",
-   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply was getting better in December, with the highest exports of the war from the Middle East. On 2 January the US and Israel struck Iran again, and Iran now threatens every Gulf terminal that takes a tanker. Stocks on land are still far below their level before the war.",
+   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply was getting better in December, with the highest exports of the war from the Middle East. On 2 January the US and Israel struck Iran again. Tankers stopped crossing Hormuz, and loading stopped at ports outside it too. Stocks on land are still far below their level before the war.",
    "supply": [
     1,
-    "Iran threatens the oil terminals of the Gulf"
+    "Tankers stopped crossing Hormuz on 2 January"
    ],
    "demand": [
     -1,
@@ -89,9 +89,9 @@
       "url": "https://gcaptain.com/vast-network-of-gulf-oil-transfers-shifts-to-evade-iran-attacks/"
      },
      {
-      "text": "From 2 January Iran treats as a target any terminal that takes a tanker, in the Gulf and the Gulf of Oman. Hormuz carried 10.9 mb/d in the week to 29 December, about two thirds of pre-war.",
-      "source": "The National, 2 Jan 2027",
-      "url": "https://www.thenationalnews.com/business/energy/2027/01/02/iran-says-it-will-ban-oil-tankers-from-docking-at-arabian-gulf-and-gulf-of-oman-terminals/"
+      "text": "Bloomberg's sources say that tankers stopped crossing Hormuz on 2 January and that loading stopped at Fujairah and Sohar, outside the strait. About 39 ships a day had crossed in late December, the most in months. Iran treats any port that loads a tanker as a target.",
+      "source": "Bloomberg via LB.ua, 2 Jan 2027",
+      "url": "https://en.lb.ua/news/2027/01/02/57304_bloomberg_shipping_through.html"
      }
     ]
    },
@@ -182,6 +182,11 @@
       "text": "The Houthis said on 29 December that they had struck energy storage in Najran and Jazan and an Aramco pumping station east of Yanbu. By the 30th Saudi Arabia had not confirmed it. UKMTO reported a tanker hit at the Jazan refinery that morning.",
       "source": "Al Jazeera, 30 Dec 2026",
       "url": "https://www.aljazeera.com/news/2026/12/30/yemens-houthis-claim-attacks-on-saudi-energy-sites-warn-red-sea-ports"
+     },
+     {
+      "text": "US and Israeli strikes hit petrochemical plants in Iran on 2 January, and the Guards say that an answer is on its way. Iranian officials deny that the Abadan refinery was hit.",
+      "source": "Türkiye Today, 2 Jan 2027",
+      "url": "https://www.turkiyetoday.com/business/renewed-us-israeli-strikes-hit-irans-13b-petrochemical-lifeline-3235760"
      }
     ]
    },
@@ -1248,7 +1253,7 @@
    "chain": "freight",
    "state": "Tight, new shock",
    "tone": "tight",
-   "read": "Rates are off their October record and still about ten times normal. On 2 January Iran threatened the oil terminals of the Gulf and the US military stopped helping ships through Hormuz. Empty ships are plentiful in the East.",
+   "read": "Rates are off their October record and still about ten times normal. On 2 January the US military stopped helping ships through Hormuz and tankers stopped crossing. Empty ships are plentiful in the East.",
    "supply": [
     -1,
     "359 new tankers of all kinds in 2026"
@@ -1301,9 +1306,9 @@
     ],
     "Watch": [
      {
-      "text": "The US military suspended its support for ships that cross Hormuz on 2 January and advised against the trip. It gave no date for a return.",
-      "source": "Bloomberg via Reuters, 2 Jan 2027",
-      "url": "https://bdnews24.com/world/1dijg51l8z"
+      "text": "The US military suspended its support for ships that cross Hormuz on 2 January and advised against the trip. Shipowners halted their passages, and nobody knows when the support will resume.",
+      "source": "Bloomberg via LB.ua, 2 Jan 2027",
+      "url": "https://en.lb.ua/news/2027/01/02/57304_bloomberg_shipping_through.html"
      },
      {
       "text": "War risk cover for Hormuz had risen to about 7% of the value of the ship by 21 December, from about 5% in the weeks before.",
