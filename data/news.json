@@ -1,6 +1,233 @@
 {
- "written": "2027-01-01",
+ "written": "2027-01-02",
  "events": [
+  {
+   "id": "iran-strikes",
+   "date": "2027-01-02",
+   "title": "The US and Israel strike Iran again",
+   "text": "The strikes began in the night of 1 to 2 January and Iran fired at its neighbours. Brent had settled at 90.33 $/bbl on 31 December, up 7% on the day.",
+   "source": "The National, 2 Jan 2027",
+   "url": "https://thenationalnews.com/business/energy/2027/01/02/oil-prices-expected-to-surge-further-after-latest-strikes-on-iran",
+   "place": [
+    "Tehran",
+    51.4,
+    35.7
+   ],
+   "touches": "policy",
+   "push": [
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "The oil of the Gulf is at risk again."
+    },
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Crude is most of what a refinery pays for."
+    },
+    {
+     "market": "gasoline",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Crude is most of what a refinery pays for."
+    },
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "War risk cover is priced again after every strike."
+    }
+   ]
+  },
+  {
+   "id": "tanker-ban",
+   "date": "2027-01-02",
+   "title": "Iran threatens every Gulf terminal that takes a tanker",
+   "text": "The order runs from the afternoon of 2 January and covers the Gulf of Oman too. Kpler counted 10.9 mb/d through Hormuz in the week to 29 December.",
+   "source": "The National, 2 Jan 2027",
+   "url": "https://www.thenationalnews.com/business/energy/2027/01/02/iran-says-it-will-ban-oil-tankers-from-docking-at-arabian-gulf-and-gulf-of-oman-terminals/",
+   "place": [
+    "Strait of Hormuz",
+    56.4,
+    26.5
+   ],
+   "touches": "logistics",
+   "same": [
+    "oil:hormuz"
+   ],
+   "push": [
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "A terminal that loads a tanker becomes a target."
+    },
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Gulf refineries ship their diesel from the same terminals."
+    },
+    {
+     "market": "product-tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "A ship that still goes there asks for more."
+    }
+   ]
+  },
+  {
+   "id": "qatar-ports",
+   "date": "2027-01-02",
+   "title": "Qatar closes its LNG port",
+   "text": "QatarEnergy suspended all work at Ras Laffan and Mesaieed until further notice, because of a direct threat. Every ship had to leave, oil and gas carriers included.",
+   "source": "Türkiye Today, 2 Jan 2027",
+   "url": "https://www.turkiyetoday.com/region/qatarenergy-halts-ras-laffan-mesaieed-ports-orders-all-vessels-out-3235738",
+   "place": [
+    "Ras Laffan",
+    51.55,
+    25.9
+   ],
+   "touches": "logistics",
+   "same": [
+    "gas:qatar"
+   ],
+   "push": [
+    {
+     "market": "gas",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "No LNG ship can load in Qatar."
+    },
+    {
+     "market": "coal",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Substitute",
+     "why": "Power plants burn more coal when gas is dear."
+    },
+    {
+     "market": "aluminium",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Logistics",
+     "why": "The Qatalum smelter stands beside the port of Mesaieed."
+    },
+    {
+     "market": "lng-carriers",
+     "dir": "down",
+     "kind": "indirect",
+     "stage": "Cargoes",
+     "why": "The ships that served Qatar look for other work."
+    }
+   ]
+  },
+  {
+   "id": "basra-loading",
+   "date": "2027-01-02",
+   "title": "Basra stops loading crude after two drones",
+   "text": "Two drones exploded above a loading platform near Basra, two oil sources told Reuters. Most of the crude of Iraq leaves from there.",
+   "source": "Reuters via MTV Lebanon, 2 Jan 2027",
+   "url": "https://www.mtv.com.lb/en/news/1773855",
+   "place": [
+    "Basra Oil Terminal",
+    48.85,
+    29.65
+   ],
+   "touches": "logistics",
+   "same": [
+    "oil:basra"
+   ],
+   "push": [
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Supply",
+     "why": "Iraq ships most of its crude from there."
+    },
+    {
+     "market": "diesel",
+     "dir": "up",
+     "kind": "indirect",
+     "stage": "Raw material",
+     "why": "Crude is most of what a refinery pays for."
+    }
+   ]
+  },
+  {
+   "id": "hormuz-support",
+   "date": "2027-01-02",
+   "title": "The US military stops helping ships through Hormuz",
+   "text": "It told shipping companies that it could not promise the safety of ships or crews, and advised them not to cross. It gave no date for a return.",
+   "source": "Bloomberg via Reuters, 2 Jan 2027",
+   "url": "https://bdnews24.com/world/1dijg51l8z",
+   "place": [
+    "Strait of Hormuz",
+    56.4,
+    26.5
+   ],
+   "touches": "logistics",
+   "same": [
+    "freight:support"
+   ],
+   "push": [
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "Fewer owners agree to enter the Gulf."
+    },
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "Without this help more cargoes stay in the Gulf."
+    }
+   ]
+  },
+  {
+   "id": "hormuz-mines",
+   "date": "2027-01-01",
+   "title": "Four tankers burn near Hormuz, Iran says",
+   "text": "Two Iranian navies say that they hit mines on 1 January. UKMTO counted 217 passages in the week, about 75% below the level before the war.",
+   "source": "Gulf News, 2 Jan 2027",
+   "url": "https://gulfnews.com/world/mena/middle-east-war-trump-says-iran-misbehaving-as-tehran-turns-locked-and-loaded-threat-on-us-tanker-explosion-off-oman-1.500802199",
+   "place": [
+    "Strait of Hormuz",
+    56.4,
+    26.5
+   ],
+   "touches": "logistics",
+   "push": [
+    {
+     "market": "tankers",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "War risk cover is priced again after every strike."
+    },
+    {
+     "market": "crude",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Logistics",
+     "why": "Ships wait outside when others burn."
+    }
+   ]
+  },
   {
    "id": "bauxite-quota",
    "date": "2026-12-31",
@@ -31,57 +258,6 @@
      "kind": "indirect",
      "stage": "Cargoes",
      "why": "A low quota would take long trips away from Capesizes."
-    }
-   ]
-  },
-  {
-   "id": "iran-strikes",
-   "date": "2026-12-31",
-   "title": "Washington weighs new strikes on Iran",
-   "text": "No decision was announced on 31 December. Brent rose by about 6% that day, to about 89.50 $/bbl, after a close of 84.32 the day before.",
-   "source": "EnergyNow, 31 Dec 2026",
-   "url": "https://energynow.com/2026/12/oil-prices-surge-more-than-6-as-potential-u-s-strikes-on-iran-fuel-supply-fears-on-final-trading-day-of-2026/",
-   "place": [
-    "Tehran",
-    51.4,
-    35.7
-   ],
-   "touches": "policy",
-   "push": [
-    {
-     "market": "crude",
-     "dir": "up",
-     "kind": "direct",
-     "stage": "Supply",
-     "why": "New strikes would keep Gulf exports below normal for longer."
-    },
-    {
-     "market": "diesel",
-     "dir": "up",
-     "kind": "indirect",
-     "stage": "Raw material",
-     "why": "Crude is most of what a refinery pays for."
-    },
-    {
-     "market": "gasoline",
-     "dir": "up",
-     "kind": "indirect",
-     "stage": "Raw material",
-     "why": "Crude is most of what a refinery pays for."
-    },
-    {
-     "market": "gas",
-     "dir": "up",
-     "kind": "indirect",
-     "stage": "Logistics",
-     "why": "Qatar ships its LNG through the same strait."
-    },
-    {
-     "market": "tankers",
-     "dir": "up",
-     "kind": "direct",
-     "stage": "Logistics",
-     "why": "War risk cover is priced again after every strike."
     }
    ]
   },
@@ -337,6 +513,32 @@
      "kind": "direct",
      "stage": "Logistics",
      "why": "A cargo that changes ship ties up two tankers."
+    }
+   ]
+  },
+  {
+   "id": "lithium-zimbabwe",
+   "date": "2026-12-30",
+   "title": "Zimbabwe's lithium ban is set for 1 January",
+   "text": "Only lithium sulphate may leave from that day. Miners ask for nine more months, and the chamber of mines says that those who build a plant may still get quotas.",
+   "source": "The Rio Times, 30 Dec 2026",
+   "url": "https://www.riotimesonline.com/zimbabwe-lithium-export-ban-2027-processing/",
+   "place": [
+    "Zimbabwe mines",
+    30.9,
+    -18.5
+   ],
+   "touches": "policy",
+   "same": [
+    "lithium:zimbabwe"
+   ],
+   "push": [
+    {
+     "market": "lithium",
+     "dir": "up",
+     "kind": "direct",
+     "stage": "Policy",
+     "why": "China would have to buy this ore elsewhere."
     }
    ]
   },
@@ -662,32 +864,6 @@
      "kind": "direct",
      "stage": "Supply",
      "why": "New ships arrive faster than new cargoes."
-    }
-   ]
-  },
-  {
-   "id": "lithium-zimbabwe",
-   "date": "2026-12-30",
-   "title": "Zimbabwe's lithium ban is set for 1 January",
-   "text": "Only lithium sulphate may leave from that day. Miners ask for nine more months, and the chamber of mines says that those who build a plant may still get quotas.",
-   "source": "The Rio Times, 30 Dec 2026",
-   "url": "https://www.riotimesonline.com/zimbabwe-lithium-export-ban-2027-processing/",
-   "place": [
-    "Zimbabwe mines",
-    30.9,
-    -18.5
-   ],
-   "touches": "policy",
-   "same": [
-    "lithium:zimbabwe"
-   ],
-   "push": [
-    {
-     "market": "lithium",
-     "dir": "up",
-     "kind": "direct",
-     "stage": "Policy",
-     "why": "China would have to buy this ore elsewhere."
     }
    ]
   },

@@ -6,12 +6,12 @@
    "group": "Energy",
    "name": "Crude oil",
    "chain": "oil",
-   "state": "Tight, easing",
+   "state": "Tight, new shock",
    "tone": "tight",
-   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply fell in November as attacks cut output, mostly in the Gulf. In December exports from the Middle East were the highest of the war on the count of Kpler. Stocks on land are being rebuilt and are still far below their level before the war.",
+   "read": "Buyers pay more for oil now than for oil later, which is the sign of a short market. Supply was getting better in December, with the highest exports of the war from the Middle East. On 2 January the US and Israel struck Iran again, and Iran now threatens every Gulf terminal that takes a tanker. Stocks on land are still far below their level before the war.",
    "supply": [
     1,
-    "World supply fell by 2.3 mb/d in November"
+    "Iran threatens the oil terminals of the Gulf"
    ],
    "demand": [
     -1,
@@ -79,9 +79,9 @@
     ],
     "Watch": [
      {
-      "text": "Brent settled at 84.32 $/bbl on 30 December. It was up 6% to about 89.50 the next day, as Washington weighed new strikes on Iran.",
-      "source": "EnergyNow, 31 Dec 2026",
-      "url": "https://energynow.com/2026/12/oil-prices-surge-more-than-6-as-potential-u-s-strikes-on-iran-fuel-supply-fears-on-final-trading-day-of-2026/"
+      "text": "Brent settled at 90.33 $/bbl on 31 December, up 7.1% on the day, as Washington weighed the strikes. It gained about 48% in 2026.",
+      "source": "The National, 2 Jan 2027",
+      "url": "https://thenationalnews.com/business/energy/2027/01/02/oil-prices-expected-to-surge-further-after-latest-strikes-on-iran"
      },
      {
       "text": "The counts do not agree on December. Kpler sees 23.8 mb/d of crude and fuel leaving the Middle East, the most since the war began. Vortexa sees a little less than in November, at about 90% of the level before the war.",
@@ -89,9 +89,9 @@
       "url": "https://gcaptain.com/vast-network-of-gulf-oil-transfers-shifts-to-evade-iran-attacks/"
      },
      {
-      "text": "Iran said on 25 December that Hormuz reopens only once the US stops its attacks and the war ends. Flows averaged 11.9 mb/d in the week to 22 December, about 70% of pre-war.",
-      "source": "Global Oil Shock, 25 Dec 2026",
-      "url": "https://globaloilshock.com/en/news/brent-crude-price-tanker-hit-jubail-ras-isa-25-december-2026/"
+      "text": "From 2 January Iran treats as a target any terminal that takes a tanker, in the Gulf and the Gulf of Oman. Hormuz carried 10.9 mb/d in the week to 29 December, about two thirds of pre-war.",
+      "source": "The National, 2 Jan 2027",
+      "url": "https://www.thenationalnews.com/business/energy/2027/01/02/iran-says-it-will-ban-oil-tankers-from-docking-at-arabian-gulf-and-gulf-of-oman-terminals/"
      }
     ]
    },
@@ -105,9 +105,9 @@
    "group": "Energy",
    "name": "Diesel",
    "chain": "oil",
-   "state": "Tight, easing",
+   "state": "Tight",
    "tone": "tight",
-   "read": "Diesel is still the shortest fuel, but the shortage is easing. US stocks have grown since mid November and pump prices are falling. Russian refineries still run at about half of capacity.",
+   "read": "Diesel is still the shortest fuel. The shortage was easing before the strikes of 2 January on Iran, with more stocks in the US since mid November and lower pump prices. Russian refineries still run at about half of capacity.",
    "supply": [
     1,
     "Russian refineries run at half of capacity"
@@ -260,12 +260,12 @@
    "group": "Energy",
    "name": "Natural gas and LNG",
    "chain": "gas",
-   "state": "Tight, easing",
+   "state": "Tight, new shock",
    "tone": "tight",
-   "read": "Europe is in winter with storage about 19 points under normal, and Qatar still ships far less than before the war. Prices were near a four-month low before Christmas because US cargoes keep coming. LNG plants in the US take more gas than ever.",
+   "read": "Europe is in winter with storage about 19 points under normal. On 2 January QatarEnergy closed its LNG port and told every ship to leave, after threats from Iran. Prices were near a four-month low before Christmas because US cargoes keep coming. LNG plants in the US take more gas than ever.",
    "supply": [
     1,
-    "Qatar still ships far less LNG"
+    "Qatar closed its LNG port on 2 January"
    ],
    "demand": [
     1,
@@ -290,9 +290,9 @@
    "facts": {
     "Supply": [
      {
-      "text": "QatarEnergy extended force majeure on its LNG to Edison of Italy until early May 2027. That covers 13 cargoes due from January to April, about 1.5 bcm.",
-      "source": "Edison via Egypt Oil & Gas, 19 Dec 2026",
-      "url": "https://egyptoil-gas.com/news/qatarenergy-extends-force-majeure-on-13-lng-shipments-to-edison/"
+      "text": "QatarEnergy suspended all work at the ports of Ras Laffan and Mesaieed on 2 January until further notice. Every ship had to leave, oil and gas carriers included.",
+      "source": "Türkiye Today, 2 Jan 2027",
+      "url": "https://www.turkiyetoday.com/region/qatarenergy-halts-ras-laffan-mesaieed-ports-orders-all-vessels-out-3235738"
      },
      {
       "text": "Two of the 14 trains at Ras Laffan were damaged in March. They make 17% of the LNG of Qatar and stay shut until mid to late 2029.",
@@ -1251,9 +1251,9 @@
    "group": "Ships",
    "name": "Crude tankers",
    "chain": "freight",
-   "state": "Tight, easing",
+   "state": "Tight, new shock",
    "tone": "tight",
-   "read": "Rates are off their October record and still about ten times normal. War risk sets the price in the Gulf, while empty ships are plentiful in the East.",
+   "read": "Rates are off their October record and still about ten times normal. On 2 January Iran threatened the oil terminals of the Gulf and the US military stopped helping ships through Hormuz. Empty ships are plentiful in the East.",
    "supply": [
     -1,
     "359 new tankers of all kinds in 2026"
@@ -1305,6 +1305,11 @@
      }
     ],
     "Watch": [
+     {
+      "text": "The US military suspended its support for ships that cross Hormuz on 2 January and advised against the trip. It gave no date for a return.",
+      "source": "Bloomberg via Reuters, 2 Jan 2027",
+      "url": "https://bdnews24.com/world/1dijg51l8z"
+     },
      {
       "text": "War risk cover for Hormuz had risen to about 7% of the value of the ship by 21 December, from about 5% in the weeks before.",
       "source": "McGill and Partners via Insurance Journal, 21 Dec 2026",
@@ -1447,6 +1452,11 @@
      }
     ],
     "Watch": [
+     {
+      "text": "QatarEnergy closed the port of Ras Laffan on 2 January until further notice and told every ship to leave.",
+      "source": "Türkiye Today, 2 Jan 2027",
+      "url": "https://www.turkiyetoday.com/region/qatarenergy-halts-ras-laffan-mesaieed-ports-orders-all-vessels-out-3235738"
+     },
      {
       "text": "Clarksons says spot rates could stay soft into 2027.",
       "source": "Ship Universe, 24 Dec 2026",
