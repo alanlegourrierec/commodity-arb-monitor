@@ -10,6 +10,7 @@ let lang = store.get('atlas-lang') || (!host && (navigator.language || 'en').toL
 /* numbers never break away from their thousands or their unit */
 const glue = s => typeof s === 'string' ? s.replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f').replace(/(\d) (?=(?:Mt|kt|t|%|m|dwt|tpl|km|bcm|Gm³|m³)(?![\wÀ-ÿ]))/g, '$1\u00a0') : s;
 const tr = v => glue(Array.isArray(v) ? v[lang === 'fr' ? 1 : 0] : v);
+const oneOf = (v, u) => lang === 'fr' && v < 2 ? tr(u).replace(/^(million|milliard|billion|tonne)s\b/, '$1') : tr(u);      // French counts from two, 1,5 million de barils
 const loc = () => lang === 'fr' ? 'fr-FR' : 'en-GB';
 const num = (n, d = 0) => n.toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
 /* containers of a trade in a year, 25 tonnes each unless the page says otherwise, rounded to what the figure is worth */
@@ -21,7 +22,7 @@ const usd = v => '$' + num(v, v < 10 ? 2 : v < 100 ? 1 : 0);
 const big = v => v >= 1e6 ? '$' + num(v / 1e6, v < 1e7 ? 2 : 1) + (lang === 'fr' ? '\u00a0M' : 'm') : '$' + num(Math.round(v / 1000)) + 'k';
 const cap = x => x.charAt(0).toUpperCase() + x.slice(1), sum = a => a.reduce((x, y) => x + y, 0);
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
-const LONG = { AE: ['UAE', 'Émirats'], US: ['United States', 'États-Unis'], KR: ['South Korea', 'Corée du Sud'], TR: ['Turkey', 'Turquie'], RU: ['Russia', 'Russie'], CI: ['Ivory Coast', 'Côte d’Ivoire'], GB: ['United Kingdom', 'Royaume-Uni'], CN: ['China', 'Chine'], LA: ['Laos', 'Laos'], CD: ['DR Congo', 'RD Congo'], CG: ['Congo', 'Congo'], MM: ['Myanmar', 'Birmanie'], CZ: ['Czechia', 'Tchéquie'], DO: ['Dominican Rep.', 'Rép. dominicaine'], EU: ['Europe', 'Europe'], HK: ['Hong Kong', 'Hong Kong'] };
+const LONG = { AE: ['UAE', 'Émirats'], US: ['United States', 'États-Unis'], KR: ['South Korea', 'Corée du Sud'], TR: ['Turkey', 'Turquie'], RU: ['Russia', 'Russie'], CI: ['Ivory Coast', 'Côte d’Ivoire'], GB: ['United Kingdom', 'Royaume-Uni'], CN: ['China', 'Chine'], LA: ['Laos', 'Laos'], CD: ['DR Congo', 'RD Congo'], CG: ['Congo', 'Congo'], MM: ['Myanmar', 'Birmanie'], VN: ['Vietnam', 'Vietnam'], KG: ['Kyrgyzstan', 'Kirghizistan'], FK: ['Falkland Islands', 'Îles Malouines'], CZ: ['Czechia', 'Tchéquie'], DO: ['Dominican Rep.', 'Rép. dominicaine'], EU: ['Europe', 'Europe'], HK: ['Hong Kong', 'Hong Kong'] };
 let dn = {};
 const country = c => LONG[c] ? tr(LONG[c]) : ((dn[lang] ||= new Intl.DisplayNames([lang], { type: 'region' })).of(c) || c);
 
@@ -33,7 +34,7 @@ let ship = null, sel = null, hover = null, tab = 'home', make = false, sortBy = 
 const MK = { hire: {}, fuel: null, route: null, kn: null, cargo: null };      // the market typed in the voyage tab
 const isF = () => CH.page.type === 'freight';
 const title = r => r.t ? tr(r.t) : r.dom ? `${tr(r.lp[0][0]).split(',')[0]} → ${tr(r.dp[0][0]).split(',')[0]}` : `${country(r.o)} → ${country(r.d)}`;
-const sn = s => tr(S[s].n), passes = r => !!CH?.co && r.o !== CH.co && r.d !== CH.co, adds = r => !r.dom && !r.hub && !passes(r), tons = l => sum(l.filter(r => !r.hub).map(r => r.kt));      // a hub is a second leg of tonnes that another route counts already
+const sn = s => tr(S[s].n), passes = r => !!CH?.co && r.o !== CH.co && r.d !== CH.co, adds = r => !r.dom && !r.hub && !passes(r), leg = r => !isC() && !!(r.dom || r.hub), tons = l => sum(l.filter(r => !r.hub).map(r => r.kt));      // a hub is a second leg of tonnes that another route counts already. A leg inside a country or a second leg is drawn, but it is not one of the trades that are counted
 const kept = r => on[r.s] && (!ship || r.g === ship) && (!isC() || way.has(passes(r) ? 'via' : r.o === CH.co ? 'out' : 'in'));              // the parts and the ship that are switched on
 const MAIN = 12;                                                             // routes drawn for each product when only the main ones are asked for
 let lim = store.get('atlas-lim') === 'all' ? Infinity : +store.get('atlas-lim') || MAIN;
@@ -48,14 +49,20 @@ const evs = () => CH.E ||= isC() ? happened(CH.co) : NEWS.concat(cmp() || isF() 
 const evBy = id => evs().find(e => e.id === id), fresh = e => Date.now() - Date.parse(e.d) < 28 * 864e5;
 const kindOf = e => tr(K.k[e.k] || T.ev[e.g] || T.ev.x), atOf = e => e.at ? tr(e.at) : '';
 /* one mark for all the events of a place, so that they never cover each other */
-function flags(os) {
+function flags(os, pins) {
   const out = []; if (!lay.has('news') && sel?.t !== 'n') return out;
   const far4 = view.k / whole().k < 1.5 && !isC(), gap = far4 ? 27 : 18;      // on the whole world close events share one mark, and the older facts on countries wait for a closer look
   for (const e of evs()) if (e.p && (lay.has('news') || sel.list.includes(e.id)) && !(far4 && e.co && !fresh(e) && !(sel?.t === 'n' && sel.list.includes(e.id)))) for (const o of os) { const X = sx(e.p[0], o), Y = sy(my(e.p[1])); if (X < -12 || X > W + 12 || Y < -12 || Y > H + 12) continue; const g = out.find(g => Math.hypot(g.X - X, g.Y - Y) < gap); if (g) { if (!g.l.includes(e)) g.l.push(e); } else out.push({ X, Y, l: [e] }); }
+  if (pins) {
+    const put = pins.map(p => [p.X, p.Y, p.r]); for (const g of out) { g.now = g.l.some(fresh); g.r = g.now ? 9 : 6.5; }
+    for (const g of out.sort((a, b) => b.now - a.now)) { const r = g.r * 1.2, x = g.X, y = g.Y; let at = [x + 5, y - 14]; seek: for (const d of [0, 10, 15, 20, 26, 33, 41]) for (let i = 0; i < (d ? 12 : 1); i++) { const t = -Math.PI / 2 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 6, a = x + Math.cos(t) * d, b = y + Math.sin(t) * d; if (put.every(p => Math.hypot(p[0] - a, p[1] - b) > p[2] + r - 1)) { at = [a, b]; break seek; } } [g.X, g.Y] = at; if (Math.hypot(at[0] - x, at[1] - y) > 24) g.from = [x, y]; put.push([...at, r]); }
+    return out;
+  }
   const near4 = out.length ? spots(lit()) : []; for (const g of out) { g.now = g.l.some(fresh); g.r = g.now ? 9 : 6.5; if (near4.some(s => os.some(o => Math.hypot(sx(s.x, o) - g.X, sy(my(s.y)) - g.Y) < 11))) { g.X += 5; g.Y -= 14; } } return out;      // a flag stands beside the mine or the port, not on it
 }
 function flag(c, g) {
   const hot = sel?.t === 'n' && g.l.some(e => sel.list.includes(e.id)) || hover?.t === 'n' && g.l.some(e => hover.list.includes(e.id)), r = g.r, m = g.l.length;
+  if (g.from) for (const [w, k] of [[3.2, col.halo], [1.1, '#14181b']]) { c.beginPath(); c.moveTo(...g.from); c.lineTo(g.X, g.Y); c.lineWidth = w; c.strokeStyle = k; c.stroke(); }
   c.save(); c.translate(g.X, g.Y); c.beginPath(); c.moveTo(0, -r * 1.25); c.lineTo(r * 1.25, 0); c.lineTo(0, r * 1.25); c.lineTo(-r * 1.25, 0); c.closePath(); c.lineJoin = 'round'; c.lineWidth = hot ? 6 : 3.6; c.strokeStyle = hot ? col['map-ink'] : col.halo; c.stroke(); c.lineWidth = 1.4; c.strokeStyle = '#14181b'; c.fillStyle = g.now ? col.warn : '#fff4cf'; c.fill(); c.stroke();
   c.fillStyle = '#14181b'; c.textAlign = 'center'; c.textBaseline = 'middle'; if (g.now || m > 1) { c.font = `800 ${g.now ? 12 : 10}px ${F}`; c.fillText(m > 1 ? m : '!', 0, .8); } c.restore();
 }
@@ -72,27 +79,34 @@ const act = s => tr(CH.page.make?.n?.[s] || S[s].act);
 const amt = (kt, s) => { const u = S[s]?.u; return u ? num(kt / u.f, kt / u.f < 10 ? 1 : 0) + '\u00a0' + tr(u.n) : mass(kt); };
 const heft = r => cmp() ? Math.abs(r.now - r.was) : CH.lw(r);                      // what puts a trade before another
 const share = r => cmp() ? change(r.was, r.now) : r.hub ? tr(T.hub) : r.w == null ? '' : (r.wa ? '≈\u00a0' : '') + part(r.w), wshare = a => { const l = a.filter(r => !r.hub); const miss = l.filter(r => r.w == null); return !l.length || tons(miss) > tons(l) * .05 ? '' : (l.some(r => r.wa) || miss.length ? '≈\u00a0' : '') + part(sum(l.map(r => r.w || 0))); };
-const both = (kt, s, p) => amt(kt, s) + (p ? ', ' + p : ''), wOf = r => tr(r.wn || (isC() ? ALL.st[r.ch][r.st].of : S[r.s].w?.of) || '');
+const aside = r => r.dom && !isC() ? tr(T.dom) : share(r), both = (kt, s, p) => amt(kt, s) + (p ? ', ' + p : ''), wOf = r => tr(r.wn || (isC() ? ALL.st[r.ch][r.st].of : S[r.s].w?.of) || '');
 /* the hundred percent of a product. What is drawn now, the other routes of the map, the trades too small for it and what never leaves its country */
-const fold = s => { const W = S[s].w, X = S[s].x; if (!W || !X || cmp()) return null; const a = R.filter(r => r.s === s && adds(r)), now = sum(a.filter(r => ship ? r.g === ship : r.rk < lim).map(r => r.w || 0)), map = sum(a.map(r => r.w || 0)), out = Math.max(X.p, map); return { now, map: map - now, small: out - map, home: 1 - out, out, e: X.e || W.a }; };
-const FOLD = ['now', 'map', 'small', 'home'], foldBar = (s, big) => { const f = fold(s); return f ? `<span class="fold${big ? ' big4' : ''}" role="img" aria-label="${esc(FOLD.map(k => `${tr(T.fold[k])} ${pct(f[k])}`).join(', '))}">${FOLD.filter(k => f[k] > .0005).map(k => `<i class="${k}" style="flex:${f[k].toFixed(4)}"${big ? ` title="${esc(tr(T.fold[k]))}, ${pct(f[k])}"` : ''}>${big && f[k] > .07 ? pct(f[k]) : ''}</i>`).join('')}</span>` : ''; };
+const fold = s => { const W = S[s].w, X = S[s].x; if (!W || !X || cmp()) return null; const a = R.filter(r => r.s === s && adds(r)), now = sum(a.filter(r => ship ? r.g === ship : r.rk < lim).map(r => r.w || 0)), map = sum(a.map(r => r.w || 0)), out = Math.max(X.p, map); return { now, map: map - now, small: out - map, home: 1 - out, out, e: X.e || W.a, r: X.r }; };
+const FOLD = ['now', 'map', 'small', 'home'], foldBar = f => { const k4 = FOLD.filter(k => f[k] > .0005); return `<span class="fold" aria-hidden="true">${k4.map(k => `<i class="${k}" style="flex:${f[k].toFixed(4)}"></i>`).join('')}</span><span class="figs">${k4.map(k => `<span><i class="${k}"></i><span><strong>${pct(f[k])}</strong> ${tr(T.fold[k === 'home' && f.r || k])}</span></span>`).join('')}</span>`; };
 const sent = s => { const f = fold(s), use = S[s].w?.n[0] === 'World use'; return f && S[s].w.n[0] !== 'World capacity' ? (f.e ? '≈\u00a0' : '') + tr(use ? T.imported : T.exported)(pct(f.out)) : ''; };
-const folds = () => { const l = ST.filter(s => fold(s)); return l.length ? `<section class="folds"><h2>${tr(T.fold_h)}</h2><p class="lead">${tr(T.fold_p)}</p><div class="key">${FOLD.filter(k => l.some(s => fold(s)[k] > .0005)).map(k => `<span><i class="${k}"></i>${tr(T.fold[k])}</span>`).join('')}</div>${l.map(s => `<div class="f4" style="--c:var(--${s});--o:var(--on-${s})"><b>${sn(s)}</b><em>${amt(S[s].w.v, s)}${S[s].w.el ? ' ' + esc(tr(S[s].w.el)) : ''}</em>${foldBar(s, true)}</div>`).join('')}</section>` : ''; };
+const folds = () => { const l = ST.filter(s => fold(s)); return l.length ? `<section class="folds"><h2>${tr(T.fold_h)}</h2><p class="lead">${tr(T.fold_p)(Object.fromEntries(l.map(s => [fold(s).r, 1])))}${l.some(s => fold(s).map > .0005) ? ' ' + tr(T.fold_s) : ''}</p>${l.map(s => `<div class="f4" style="--c:var(--${s})"><b>${sn(s)}</b><em>${amt(S[s].w.v, s)}${S[s].w.el ? ' ' + esc(tr(S[s].w.el)) : ''}${sent(s) ? ', ' + sent(s) : ''}</em>${foldBar(fold(s))}</div>`).join('')}</section>` : ''; };
+/* the share of a coloured tile. The whole bar is what the world makes, the white part is what the routes drawn carry, and the words below say it */
+const sumW = l => sum(l.filter(r => !r.hub).map(r => r.w || 0)), gauge = (l, p, W, s) => `<span class="gauge"><i aria-hidden="true"><s style="width:${Math.min(100, sumW(l) * 100).toFixed(1)}%"></s></i><span>${tr(T.w_cap)(p, tr(W.n))} <small>(${amt(W.v, s)}${W.el ? ' ' + tr(W.el) : ''})</small></span></span>`;
 const madeOf = (v, s) => { const u = CH.page.make.u?.[s]; return u ? num(v, v < 10 ? 1 : 0) + '\u00a0' + tr(u) : mass(v); };
 
 /* ---------- mines, plants and ports ---------- */
-const LAY = { mine: 'mine', field: 'mine', plant: 'plant', lng_out: 'port', lng_in: 'port', port: 'port' }, MARK = { mine: 'M6 1.2L11.2 10.4H.8z', plant: 'M1.6 1.6H10.4V10.4H1.6z', port: 'M6 1A5 5 0 1 0 6 11A5 5 0 1 0 6 1z' };
+const LAY = { mine: 'mine', field: 'mine', plant: 'plant', store: 'plant', hub: 'plant', lng_out: 'port', lng_in: 'port', port: 'port' }, MARK = { mine: 'M6 1.2L11.2 10.4H.8z', plant: 'M1.6 1.6H10.4V10.4H1.6z', port: 'M6 1A5 5 0 1 0 6 11A5 5 0 1 0 6 1z' };
 const ICON = { ...MARK, pipe: 'M0 4H12M0 8H12', route: 'M.8 9.6C3 1.4 6 11.4 11.2 2.4', news: 'M6 .6L11.4 6L6 11.4L.6 6z' };
 const lay = new Set((visit.get('atlas-layers') ?? 'mine,plant,port,pipe,route,news').split(',').filter(k => ICON[k]));      // everything is on at each visit, one click takes a layer away
 let SI = null, wait4 = null;                                                 // every site of the atlas, loaded the first time one is asked for
 const loadSites = () => wait4 ||= get('sites.json').then(d => { SI = d; dirty = true; }).catch(() => { wait4 = null; });
+let LC = null, waitL = null;                                                  // the smaller mines, fields and plants of each country. Only the view of their country shows them
+const loadLocal = () => waitL ||= Promise.all([loadSites(), get('local.json')]).then(([, d]) => { d.o = SI.words.length; SI.words.push(...d.w); LC = d; dirty = true; }).catch(() => { waitL = null; });
 const layers = () => (isF() || cmp() ? ['port'] : ['mine', 'plant', 'port'].filter(k => k !== 'plant' || CH.id !== 'gas' && CH.id !== 'coal')).concat(!make && (isC() ? PP.some(p => p.c.includes(CH.co)) : CH.id === 'oil') ? 'pipe' : [], make ? 'route' : [], 'news'), layName = k => tr(T.places[isC() ? 'co' : CH.id]?.[k] || T.places[''][k]);
 let RS = null, waitR = null;                                                  // proven reserves by country and by place
 const loadRes = () => waitR ||= get('reserves.json').then(d => { RS = d; dirty = true; if (make) render(); }).catch(() => { waitR = null; });
 const mats = c => RS ? Object.values(RS.m).filter(m => m.ch === (c || CH.id)) : [], resOf = id => mats().filter(m => m.c[id]).map(m => ({ m, ...m.c[id] }));
 const rv = v => num(v, v >= 100 || v >= 10 && v % 1 === 0 ? 0 : v >= 1 ? 1 : v >= .1 ? 2 : 3);
 const deposit = p => p.i ? sitesHere().find(s => s.i === p.i) || null : RS.places[p.j];                  // a place already on the map, or one that only has a reserve figure
-const resName = p => tr(p.l || deposit(p)?.n || ''), resShare = r => tr(r.m.more ? T.w_most : T.w_world)(part(r.v / r.m.w)), resUnit = m => tr(m.pu || m.u), resKind = p => [T.r_kind, T.r_kind2, T.r_kind3][p.k || 0];
+const STEP4 = { mine: 0, field: 0, plant: 1, lng_out: 2, lng_in: 2, store: 3, hub: 4 }, heavy = s => s.g || 0;      // the order of the kinds in a list, and what a place weighs on the world market, for the order and the size only
+/* how a place looks. Nothing when it works, else it stopped, it is being built, or it is a deposit that nobody mines */
+const look = s => s.k === 'deposit' ? making() ? 'dep' : ['', 'stop', 'dep'][s.t] : s.is || '';
+const resName = p => tr(p.l || deposit(p)?.n || ''), resShare = r => tr(r.m.more ? T.w_most : T.w_world)(part(r.v / r.m.w)), resUnit = (m, v) => oneOf(v, m.pu || m.u), resKind = p => [T.r_kind, T.r_kind2, T.r_kind3][p.k || 0];
 /* the deposits with a published figure that are not among the mines and fields of the map */
 const extra = () => { if (!RS) return []; if (CH.X) return CH.X; const a = []; for (const m of mats()) for (const c in m.c) for (const p of m.c[c].p || []) if (p.j != null) { const d = RS.places[p.j]; let v = a.find(z => z.j === p.j); if (!v) a.push(v = { j: p.j, i: 'dep-' + p.j, k: 'deposit', n: d.n, c, x: d.x, y: d.y, t: d.t, s: [m.s], z: 0, h: [] }); v.h.push([m, p]); if (!v.s.includes(m.s)) v.s.push(m.s); } return CH.X = a; };
 const sitesHere = () => CH.Z || SI?.sites[CH.id] || [], near = (a, b) => Math.abs(a.x - b.x) < .8 && Math.abs(a.y - b.y) < .8;
@@ -111,7 +125,7 @@ function portsHere() {
 }
 const siteBy = id => sitesHere().find(s => s.i === id) || portsHere().find(p => p.i === id) || extra().find(p => p.i === id);
 function siteRoutes(s) {
-  if (!s) return { out: [], in: [], all: [] }; const pickR = f => R.filter(r => f(r)), at1 = (l, s) => l.some(p => near({ x: p[1], y: p[2] }, s)), link = CH.page.links || {}; let out = [], inn = [];
+  if (!s || s.loc) return { out: [], in: [], all: [] }; const pickR = f => R.filter(r => f(r)), at1 = (l, s) => l.some(p => near({ x: p[1], y: p[2] }, s)), link = CH.page.links || {}; let out = [], inn = [];
   if (s.k === 'deposit') return { out, in: inn, all: [] };
   if (s.k === 'port') { out = s.out.map(i => byId[i]); inn = s.in.map(i => byId[i]); }
   else if (s.k === 'lng_out') { out = pickR(r => (r.ch ? r.ch === 'gas' && r.st : r.s) === 's1' && r.o === s.c && at1(r.lp, s)); }
@@ -124,19 +138,41 @@ function siteRoutes(s) {
 function spots(L) {
   const own = sel?.t === 's' ? siteBy(sel.id) : null, C = (L || own) && !making() ? new Set((L || []).flatMap(r => [r.o, r.d]).concat(own ? own.c : [], CH.co || [])) : null, a = [];
   if (lay.has('mine') || lay.has('plant') || lay.has('port')) for (const s of sitesHere()) if (s === own || !s.dup && lay.has(LAY[s.k]) && s.s.some(k => on[k]) && (!C || C.has(s.c))) a.push(s);
-  if (making() && lay.has('mine')) for (const s of extra()) if (s.s.some(k => on[k])) a.push(s);
+  if ((making() || isC()) && lay.has('mine')) for (const s of extra()) if (s.s.some(k => on[k])) a.push(s);
   if (own && !a.includes(own)) a.push(own);
   if (lay.has('port')) { const ids = new Set((L || R.filter(shown)).map(r => r.id)), G = CH.id === 'gas' ? sitesHere().filter(s => LAY[s.k] === 'port') : []; for (const p of portsHere()) if (p !== own && p.out.concat(p.in).some(i => ids.has(i)) && !(G.length && p.s.every(k => k === 's1') && G.some(g => near(g, p)))) a.push(p); }
   return a.sort((p, q) => (q === own) - (p === own) || q.z - p.z);
 }
 const tone = s => s.k === 'plant' ? s.s.at(-1) : s.s[0];
+/* one sign. Full when the place works, barred when it stopped, dotted while it is being built, hollow for a deposit */
+function sign(c, g, X, Y, r, color, is, hot) {
+  const shape = () => { c.beginPath(); if (g === 'mine') { c.moveTo(X, Y - r * 1.1); c.lineTo(X + r * 1.08, Y + r * .8); c.lineTo(X - r * 1.08, Y + r * .8); c.closePath(); } else if (g === 'plant') c.rect(X - r * .86, Y - r * .86, r * 1.72, r * 1.72); else if (g === 'store') { c.ellipse(X, Y - r * .66, r * .84, r * .36, 0, Math.PI, 0); c.ellipse(X, Y + r * .66, r * .84, r * .36, 0, 0, Math.PI); c.closePath(); } else c.arc(X, Y, r * .92, 0, 7); }, lid = k => { if (g !== 'store') return; c.beginPath(); c.ellipse(X, Y - r * .66, r * .84, r * .36, 0, 0, Math.PI); c.lineWidth = 1.3; c.strokeStyle = k; c.stroke(); };      // a store is a tank with its lid
+  shape(); c.lineJoin = 'round'; c.lineWidth = hot ? 5 : 3; c.strokeStyle = hot ? col['map-ink'] : col.halo; c.stroke(); if (!is) { c.fillStyle = color; c.fill(); lid(col.halo); return; }
+  c.fillStyle = col.halo; c.fill(); c.strokeStyle = color; c.lineWidth = 1.7; if (is === 'stop') { c.save(); c.clip(); c.beginPath(); c.moveTo(X - r * 1.3, Y + r * 1.3); c.lineTo(X + r * 1.3, Y - r * 1.3); c.stroke(); c.restore(); c.strokeStyle = color; c.lineWidth = 1.7; shape(); }
+  if (is === 'build') c.setLineDash([2.5, 2]); c.stroke(); c.setLineDash([]); lid(color);
+}
+/* in a country no sign covers another. The largest ones keep their place, the others step aside a little with a thin line to their true point, and those that find no room are a dot until one looks closer. At the closest zoom they may step further, so that every place has its sign */
+const SPR = { key: '', at: new Map(), less: 0 };
+function spread(l) {
+  const q = Math.log(1.06), k = Math.exp(Math.round(Math.log(view.k) / q) * q), own = sel?.t === 's' ? sel.id : '', key = [CH.id, k.toFixed(2), [...lay], ST.filter(s => on[s]), own, l.length, W < 620].join('|'); if (SPR.key === key) return SPR;
+  const put = [], at = new Map(), was = SPR.less; let less = 0; const first = s => s.i === own ? 9 : s.k === 'port' ? s.z * .8 : s.z, n4 = CH.Z.length, z = Math.min(1.5, .8 + .2 * zf() * view.k / whole().k) * (W < 620 ? .85 : 1) * (n4 > 120 ? .84 : n4 > 60 ? .9 : 1);
+  for (const s of l.slice().sort((a, b) => first(b) - first(a))) {
+    const r = (4 + 4.8 * s.z) * z, x = s.x * k, y = -my(s.y) * k, free = (a, b) => put.every(p => { const u = p[0] - a, v = p[1] - b, m = (p[2] + r) * .95 + 1; return u * u + v * v >= m * m; }); let best = null;
+    if (s.i === own || free(x, y)) best = [0, 0];
+    else { let n = put[0], d0 = 1e9; for (const p of put) { const d = Math.hypot(p[0] - x, p[1] - y); if (d < d0) { d0 = d; n = p; } } const a0 = d0 > .5 ? Math.atan2(y - n[1], x - n[0]) : -Math.PI / 2;
+      for (let d = 5; d <= (s.k === 'port' ? 15 : 23) + (k > 90 ? 20 : 0) && !best; d += 3) { const m = Math.max(8, Math.round(d * .8)); for (let i = 0; i < m; i++) { const t = a0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 2 * Math.PI / m, a = Math.cos(t) * d, b = Math.sin(t) * d; if (free(x + a, y + b)) { best = [a, b]; break; } } } }
+    if (best) { put.push([x + best[0], y + best[1], r]); at.set(s, [best[0], best[1], r]); } else less++;
+  }
+  Object.assign(SPR, { key, at, less }); if (less !== was) setTimeout(note); return SPR;
+}
 function marks(c, os, L) {
-  const out = [], z = Math.min(1.5, .8 + .2 * zf() * view.k / whole().k), small = W < 620 ? .85 : 1, l = spots(L);
-  for (let i = l.length; i--;) { const s = l[i], dep = s.k === 'deposit', g = dep ? 'mine' : LAY[s.k], r = (dep ? 5 : 4.2 + 5.2 * s.z) * z * small, hot = sel?.t === 's' && sel.id === s.i || hover?.t === 's' && hover.id === s.i || hover?.t === 'c' && hover.id === s.c && making(); for (const o of os) {
-    const X = sx(s.x, o), Y = sy(my(s.y)); if (X < -12 || X > W + 12 || Y < -12 || Y > H + 12) continue; out.unshift({ s, X, Y, r }); if (!c) continue; c.beginPath();
-    if (g === 'mine') { c.moveTo(X, Y - r * 1.1); c.lineTo(X + r * 1.08, Y + r * .8); c.lineTo(X - r * 1.08, Y + r * .8); c.closePath(); } else if (g === 'plant') c.rect(X - r * .86, Y - r * .86, r * 1.72, r * 1.72); else c.arc(X, Y, r * .92, 0, 7);
-    c.lineJoin = 'round'; c.lineWidth = hot ? 5 : 3; c.strokeStyle = hot ? col['map-ink'] : col.halo; c.stroke(); if (dep) { c.fillStyle = col.halo; c.fill(); c.lineWidth = 1.7; c.strokeStyle = col[tone(s)]; c.stroke(); } else { c.fillStyle = col[tone(s)]; c.fill(); }
-    if (s.k === 'lng_in' || s.k === 'port' && !s.out.length) { c.beginPath(); c.arc(X, Y, r * .42, 0, 7); c.fillStyle = col.halo; c.fill(); } } }
+  const out = [], z = Math.min(1.5, .8 + .2 * zf() * view.k / whole().k), small = W < 620 ? .85 : 1, l = spots(L), A4 = isC() ? spread(l).at : null, todo = [];
+  for (let i = l.length; i--;) { const s = l[i], at = A4?.get(s), r = at ? at[2] : (s.k === 'deposit' ? 5 : 4.2 + 5.2 * s.z) * z * small; if (A4 && !at) { if (c) for (const o of os) { c.beginPath(); c.arc(sx(s.x, o), sy(my(s.y)), 2.6, 0, 7); c.lineWidth = 2.2; c.strokeStyle = col.halo; c.stroke(); c.fillStyle = col[tone(s)]; c.fill(); } continue; } for (const o of os) { const x = sx(s.x, o), y = sy(my(s.y)), X = x + (at?.[0] || 0), Y = y + (at?.[1] || 0); if (X < -12 || X > W + 12 || Y < -12 || Y > H + 12) continue; out.unshift({ s, X, Y, r }); todo.push([s, X, Y, r, x, y]); } }
+  if (c) for (const pass of [[col.halo, 3.2, 2.9], [col['map-ink'], 1.1, 1.7]]) for (const [, X, Y, , x, y] of todo) if (X !== x || Y !== y) { c.setLineDash([]); c.beginPath(); c.moveTo(x, y); c.lineTo(X, Y); c.lineWidth = pass[1]; c.strokeStyle = c.fillStyle = pass[0]; c.stroke(); c.beginPath(); c.arc(x, y, pass[2], 0, 7); c.fill(); }
+  if (c) for (const [s, X, Y, r] of todo) {
+    if (sel?.t === 's' && sel.id === s.i) for (const [w, k] of [[5.5, col.halo], [2.4, col['map-ink']]]) { c.beginPath(); c.arc(X, Y, r * 1.25 + 4, 0, 7); c.lineWidth = w; c.strokeStyle = k; c.stroke(); }
+    const hot = sel?.t === 's' && sel.id === s.i || hover?.t === 's' && hover.id === s.i || hover?.t === 'c' && hover.id === s.c && making(), is = look(s); sign(c, s.k === 'deposit' ? 'mine' : s.k === 'store' || s.k === 'hub' ? 'store' : LAY[s.k], X, Y, r, col[tone(s)], is, hot);
+    if (!is && (s.k === 'lng_in' || s.k === 'port' && !s.out.length)) { c.beginPath(); c.arc(X, Y, r * .42, 0, 7); c.fillStyle = col.halo; c.fill(); } }
   return out;
 }
 
@@ -148,7 +184,7 @@ let W = 0, H = 0, dpr = 1, col = {}, kMin = 2, tags = [], dirty = true;
 const css = v => { const p = document.createElement('i'); p.style.color = `var(${v})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
 const paint = () => { for (const k of ['sea', 'land', 'land-on', 'coast', 'halo', 'map-ink', 'map-soft', 'ink', 'on-s1', 'on-s2', 'on-s3', 'on-s4', 'bg', 'warn']) col[k] = css('--' + k); for (const k of ['s1', 's2', 's3', 's4']) col[k] = css('--map-' + k); const rgb = c => c.match(/[\d.]+/g).slice(0, 3).map(Number), g = rgb(col.land).map((v, i) => (v + rgb(col.sea)[i]) / 2); for (const s of ['s1', 's2', 's3', 's4']) for (const [k, q] of [['0', .17], ['1', .36]]) col[s + k] = `rgb(${rgb(col[s]).map((v, i) => Math.round(v * q + g[i] * (1 - q))).join(',')})`; dirty = true; };
 const zf = () => Math.min(2.6, Math.pow(view.k / 3.2, .38));
-const wide = kt => Math.max(1.1, Math.min(17, Math.sqrt(kt / CH.scale) * 13.7) * (CH.co ? .7 : 1)) * zf();
+const wide = kt => Math.max(1.1, Math.min(17, Math.sqrt(kt / CH.scale) * 13.7) * (CH.co ? .48 : 1)) * zf();
 const side = s => S[s].o * 3.1 * zf();
 const sx = (x, o = 0) => (x + o - view.x) * view.k + W / 2, sy = y => (view.y - y) * view.k + H / 2;
 const wraps = () => { const l = view.x - W / 2 / view.k, r = view.x + W / 2 / view.k, [w, e] = CH?.far || [-200, 200], a = []; for (let o = -720; o <= 720; o += 360) if (o + e > l && o + w < r) a.push(o); return a; };   // a line across the Pacific can run past the edge of the map
@@ -159,7 +195,8 @@ function size() {
   kMin = Math.max(W / 360, 1.55); dirty = true;
 }
 function whole() { return { k: Math.max(W / 306, H / 235, 1.9), x: W < 620 ? 48 : 21, y: 13 }; }
-function clampView() { view.k = Math.max(kMin, Math.min(60, view.k)); while (view.x > 180) view.x -= 360; while (view.x < -180) view.x += 360; view.y = Math.max(-62, Math.min(92, view.y)); }
+const kMax = () => isC() ? 130 : 60;
+function clampView() { view.k = Math.max(kMin, Math.min(kMax(), view.k)); while (view.x > 180) view.x -= 360; while (view.x < -180) view.x += 360; view.y = Math.max(-62, Math.min(92, view.y)); }
 let fly = null, ctl = [298, 60], foot = [348, 74];     // room taken by the switches at the top left and by the legend at the bottom left
 const room = () => { const e = $('#sea'), n = $('#note'); ctl = [e.offsetLeft + e.offsetWidth + 6, e.offsetTop + e.offsetHeight + 6]; foot = n.hidden ? [0, 0] : [n.offsetLeft + n.offsetWidth + 6, H - n.offsetTop + 6]; };
 function go(v, ms = 650) {
@@ -238,7 +275,7 @@ function drawBase() {
   }
   c.setLineDash([]);
   if (hover?.t === 'l') { const h = chains[hover.k]; c.strokeStyle = col['map-ink']; c.lineWidth = 2; const w = wide(hover.q) / 2 + 3; for (const o of os) if (inView(h, o)) for (const q of [-w, w]) { trace(c, h.x, h.y, h.n[hover.s], o, side(hover.s) * h.f + q); c.stroke(); } }
-  cw.setTransform(dpr, 0, 0, dpr, 0, 0); cw.clearRect(0, 0, W, H); const N = flags(os); if (M) makers(cw, os, N); else { ports(c, os, L); labels(cw, os, L, N); }
+  cw.setTransform(dpr, 0, 0, dpr, 0, 0); cw.clearRect(0, 0, W, H); const N = isC() ? [] : flags(os); if (M) makers(cw, os, N); else { ports(c, os, L); labels(cw, os, L, N); }
   for (const g of N) flag(cw, g); tags.unshift(...N.map(g => ({ X: g.X - g.r - 5, Y: g.Y - g.r - 5, w: g.r * 2 + 10, h: g.r * 2 + 10, ev: g.l.map(e => e.id) })));
 }
 function ports(c, os, L) {
@@ -259,14 +296,18 @@ const text = (c, s, x, y, font, color, halo) => { c.font = font; if (halo) { c.l
 /* names of the mines, plants and ports, each only where there is room. In the output view a deposit also shows its reserve */
 function names(c, pins, Q, all) {
   const wrote = [], f = `600 12px ${F}`; c.textAlign = 'left'; c.textBaseline = 'middle';
+  const own = sel?.t === 's' && pins.find(p => p.s.i === sel.id); if (own) {
+    const nm = cap(tr(own.s.n)), d = own.r * 1.25 + 9; c.font = f; const w = c.measureText(nm).width + 14, at = [[own.X + d, own.Y - 12], [own.X - d - w, own.Y - 12], [own.X - w / 2, own.Y + d], [own.X - w / 2, own.Y - d - 24]], [x, y] = at.find(([x, y]) => Q.free(x, y, w, 24, 1)) || at[own.X + d + w > W - 8 ? 1 : 0];
+    Q.put.push([x, y, w, 24]); wrote.push([nm, own.X, own.Y]); c.beginPath(); c.roundRect(x, y, w, 24, 4); c.fillStyle = col['map-ink']; c.fill(); c.lineWidth = 2; c.strokeStyle = col.halo; c.stroke(); c.fillStyle = col.halo; c.fillText(nm, x + 7, y + 12.5);
+  }
   for (const p of pins) {
-    if (!all && p.s.i !== sel?.id) continue; const nm = tr(p.s.n), v = making() && resAt(p.s); if (wrote.some(o => o[0] === nm && Math.hypot(o[1] - p.X, o[2] - p.Y) < 90)) continue;
+    if (p === own || !all) continue; const nm = cap(tr(p.s.n)), v = making() && resAt(p.s); if (wrote.some(o => o[0] === nm && Math.hypot(o[1] - p.X, o[2] - p.Y) < 90)) continue;
     const s = v ? `${nm}, ${v}` : nm; c.font = f; const w = c.measureText(s).width;
     for (const [x, y] of [[p.X + p.r + 4, p.Y], [p.X - p.r - 4 - w, p.Y], [p.X - w / 2, p.Y + p.r + 10], [p.X - w / 2, p.Y - p.r - 10]]) if (Q.free(x, y - 8, w, 16, 1)) { Q.put.push([x, y - 8, w, 16]); tags.push({ X: x, Y: y - 9, w, h: 18, s: p.s }); wrote.push([nm, p.X, p.Y]); text(c, s, x, y + 1, f, col['map-ink'], col.halo); break; }
   }
 }
 /* reserve of one place in the unit of its material, '36.5 Mt'. A resource says so, because nobody has shown yet that it pays to dig it */
-const resOn = s => { if (!RS || s.k === 'port') return null; for (const m of mats(s.ch)) { const p = (m.c[s.c]?.p || []).find(p => s.k === 'deposit' ? p.j === s.j : p.i === (s.ch ? s.i.slice(s.ch.length + 1) : s.i)); if (p) return { k: p.k === 1, t: rv(p.v) + '\u00a0' + resUnit(m).replace(/ (?:of|de|d’).*$/, '') }; } return null; };
+const resOn = s => { if (!RS || s.k === 'port') return null; for (const m of mats(s.ch)) { const p = (m.c[s.c]?.p || []).find(p => s.k === 'deposit' ? p.j === s.j : s.j?.includes(p.j) || p.i === (s.ch ? s.i.slice(s.ch.length + 1) : s.i)); if (p) return { k: p.k === 1, t: rv(p.v) + '\u00a0' + resUnit(m, p.v).replace(/ (?:of|de|d’).*$/, '') }; } return null; };
 const resAt = s => { const z = resOn(s); return z ? z.t + (z.k ? ' ' + tr(T.r_tag) : '') : ''; };
 /* output by country, one circle per stage. The same area means the same amount once each stage is brought to one unit */
 function makers(c, os, N) {
@@ -305,13 +346,13 @@ function glyph(c, g, x, y, color) {
 }
 const tagName = r => tr(T.tag[r.cls] || T.cls[r.cls]);
 function labels(c, os, L, N) {
-  const Q4 = room4(), { put, free } = Q4, small = W < 620; tags = []; for (const g of N) put.push([g.X - g.r, g.Y - g.r, g.r * 2, g.r * 2]);
-  const zoomed = view.k / whole().k; c.textBaseline = 'middle'; c.textAlign = 'left'; const pins = lay.size || sel?.t === 's' ? marks(c, os, L) : []; for (const p of pins) if (p.s.z > .25 || zoomed > 1.4) put.push([p.X - p.r * .8, p.Y - p.r * .8, p.r * 1.6, p.r * 1.6]);
-  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => heft(b) - heft(a)), max = L ? 30 : Math.round((small ? 3 : lim > 20 ? 10 : 8) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
+  const Q4 = room4(), { put, free } = Q4, small = W < 620, C4 = isC(); tags = [];
+  const zoomed = view.k / whole().k; c.textBaseline = 'middle'; c.textAlign = 'left'; const pins = lay.size || sel?.t === 's' ? marks(c, os, L) : []; if (C4) N.push(...flags(os, pins)); for (const g of N) put.push([g.X - g.r, g.Y - g.r, g.r * 2, g.r * 2]); for (const p of pins) if (C4 || p.s.z > .25 || zoomed > 1.4) put.push([p.X - p.r * .8, p.Y - p.r * .8, p.r * 1.6, p.r * 1.6]);
+  const live = ST.filter(k => on[k]).length, list = (L || R.filter(shown)).slice().sort((a, b) => heft(b) - heft(a)), max = L ? 30 : C4 ? small ? 2 : 5 : Math.round((small ? 3 : lim > 20 ? 10 : 8) * Math.pow(zoomed, 1.6)), quota = !L && zoomed < 1.5 && live > 1 ? Math.ceil(max * (live > 3 ? .3 : .4)) : 99, used = {};
   let n = 0;
   for (const r of list) {
     if (n >= max) break; if ((used[r.s] || 0) >= quota) continue;
-    const Q = line(r), pw = PIC[r.g][0], a = lab(r), b = tagName(r), m = qt(r) + (share(r) ? ', ' + share(r) : ''); c.font = `700 12.5px ${F}`; const wa = c.measureText(a).width; c.font = `600 12.5px ${F}`; const wb = c.measureText(b).width; c.font = `400 12.5px ${F}`; const w = 9 + pw + 8 + Math.max(wa, wb + 5 + c.measureText(m).width) + 9, h = 39;
+    const Q = line(r), pw = PIC[r.g][0], a = lab(r), b = tagName(r), m = qt(r) + (aside(r) ? ', ' + aside(r) : ''); c.font = `700 12.5px ${F}`; const wa = c.measureText(a).width; c.font = `600 12.5px ${F}`; const wb = c.measureText(b).width; c.font = `400 12.5px ${F}`; const w = 9 + pw + 8 + Math.max(wa, wb + 5 + c.measureText(m).width) + 9, h = 39;
     const spots = [.5, .4, .6, .3, .7, .2, .8, .12, .88].map(u => { const p = at(Q, u), v = load[r.s].get(p.g); return [p, L || !v ? 1 : heft(r) / sum(v.r.map(heft))]; }).filter(q => q[1] >= .5);
     let ok = false;
     for (const [p] of spots) { for (const o of os) { const x0 = sx(p.x, o), X = x0 > 12 && x0 < W - 12 ? Math.max(6, Math.min(W - w - 6, x0 - w / 2)) : x0 - w / 2, Y = sy(p.y) - h / 2; if (!free(X, Y, w, h, 6)) continue;
@@ -324,13 +365,13 @@ function labels(c, os, L, N) {
     put.push([X - 7, Y - 7, 14, 14]); tags.push({ X: X - 11, Y: Y - 11, w: 22, h: 22, g: g.k }); c.save(); c.translate(X, Y); c.rotate(Math.PI / 4); c.fillStyle = col.bg; c.strokeStyle = col['map-soft']; c.lineWidth = 1.5; c.beginPath(); c.rect(-5, -5, 10, 10); c.fill(); c.stroke(); c.restore();
     text(c, s, x, Y + 1, `600 12px ${F}`, col['map-ink'], col.halo);
   }
-  for (const p of pins) { const q = Math.max(p.r, 8) + 3; tags.push({ X: p.X - q, Y: p.Y - q, w: q * 2, h: q * 2, s: p.s }); }
-  if (zoomed >= 1.4 || sel?.t === 's') names(c, pins, Q4, zoomed >= 1.4);
+  for (const p of pins) { const q = Math.max(p.r, 8) + 3; tags.push({ X: p.X - q, Y: p.Y - q, w: q * 2, h: q * 2, s: p.s, at: p }); }
+  if (C4 || zoomed >= 1.4 || sel?.t === 's') names(c, pins, Q4, C4 || zoomed >= 1.4);
   const said = new Set();
   if (L) for (const r of L) if (!r.pn) for (const p of [r.lp[0], r.dp[0]]) for (const o of os) {
     if (said.has(tr(p[0]) + o)) continue; const X = sx(p[1], o), Y = sy(my(p[2])); c.font = `600 12.5px ${F}`; const nm = tr(p[0]), w = c.measureText(nm).width; for (const [x, y] of [[X + 8, Y], [X - w - 8, Y], [X - w / 2, Y - 15], [X - w / 2, Y + 15]]) if (free(x, y - 9, w, 18, 1)) { said.add(nm + o); put.push([x, y - 9, w, 18]); text(c, nm, x, y + 1, `600 12.5px ${F}`, col['map-ink'], col.halo); break; }
   }
-  for (const [id, d] of Object.entries(PL.c)) { if ((zoomed < 1.4 || view.k < d[2]) && !(L && L.some(r => r.o === id || r.d === id))) continue; for (const o of os) { const X = sx(d[0], o), Y = sy(my(d[1])), s = country(id); c.font = `600 12.5px ${F}`; const w = c.measureText(s).width; if (!free(X - w / 2, Y - 8, w, 16, 2)) continue; put.push([X - w / 2, Y - 8, w, 16]); text(c, s, X - w / 2, Y, `600 12.5px ${F}`, col['map-soft'], col.land); } }
+  for (const [id, d] of Object.entries(PL.c)) { if (id === CH.co || (zoomed < 1.4 || view.k < d[2]) && !(L && L.some(r => r.o === id || r.d === id))) continue; for (const o of os) { const X = sx(d[0], o), Y = sy(my(d[1])), s = country(id); c.font = `600 12.5px ${F}`; const w = c.measureText(s).width; if (!free(X - w / 2, Y - 8, w, 16, 2)) continue; put.push([X - w / 2, Y - 8, w, 16]); text(c, s, X - w / 2, Y, `600 12.5px ${F}`, col['map-soft'], col.land); } }
 }
 
 /* small ships seen from above */
@@ -368,7 +409,8 @@ function frame(t) {
 
 /* ---------- pointer ---------- */
 function pick(x, y) {
-  for (const g of tags) if (x >= g.X && x <= g.X + g.w && y >= g.Y && y <= g.Y + g.h) return g.ev ? { t: 'n', id: g.ev.join(' '), list: g.ev } : g.g ? { t: 'g', id: g.g } : g.s ? { t: 's', id: g.s.i } : g.c ? { t: 'c', id: g.c } : { t: 'r', id: g.r.id };
+  const on4 = g => x >= g.X && x <= g.X + g.w && y >= g.Y && y <= g.Y + g.h, far4 = g => Math.hypot(g.at.X - x, g.at.Y - y);
+  for (let g of tags) if (on4(g)) { if (g.at) g = tags.filter(h => h.at && on4(h)).sort((a, b) => far4(a) - far4(b))[0]; return g.ev ? { t: 'n', id: g.ev.join(' '), list: g.ev } : g.g ? { t: 'g', id: g.g } : g.s ? { t: 's', id: g.s.i } : g.c ? { t: 'c', id: g.c } : { t: 'r', id: g.r.id }; }      // among the signs that are close, the nearest
   let best = null, bd = 9;
   if (!lit() && !making()) for (const s of ST) for (const [k, v] of load[s]) { const h = chains[k], q = h.n[s], w = wide(v.q) / 2; for (const o of wraps()) { if (!inView(h, o)) continue; const off = side(s) * h.f; for (let i = 1; i < h.x.length; i++) { const d = seg(x, y, sx(h.x[i - 1], o) + q[i * 2 - 2] * off, sy(h.y[i - 1]) + q[i * 2 - 1] * off, sx(h.x[i], o) + q[i * 2] * off, sy(h.y[i]) + q[i * 2 + 1] * off) - w; if (d < bd) { bd = d; best = { t: 'l', k, s, kt: v.kt, q: v.q, r: v.r }; } } } }
   if (best) return best; const pipe = pipeAt(x, y); if (pipe) return { t: 'p', id: pipe.id };
@@ -380,11 +422,11 @@ const same = (a, b) => a === b || (a && b && a.t === b.t && a.id === b.id && a.k
 const tip = $('#tip');
 function showTip(h, x, y) {
   if (!h) { tip.style.display = 'none'; return; }
-  const row = r => `<div style="--c:var(--${r.s})"><i></i><span>${esc(lab(r))}</span><em>${qt(r)}${share(r) ? ', ' + share(r) : ''}</em></div>`, one = r => `<b>${esc(title(r))}</b>${esc(prod(r))}, ${qt(r)}<br>${r.hub ? tr(T.hub_t) + '<br>' : r.w != null ? `<strong>${share(r)}</strong> ${esc(wOf(r))}<br>` : ''}${esc(tr(T.cls[r.cls]))}`;
+  const row = r => `<div style="--c:var(--${r.s})"><i></i><span>${esc(lab(r))}</span><em>${qt(r)}${aside(r) ? ', ' + aside(r) : ''}</em></div>`, one = r => `<b>${esc(title(r))}</b>${esc(prod(r))}, ${qt(r)}<br>${r.hub ? tr(T.hub_t) + '<br>' : r.w != null ? `<strong>${share(r)}</strong> ${esc(wOf(r))}<br>` : ''}${esc(tr(T.cls[r.cls]))}`;
   let s = '';
   if (h.t === 'r') s = one(byId[h.id]);
-  else if (h.t === 's' && siteBy(h.id).k === 'deposit') { const z = siteBy(h.id); s = `<b>${esc(tr(z.n))}</b>${esc(country(z.c))}, ${tr(T.dep[z.t] || T.dep[0])}<br>${z.h.map(([m, p]) => `<strong>${rv(p.v)}</strong> ${esc(resUnit(m))}${p.k === 1 ? ', ' + tr(T.r_res) : ''}`).join('<br>')}`; }
-  else if (h.t === 's') { const z = siteBy(h.id), o = siteRoutes(z), rr = resOn(z); s = `<b>${esc(tr(z.n))}</b>${z.k === 'port' ? tr(T.s_port) : esc(tr(SI.words[z.nm]))}, ${esc(country(landOf(z)))}<br>${z.k === 'port' ? (o.out.length ? `${tr(T.s_load)}, ${tr(T.routesN)(o.out.length)}` : '') + (o.out.length && o.in.length ? '<br>' : '') + (o.in.length ? `${tr(T.s_unload)}, ${tr(T.routesN)(o.in.length)}` : '') + (hardest(z) ? `<br><small>${esc(cap(hardest(z)))}</small>` : '') : `<strong>${qty(z)}</strong> ${esc(tr(SI.words[z.un]))}${z.w ? `<br>${part(z.w)} ${esc(tr(SI.words[z.wn]))}` : ''}${(z.twin || []).map(y => `<br>${esc(tr(SI.words[y.nm]))}, <strong>${qty(y)}</strong> ${esc(tr(SI.words[y.un]))}`).join('')}${rr ? `<br>${tr(rr.k ? T.r_here2 : T.r_here)} <strong>${rr.t}</strong>` : ''}`}`; }
+  else if (h.t === 's' && siteBy(h.id).k === 'deposit') { const z = siteBy(h.id); s = `<b>${esc(tr(z.n))}</b>${esc(country(z.c))}, ${tr(T.dep[z.t] || T.dep[0])}<br>${z.h.map(([m, p]) => `<strong>${rv(p.v)}</strong> ${esc(resUnit(m, p.v))}${p.k === 1 ? ', ' + tr(T.r_res) : ''}`).join('<br>')}`; }
+  else if (h.t === 's') { const z = siteBy(h.id), o = siteRoutes(z), rr = resOn(z); s = `<b>${esc(tr(z.n))}</b>${z.k === 'port' ? tr(T.s_port) : esc(tr(SI.words[z.nm]))}, ${esc(country(landOf(z)))}<br>${z.k === 'port' ? (o.out.length ? `${tr(T.s_load)}, ${tr(T.routesN)(o.out.length)}` : '') + (o.out.length && o.in.length ? '<br>' : '') + (o.in.length ? `${tr(T.s_unload)}, ${tr(T.routesN)(o.in.length)}` : '') + (hardest(z) ? `<br><small>${esc(cap(hardest(z)))}</small>` : '') : `${z.q == null ? tr(K.noq4) : `<strong>${qty(z)}</strong> ${esc(oneOf(z.q, SI.words[z.un]))}`}${z.w >= .0005 ? `<br>${part(z.w)} ${esc(tr(SI.words[z.wn]))}` : ''}${(z.twin || []).map(y => `<br>${esc(tr(SI.words[y.nm]))}, <strong>${qty(y)}</strong> ${esc(oneOf(y.q, SI.words[y.un]))}`).join('')}${rr ? `<br>${tr(rr.k ? T.r_here2 : T.r_here)} <strong>${rr.t}</strong>` : ''}${z.is ? `<br><b>${esc(cap(stateOf(z)))}</b>` : ''}`}`; }
   else if (h.t === 'n') { const l = h.list.map(evBy).filter(Boolean); s = l.slice(0, 4).map(n => `<p><b>${esc(tr(n.t))}</b>${esc([when(n.d), atOf(n), kindOf(n)].filter(Boolean).join(', '))}</p>`).join('') + (l.length > 4 ? tr(T.more)(l.length - 4) : ''); }
   else if (h.t === 'g') s = strait(h.id);
   else if (h.t === 'p') { const p = PP.find(z => z.id === h.id); s = `<b>${esc(tr(p.n))}</b>${pipeQty(p)}<br>${tr(K.now[p.now])}`; }
@@ -397,7 +439,7 @@ function showTip(h, x, y) {
 function outTip(id) {
   const p = CH.page.make?.p[id], W4 = CH.page.make?.w, q = resOf(id), row = (c, a, b, e) => `<div style="--c:var(--${c})"><i></i><span>${a}</span><em>${b}</em>${e ? `<u>${e}</u>` : ''}</div>`, most = q.length > 1 ? 4 : 7;
   return `<b>${esc(country(id))}</b>${p ? ST.map(k => p[k] ? row(k, act(k), madeOf(p[k], k), pct(p[k] / W4[k])) : '').join('') : ''}` + (RS ? q.map(r => {
-    const l = r.p || [], n = l.slice(0, most); return `<p class="res"><b>${esc(tr(T.r_t)(tr(r.m.n)))}</b>${r.v == null ? tr(T.r_not)(tr(r.m.u)) : `<strong>${rv(r.v)}</strong> ${esc(tr(r.m.u))}<br>${[resShare(r), r.yr ? tr(T.r_yr)(r.yr) : ''].filter(Boolean).join(', ')}${r.o ? '<br>' + tr(T.r_own)(rv(r.o)) : ''}${r.s != null ? `<br><small>${tr(T.r_from)(esc(RS.src[r.s][0].split(',')[0]))}</small>` : ''}`}</p>${n.map(x => `<div><span>${esc(resName(x))}${x.k === 1 ? ` <small>${tr(T.r_res)}</small>` : ''}</span><em>${rv(x.v)}</em></div>`).join('')}${l.length > n.length ? tr(T.more)(l.length - n.length) : l.length ? '' : tr(T.r_none)}`;
+    const l = r.p || [], n = l.slice(0, most); return `<p class="res"><b>${esc(tr(T.r_t)(tr(r.m.n)))}</b>${r.v == null ? tr(T.r_not)(tr(r.m.u)) : `<strong>${rv(r.v)}</strong> ${esc(oneOf(r.v, r.m.u))}<br>${[resShare(r), r.yr ? tr(T.r_yr)(r.yr) : ''].filter(Boolean).join(', ')}${r.o ? '<br>' + tr(T.r_own)(rv(r.o)) : ''}${r.s != null ? `<br><small>${tr(T.r_from)(esc(RS.src[r.s][0].split(',')[0]))}</small>` : ''}`}</p>${n.map(x => `<div><span>${esc(resName(x))}${x.k === 1 ? ` <small>${tr(T.r_res)}</small>` : ''}</span><em>${rv(x.v)}</em></div>`).join('')}${l.length > n.length ? tr(T.more)(l.length - n.length) : l.length ? '' : tr(T.r_none)}`;
   }).join('') || (mats().length ? `<p class="res">${tr(T.r_zero)}</p>` : '') : '');
 }
 /* ships through a strait, from the numbers of the day */
@@ -414,7 +456,7 @@ base.addEventListener('pointermove', e => {
 const up = e => { if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); pinch = 0; if (moved <= 6 && e.type === 'pointerup') { const h = pick(e.offsetX, e.offsetY); hover = null; tip.style.display = 'none'; choose(h); dirty = true; if (h?.t === 's' && e.pointerType !== 'mouse') setTimeout(() => { if (sel?.t === 's' && sel.id === h.id) showTip(h, W / 2, H / 2 + 6); }, 80); } };
 base.addEventListener('pointerup', up); base.addEventListener('pointercancel', up);
 base.addEventListener('pointerleave', () => { if (hover) { hover = null; dirty = true; } tip.style.display = 'none'; });
-function zoom(f, x = W / 2, y = H / 2) { const X = view.x + (x - W / 2) / view.k, Y = view.y - (y - H / 2) / view.k; view.k = Math.max(kMin, Math.min(60, view.k * f)); view.x = X - (x - W / 2) / view.k; view.y = Y + (y - H / 2) / view.k; clampView(); dirty = true; }
+function zoom(f, x = W / 2, y = H / 2) { const X = view.x + (x - W / 2) / view.k, Y = view.y - (y - H / 2) / view.k; view.k = Math.max(kMin, Math.min(kMax(), view.k * f)); view.x = X - (x - W / 2) / view.k; view.y = Y + (y - H / 2) / view.k; clampView(); dirty = true; }
 base.addEventListener('wheel', e => { if (innerWidth <= 900 && !e.ctrlKey) return; e.preventDefault(); fly = null; zoom(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * (e.ctrlKey ? .012 : .0045)), e.offsetX, e.offsetY); }, { passive: false });
 base.addEventListener('dblclick', e => zoom(1.8, e.offsetX, e.offsetY));
 base.addEventListener('keydown', e => { const s = 60 / view.k, k = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, s], ArrowDown: [0, -s] }[e.key]; if (k) { view.x += k[0]; view.y += k[1]; clampView(); dirty = true; e.preventDefault(); } if (e.key === '+' || e.key === '=') zoom(1.4); if (e.key === '-') zoom(1 / 1.4); });
@@ -444,7 +486,7 @@ const perUnit = (r, v) => { const u = r.pu || S[r.s]?.pu; return u ? `${usd(v * 
 
 /* ---------- panel ---------- */
 const body = $('#body'), panel = $('#panel');
-function open(t, id, list, s) { if (t === 'c') return enter(id); if (sel) hist.push(sel); else hist = []; sel = { t, id, list, s }; if (t === 'r') { const r = byId[id]; if (!on[r.s]) { on[r.s] = true; heads(); weigh(); } } render(true); const L = lit(); if (t === 's') { const s = siteBy(id); if (s) go({ k: Math.max(view.k, whole().k * 1.9), x: s.x, y: my(s.y) }); } else if (t === 'p') { const p = PP.find(z => z.id === id); go({ k: Math.max(kMin, Math.min(30, (W - 140) / Math.max(3, Math.max(...p.xs) - Math.min(...p.xs)), (H - 160) / Math.max(3, Math.max(...p.ys) - Math.min(...p.ys)))), x: (Math.max(...p.xs) + Math.min(...p.xs)) / 2, y: (Math.max(...p.ys) + Math.min(...p.ys)) / 2 }); } else if (t !== 'l' && L?.length) fit(L); else if (t === 'n') { const e = evBy(list[0]); if (e?.p) go({ k: Math.max(view.k, whole().k * 2.2), x: e.p[0], y: my(e.p[1]) }); } address(); }
+function open(t, id, list, s) { if (t === 'c') return enter(id); if (sel) hist.push(sel); else hist = []; sel = { t, id, list, s }; if (t === 'r') { const r = byId[id]; if (!on[r.s]) { on[r.s] = true; heads(); weigh(); } } render(true); const L = lit(); if (t === 's') { const s = siteBy(id); if (s) go({ k: Math.max(view.k, isC() ? Math.min(66, home4().k * 2.4) : whole().k * 1.9), x: s.x, y: my(s.y) }); } else if (t === 'p') { const p = PP.find(z => z.id === id); go({ k: Math.max(kMin, Math.min(30, (W - 140) / Math.max(3, Math.max(...p.xs) - Math.min(...p.xs)), (H - 160) / Math.max(3, Math.max(...p.ys) - Math.min(...p.ys)))), x: (Math.max(...p.xs) + Math.min(...p.xs)) / 2, y: (Math.max(...p.ys) + Math.min(...p.ys)) / 2 }); } else if (t !== 'l' && L?.length) fit(L); else if (t === 'n') { const e = evBy(list[0]); if (e?.p) go({ k: Math.max(view.k, whole().k * 2.2), x: e.p[0], y: my(e.p[1]) }); } address(); }
 function close() { const was = sel?.t; sel = hist.pop() || null; render(true); if (!sel) { if (was !== 's' || isC()) go(start()); } else if (sel.t !== 'l' && sel.t !== 's') fit(lit() || []); address(); }
 let here = null;                                       // the view this page wrote in its own address
 function address() { const v = sel && sel.t === 'r' ? sel.id : sel && sel.t === 'p' ? 'p-' + sel.id : sel && sel.t === 's' ? 's-' + sel.id : sel && sel.t === 'n' && sel.id ? 'n-' + sel.id : tab === 'home' ? (make ? 'output' : '') : tab, h = CH.id + (v ? '-' + v : ''); here = h; if (location.hash.slice(1) !== h) location.replace('#' + h); }
@@ -461,7 +503,7 @@ async function fromHash() {
 }
 const tabsOf = () => isC() ? K.tabs : isF() ? T.ftabs : T.tabs;
 const far = r => r.land ? `${num(r.km)} km` : `${num(Math.round(r.nm / 10) * 10)} ${tr(T.nm)}`;
-const rowHTML = (r, part, extra) => `<button data-r="${r.id}" style="--c:var(--${r.s})"><b>${esc(lab(r))}</b><em>${r.approx ? '≈ ' : ''}${qt(r)}${r.w == null && !cmp() ? '' : `<u>${share(r)}</u>`}</em><small>${esc(tr(T.cls[r.cls]))}</small><small>${extra ?? ''}</small>${part >= 0 ? `<i style="width:${part * 100}%"></i>` : ''}</button>`;
+const rowHTML = (r, part, extra) => `<button data-r="${r.id}" style="--c:var(--${r.s})"><b>${esc(lab(r))}</b><em>${r.approx ? '≈ ' : ''}${qt(r)}${r.w == null && !cmp() ? '' : `<u>${aside(r)}</u>`}</em><small>${esc(tr(T.cls[r.cls]))}</small><small>${extra ?? ''}</small>${part >= 0 ? `<i style="width:${part * 100}%"></i>` : ''}</button>`;
 const dock = (g, k, o = {}) => { const s = SHIP[g]; return `<div class="dock" style="--wl:${(s.H + 2) * k}px">${shipSVG(g, k, o)}</div>`; };
 const srcList = a => `<ul class="src">${a.map(s => `<li><a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[0])}</a><small>${esc(when(s[1]))}</small></li>`).join('')}</ul>`;
 const srcLine = a => a.map(s => `<a href="${esc(s[2])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join(', ');
@@ -483,12 +525,12 @@ ${n > 2 ? `<h3>${tr(T.h_day)(num(n))}</h3><p class="lead">${tr(T.p_day)}</p>${af
   },
   routes() {
     const v = { kt: r => r.kt, w: r => cmp() ? Math.abs(r.now - r.was) : r.w || 0, nm: r => r.land ? r.km / 1.852 : r.nm, cargo: r => r.cargo || (r.g === 'box' ? 25 : 0) }[sortBy], l = R.filter(shown).sort((a, b) => v(b) - v(a)), m = (l[0] && v(l[0])) || 1; if (!R.length) return `<h2>${tr(T.tabs.routes)}</h2><p class="lead">${tr(K.noroute)}</p>`;
-    const hid = R.filter(kept).length - l.length;
-    return `<h2>${tr(T.routesN)(l.length)}</h2><p class="lead">${hid ? tr(isC() ? K.hid : T.lim.hid)(lim, hid) : tr(CH.page.limit)}</p>${hid ? `<p style="margin-top:10px"><button class="btn" data-top="all">${tr(T.lim.all)}</button></p>` : ''}<div class="sort"><label for="by" class="lead" style="margin:auto 0">${tr(T.sortL)}</label><select id="by">${Object.keys(T.sorts).map(k => `<option value="${k}"${k === sortBy ? ' selected' : ''}>${tr(cmp() && k === 'w' ? T.c_sort : T.sorts[k])}</option>`).join('')}</select><button class="btn" id="csv">${tr(T.copy)}</button></div>
+    const n = l.filter(r => !leg(r)).length, hid = R.filter(r => kept(r) && !leg(r)).length - n;
+    return `<h2>${tr(T.routesN)(n)}</h2><p class="lead">${hid ? tr(isC() ? K.hid : T.lim.hid)(lim, hid) : tr(CH.page.limit)}</p>${hid ? `<p style="margin-top:10px"><button class="btn" data-top="all">${tr(T.lim.all)}</button></p>` : ''}<div class="sort"><label for="by" class="lead" style="margin:auto 0">${tr(T.sortL)}</label><select id="by">${Object.keys(T.sorts).map(k => `<option value="${k}"${k === sortBy ? ' selected' : ''}>${tr(cmp() && k === 'w' ? T.c_sort : T.sorts[k])}</option>`).join('')}</select><button class="btn" id="csv">${tr(T.copy)}</button></div>
 <div class="rows">${l.map(r => rowHTML(r, v(r) / m, sortBy === 'cargo' ? (r.cargo ? num(r.cargo) + ' t' : r.g === 'box' ? '25 t' : '') : far(r))).join('')}</div>`;
   },
   ships() {
-    return `<h2>${tr(T.h_ships)}</h2><p class="lead">${tr(T.p_ships)}</p><div style="margin-top:18px">${groups().map(f => `<section class="kind">${shipCard(f)}<button class="btn" data-ship="${f.id}">${tr(T.see)}, ${tr(T.routesN)(R.filter(r => r.g === f.id).length)}</button></section>`).join('')}</div>`;
+    return `<h2>${tr(T.h_ships)}</h2><p class="lead">${tr(T.p_ships)}</p><div style="margin-top:18px">${groups().map(f => `<section class="kind">${shipCard(f)}<button class="btn" data-ship="${f.id}">${tr(T.see)}, ${tr(T.routesN)(R.filter(r => r.g === f.id && !leg(r)).length)}</button></section>`).join('')}</div>`;
   },
   news() {
     return `<h2>${tr(T.h_news)}</h2><p class="lead">${tr(isF() ? T.p_newsf : T.p_news)}</p><ul class="news" style="margin-top:16px">${evs().map(n => evHTML(n, true)).join('')}</ul>`;
@@ -523,11 +565,12 @@ ${x ? `${costHTML(x)}<p class="lead">${tr(FT.even)(usd(1e4 * x.d / x.cargo / (1 
 <p class="proof">${x ? hireSaid(r, x.from) + ' ' : ''}${esc(tr(v.note))}</p><button class="btn" id="f-reset">${tr(FT.reset)}</button> <button class="btn" data-r="${r.id}">${tr(T.see)}</button>`;
   },
   ships() {
-    return `<h2>${tr(T.h_ships)}</h2><p class="lead">${tr(T.p_ships)}</p><div style="margin-top:18px">${groups().map(f => `<section class="kind">${shipCard(f)}<button class="btn" data-ship="${f.id}">${tr(T.see)}, ${tr(T.routesN)(R.filter(r => r.g === f.id).length)}</button></section>`).join('')}</div>`;
+    return `<h2>${tr(T.h_ships)}</h2><p class="lead">${tr(T.p_ships)}</p><div style="margin-top:18px">${groups().map(f => `<section class="kind">${shipCard(f)}<button class="btn" data-ship="${f.id}">${tr(T.see)}, ${tr(T.routesN)(R.filter(r => r.g === f.id && !leg(r)).length)}</button></section>`).join('')}</div>`;
   },
   news: PANELS.news, src: PANELS.src
 };
 /* ---------- one country, every commodity ---------- */
+const WORTH = { oil: [47, 0, 49], gas: [16, 42], coal: [26], uranium: [3, 4, 5], steel: [16, 0, 37], alloys: [3, 4], aluminium: [6, 8, 14], copper: [15, 0, 17], zinc: [6, 3], nickel: [8], tin: [3], cobalt: [3, 3], lithium: [4], rare: [3, 0, 4] };      // the square root of each world market in billions of dollars, so that the coloured tile of a country names its largest business
 const FAM4 = { oil: 's1', gas: 's1', coal: 's1', uranium: 's1', steel: 's2', alloys: 's2', aluminium: 's3', copper: 's3', zinc: 's3', nickel: 's3', tin: 's3', cobalt: 's4', lithium: 's4', rare: 's4' };
 const OFTOK = { oil: 'oil', fuels: 'oil', gas: 'gas', lng: 'gas', lpg: 'gas', coal: 'coal', coking: 'coal', uranium: 'uranium', iron: 'steel', steel: 'steel', scrap: 'steel', manganese: 'alloys', chrome: 'alloys', ferroalloys: 'alloys', bauxite: 'aluminium', alumina: 'aluminium', aluminium: 'aluminium', copper: 'copper', zinc: 'zinc', lead: 'zinc', nickel: 'nickel', cobalt: 'cobalt', tin: 'tin', lithium: 'lithium', rare: 'rare', freight: 'freight' };
 const K = T.co, files = {}, file = f => files[f] ||= get(f + '.json').catch(e => { delete files[f]; throw e; });
@@ -557,20 +600,28 @@ const abroad = c => CO ? Object.entries(CO.c).flatMap(([id, f]) => (f.it || []).
 /* somebody new in power since the page was written. It is told at the middle of the country, on its page and on the maps of what it digs or pumps */
 const crowned = (c, all) => (TD?.power || []).filter(p => all ? (CO?.c[p.c]?.mk || []).some(m => m[0] === c && m[4] >= .01) : p.c === c).map(p => ({ id: 'new-' + p.c.toLowerCase() + p.role, d: p.d, t: K.newT.map(f => f(...p.n)), x: [0, 1].map(i => K.newX[i](p.n[i], tr4(K.role[p.role], i), p.was[i])), p: PL.c[p.c]?.slice(0, 2), at: [0, 1].map(i => LONG[p.c]?.[i] || new Intl.DisplayNames([['en', 'fr'][i]], { type: 'region' }).of(p.c)), g: 'd', k: 'power', co: p.c, here: 1, now: 1, r: [], src: [['Wikidata', p.d, 'https://www.wikidata.org/wiki/Wikidata:Main_Page']] }));
 const tr4 = (t, i) => t[i], asHazard = h => ({ ...h, id: 'hz-' + h.id, g: 'p', k: 'geo', here: 1, r: [], now: 1 });
+/* the smaller places of a country, in the form of the large ones */
+const smaller = id => (LC?.c[id] || []).map(p => { const [ch, k, nm, un, wn] = LC.k[p.k], o = LC.o; return { ...p, loc: 1, c: id, ch, k, nm: nm + o, un: un + o, wn: wn + o, st: [], s: [FAM4[ch]], twin: [], src: p.s.map(i => LC.s[i]) }; });
+/* the deposits of a country that have a reserve figure and are none of its places */
+function others(id) {
+  const a = []; if (RS) for (const j of LC?.d?.[id] || []) { const d = RS.places[j], n = JSON.stringify(d.n); let v = a.find(z => z.x === d.x && z.y === d.y && JSON.stringify(z.n) === n); if (!v) a.push(v = { j, i: 'dep-' + j, k: 'deposit', n: d.n, c: id, x: d.x, y: d.y, t: d.t, s: [], h: [], g: 0 }); for (const m of Object.values(RS.m)) for (const p of m.c[id]?.p || []) if (p.j === j) { v.h.push([m, p]); v.g = Math.max(v.g, p.v / m.w * (p.k === 1 ? .3 : .6)); if (!v.s.includes(FAM4[m.ch])) v.s.push(FAM4[m.ch]); } }
+  return a.filter(v => v.h.length);
+}
 async function countryChain(id) {
   const key = 'co-' + id.toLowerCase(); if (got[key]) return got[key];
-  const [all] = await Promise.all([file('all'), facts(), loadSites(), loadRes(), places()]); ALL ||= { st: all.st, R: all.routes, sea: readSea(all.sea) };
+  const [all] = await Promise.all([file('all'), facts(), loadLocal(), loadRes(), places()]); ALL ||= { st: all.st, R: all.routes, sea: readSea(all.sea) };
   const F = CO.c[id] || {}, R = ALL.R.filter(r => r.o === id || r.d === id || r.tc?.includes(id)).map(r => ({ ...r })), Z = [];
-  for (const c in FAM4) for (const s of SI?.sites[c] || []) if (s.c === id) { const z = { ...s, i: c + '.' + s.i, ch: c, st: s.s, s: [FAM4[c]], twin: [] }, y = Z.find(q => !q.dup && LAY[q.k] === LAY[s.k] && Math.abs(q.x - s.x) < .07 && Math.abs(q.y - s.y) < .07); if (y) { z.dup = y.i; y.twin.push(z); if (!y.s.includes(z.s[0])) y.s.push(z.s[0]); y.z = Math.max(y.z, z.z); } Z.push(z); }
+  for (const c in FAM4) for (const s of SI?.sites[c] || []) if (s.c === id) { const z = { ...s, i: c + '.' + s.i, ch: c, st: s.s, s: [FAM4[c]], twin: [] }, y = Z.find(q => !q.dup && LAY[q.k] === LAY[s.k] && Math.abs(q.x - s.x) < .07 && Math.abs(q.y - s.y) < .07); if (y) { z.dup = y.i; y.twin.push(z); if (!y.s.includes(z.s[0])) y.s.push(z.s[0]); y.g = Math.max(heavy(y), heavy(z)); } if (LC?.at?.[z.i]) z.j = LC.at[z.i]; Z.push(z); }
+  Z.push(...smaller(id)); const X = others(id), top = Math.max(.025, ...Z.map(heavy)), B = F.b?.slice(); for (const z of Z.concat(X)) { z.z = Math.min(1, Math.max(.12, Math.sqrt(heavy(z) / top))); if (B && z.x > B[0] - 5 && z.x < B[2] + 5 && z.y > B[1] - 5 && z.y < B[3] + 5) { B[0] = Math.min(B[0], z.x); B[1] = Math.min(B[1], z.y); B[2] = Math.max(B[2], z.x); B[3] = Math.max(B[3], z.y); } } Z.sort((a, b) => heavy(b) - heavy(a));      // in a country the largest sign is its largest place, and the view goes as far as its fields at sea
   const res = Object.values(RS?.m || {}).filter(m => m.c[id]), st = ['s1', 's2', 's3', 's4'].filter(s => R.some(r => r.s === s) || Z.some(z => FAM4[z.ch] === s) || (F.mk || []).some(m => FAM4[m[0]] === s) || res.some(m => FAM4[m.ch] === s));
   const nm = ['en', 'fr'].map((l, i) => LONG[id]?.[i] || new Intl.DisplayNames([l], { type: 'region' }).of(id));
   const page = { type: 'country', n: nm, title: nm, sub: K.sub, limit: K.limit, method: ['', ''], st: (st.length ? st : ['s1']).map(s => ({ k: s, n: K.fam[s], act: K.fam[s] })) };
-  return build(key, page, R, [], ALL.sea.map(h => ({ ...h, n: { ...h.n } })), { co: id, F, Z });
+  return build(key, page, R, [], ALL.sea.map(h => ({ ...h, n: { ...h.n } })), { co: id, F: B ? { ...F, b: B } : F, Z, X });
 }
 function enter(id) { if (CH.co === id) return leave(); if (!isC()) from = { h: location.hash.slice(1) || CH.id, v: { ...view } }; location.hash = 'co-' + id.toLowerCase(); }
 function leave() { const f = from; location.hash = f ? f.h : A.fam[0].c[0]; }
 /* the view that shows a country, its shape a little smaller than the map */
-function home4() { const b = CH.F.b || [-20, -20, 20, 20], y0 = my(b[1]), y1 = my(b[3]), top = Math.min(ctl[1], H * .42), k = Math.max(whole().k * 1.1, Math.min(whole().k * 9, 46, (W - (W < 620 ? 50 : 240)) / Math.max(3.5, b[2] - b[0]), (H - top - 84) / Math.max(3.5, y1 - y0))); return { k, x: (b[0] + b[2]) / 2, y: (y0 + y1) / 2 + (top - 40) / 2 / k }; }
+function home4() { const b = CH.F.b || [-20, -20, 20, 20], y0 = my(b[1]), y1 = my(b[3]), top = Math.min(ctl[1], H * .42), k = Math.max(whole().k * 1.1, Math.min(whole().k * 20, 66, (W - (W < 620 ? 96 : 240)) / Math.max(3.5, b[2] - b[0]), (H - top - 84) / Math.max(3.5, y1 - y0))); return { k, x: (b[0] + b[2]) / 2 + (W < 620 ? 26 / k : 0), y: (y0 + y1) / 2 + (top - 40) / 2 / k }; }      // on a phone the buttons of the zoom take the right side
 const start = () => isC() ? home4() : whole();
 /* tonnes sold or bought, product by product */
 function trades(l) { const m = new Map(); for (const r of l) if (adds(r)) { const k = r.ch + r.st; let v = m.get(k); if (!v) m.set(k, v = { r, kt: 0, w: 0, l: [] }); v.kt += r.kt; v.w += r.w || 0; v.l.push(r); } return [...m.values()].map(v => ({ ...v, q: qt({ ...v.r, kt: v.kt }), l: v.l.sort((a, b) => b.kt - a.kt) })).sort((a, b) => b.w - a.w); }
@@ -578,6 +629,8 @@ const tradeRows = (l, out) => { const m = Math.max(...l.map(t => t.w), 1e-9); re
 const low = s => /^.[A-Z0-9]/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1), mk2 = l => { const [a, b] = l.map(mkName), s = b && (b.split(' ')[0] === a.split(' ')[0] ? b.split(' ').slice(1).join(' ') : low(b)), one = `${a} ${part(l[0][4])}`; return s && a.length + s.length < 32 ? `${one}, ${s} ${part(l[1][4])}` : one; }, mkName = m => tr(m[2]), mkQty = m => m[6] ? num(m[3], m[3] < 10 ? 1 : 0) + '\u00a0' + tr(m[6]) : mass(m[3]), mkRow = (m, big) => `<button data-tab="ground" style="--c:var(--${FAM4[m[0]]})"><b>${esc(mkName(m))}</b><em>${part(m[4])}</em><small>${mkQty(m)}</small><small>${tr(K.rank)(m[5])}</small>${big ? `<i style="width:${m[4] / big * 100}%"></i>` : ''}</button>`;
 /* a family of materials without an output figure. Its reserves, else a mine or a plant that nobody counts, else nothing in the atlas */
 const nomk = f => { if ((CH.F.mk || []).some(m => FAM4[m[0]] === f)) return tr(K.little); const r = allRes(CH.co).filter(z => FAM4[z.m.ch] === f && z.v && z.v / z.m.w >= .0005).sort((a, b) => b.v / b.m.w - a.v / a.m.w)[0]; return r ? `${tr(T.r_t)(tr(r.m.n))} ${part(r.v / r.m.w)}` : tr(CH.Z.some(z => FAM4[z.ch] === f) ? K.noout : K.none); };
+/* the places that the map shows for a country. Two plants on one spot share a sign */
+const spotsOf = () => CH.Z.filter(z => !z.dup).concat(extra()).sort((a, b) => heavy(b) - heavy(a)), howMany = l => { const n = k => l.filter(z => k.includes(z.k)).length, a = [['mine'], ['field'], ['plant'], ['lng_in', 'lng_out'], ['store'], ['hub'], ['deposit']].map((k, i) => n(k) && tr(K.nOf[i])(n(k))).filter(Boolean); return a.length > 1 ? a.slice(0, -1).join(', ') + tr(K.and) + a.at(-1) : a[0] || ''; };
 const factSrc = l => `<p class="proof">${srcLine(l || [])}</p>`, allRes = id => Object.values(RS?.m || {}).filter(m => m.c[id]).map(m => ({ m, ...m.c[id] }));
 const factHTML = e => `<li><time>${esc([when(e.d), atOf(e), kindOf(e)].filter(Boolean).join(', '))}</time><h3>${esc(tr(e.t))}</h3>${e.x ? `<p>${esc(tr(e.x))}</p>` : ''}${pushHTML(e.push)}<p class="proof">${srcLine(e.src)}</p>${e.p ? `<button class="btn tiny" data-n="${esc(e.id)}">${tr(T.see)}</button>` : ''}</li>`;
 const landOf = z => z.k === 'port' && HB.lent?.[z.x + ',' + z.y] || z.c;                                      // a port can serve the country next door
@@ -595,20 +648,21 @@ const GATE = { hormuz: ['IR', 'OM', 'AE'], bab: ['YE', 'DJ', 'ER'], suez: ['EG']
 const CPAN = {
   home() {
     const id = CH.co, F = CH.F, L = F.who, H = happened(id), hot = H.filter(e => e.here && e.k !== 'over' && !/^new-/.test(e.id) && (e.now || fresh(e))).slice(0, 3), out = trades(R.filter(r => r.o === id)), inn = trades(R.filter(r => r.d === id)), mk = (F.mk || []).filter(m => m[4] >= .0005).slice(0, 6), rs = allRes(id).filter(r => r.v && r.v / r.m.w > .0005).sort((a, b) => b.v / b.m.w - a.v / a.m.w).slice(0, 5);
-    const who = L ? `<h3>${tr(K.who)}</h3><p class="who"><b>${esc(tr(L.n))}</b> ${esc(tr(L.r))}<small>${tr(K.since)(from4(L.d))}</small></p>${crowned(id).map(e => `<div class="alert"><b>${esc(tr(e.t))}</b>${esc(tr(e.x))}</div>`).join('')}${F.was ? `<div class="alert"><b>${tr(K.was)(on4(F.was.d))}</b>${F.was.n ? tr(K.before)(esc(tr(F.was.n))) + ' ' : ''}${esc(cap(tr(F.was.h)).replace(/\.?$/, '.'))}</div>` : `<p class="lead">${tr(K.nochange)}</p>`}${F.next ? `<p class="lead">${tr(K.next)(on4(F.next.d), esc(tr(F.next.t)))}</p>` : ''}${factSrc([...new Map(L.src.slice(0, 1).concat(F.was?.src || [], F.next?.src || []).map(s => [s[2], s])).values()].slice(0, 3))}` : '';
+    const who = L ? `<h3>${tr(K.who)}</h3><p class="who"><b>${esc(tr(L.n))}</b> ${esc(tr(L.r))}<small>${tr(K.since)(from4(L.d))}</small></p>${L.h ? `<div class="alert">${esc(tr(L.h))}</div>` : ''}${crowned(id).map(e => `<div class="alert"><b>${esc(tr(e.t))}</b>${esc(tr(e.x))}</div>`).join('')}${F.was ? `<div class="alert"><b>${tr(K.was)(on4(F.was.d))}</b>${F.was.n ? tr(K.before)(esc(tr(F.was.n))) + ' ' : ''}${esc(cap(tr(F.was.h)).replace(/\.?$/, '.'))}</div>` : `<p class="lead">${tr(K.nochange)}</p>`}${F.next ? `<p class="lead">${tr(K.next)(on4(F.next.d), esc(tr(F.next.t)))}</p>` : ''}${factSrc([...new Map(L.src.slice(0, 1).concat(F.was?.src || [], F.next?.src || []).map(s => [s[2], s])).values()].slice(0, 3))}` : '';
+    const Z4 = spotsOf(), has = Z4.length ? `<h3>${tr(K.plH)}</h3><p class="lead">${howMany(Z4)}. ${tr(Z4.length > 1 ? K.plP : K.plOne)}</p><div class="rows" style="margin-top:10px">${Z4.slice(0, 6).map(siteRow).join('')}</div>${Z4.length > 6 ? `<p style="margin-top:12px"><button class="btn" data-tab="ground">${tr(K.plAll)(Z4.length)}</button></p>` : ''}` : LC ? `<p class="lead">${tr(K.plNo)}</p>` : '';
     const st = F.st?.length ? `<h3>${tr(F.was ? K.want2 : K.want)}</h3><ul class="stance">${F.st.map(s => `<li><span class="v ${s.v}">${tr(K.v[s.v])}</span><b>${esc(tr(T.tok[s.c]))}</b><p>${esc(tr(s.t))}</p>${factSrc(s.src)}</li>`).join('')}</ul>` : '';
-    return `<h2 class="way">${esc(country(id))}</h2>${F.sum ? `<p class="lead">${esc(tr(F.sum))}</p>` : ''}${who}${st}${hot.length ? `<h3>${tr(K.hot)}</h3><ul class="news">${hot.map(factHTML).join('')}</ul><p><button class="btn" data-tab="news">${tr(K.allnews)(H.length)}</button></p>` : ''}
-${mk.length ? `<h3>${tr(K.makes)}</h3><div class="rows">${mk.map(m => mkRow(m, mk[0][4])).join('')}</div>` : ''}${rs.length ? `<h3>${tr(K.holds)}</h3><div class="rows">${rs.map(r => `<button data-tab="ground" style="--c:var(--${FAM4[r.m.ch]})"><b>${esc(tr(r.m.n))}</b><em>${part(r.v / r.m.w)}</em><small>${rv(r.v)} ${esc(tr(r.m.u))}</small><small>${r.yr ? tr(T.r_yr)(r.yr) : ''}</small><i style="width:${r.v / r.m.w / (rs[0].v / rs[0].m.w) * 100}%"></i></button>`).join('')}</div>` : ''}${mk.length || rs.length ? '' : `<p class="lead" style="margin-top:16px">${tr(K.nothing)}</p>`}
+    return `<h2 class="way">${esc(country(id))}</h2>${F.sum ? `<p class="lead">${esc(tr(F.sum))}</p>` : ''}${has}${who}${st}${hot.length ? `<h3>${tr(K.hot)}</h3><ul class="news">${hot.map(factHTML).join('')}</ul><p><button class="btn" data-tab="news">${tr(K.allnews)(H.length)}</button></p>` : ''}
+${mk.length ? `<h3>${tr(K.makes)}</h3><div class="rows">${mk.map(m => mkRow(m, mk[0][4])).join('')}</div>` : ''}${rs.length ? `<h3>${tr(K.holds)}</h3><div class="rows">${rs.map(r => `<button data-tab="ground" style="--c:var(--${FAM4[r.m.ch]})"><b>${esc(tr(r.m.n))}</b><em>${part(r.v / r.m.w)}</em><small>${rv(r.v)} ${esc(oneOf(r.v, r.m.u))}</small><small>${r.yr ? tr(T.r_yr)(r.yr) : ''}</small><i style="width:${r.v / r.m.w / (rs[0].v / rs[0].m.w) * 100}%"></i></button>`).join('')}</div>` : ''}${mk.length || rs.length ? '' : `<p class="lead" style="margin-top:16px">${tr(K.nothing)}</p>`}
 ${out.length ? `<h3>${tr(K.sells)}</h3>${tradeRows(out.slice(0, 6), 1)}` : ''}${inn.length ? `<h3>${tr(K.buys)}</h3>${tradeRows(inn.slice(0, 6))}` : ''}`;
   },
   ground() {
     const id = CH.co, F = CH.F, bad = happened(id).filter(e => e.here && (e.k === 'geo' || e.k === 'over')), big = allRes(id);
     const card = c => {
-      const mk = (F.mk || []).filter(m => m[0] === c), rs = big.filter(r => r.m.ch === c), Z = CH.Z.filter(z => z.ch === c).sort((a, b) => (LAY[a.k] > LAY[b.k]) - (LAY[a.k] < LAY[b.k]) || b.z - a.z); if (!mk.length && !rs.length && !Z.length) return '';
-      const dep = rs.flatMap(r => (r.p || []).map(p => ({ r, p }))), few = Z.length + dep.length <= 4;
-      return `<section class="mat" style="--c:var(--${FAM4[c]})"><h3><i></i>${esc(named(c))}</h3><div class="lines">${mk.map(m => `<i></i><span>${esc(mkName(m))}</span><b>${mkQty(m)}<small>${part(m[4])}, ${tr(K.rank)(m[5])}</small></b>`).join('')}${rs.map(r => `<i class="o"></i><span>${esc(tr(T.r_t)(tr(r.m.n)))}</span><b>${r.v == null ? '–' : `${rv(r.v)} ${esc(tr(r.m.u))}<small>${[part(r.v / r.m.w), r.yr ? tr(T.r_yr)(r.yr) : ''].filter(Boolean).join(', ')}</small>`}</b>`).join('')}</div>${Z.length ? `<details${few ? ' open' : ''}><summary>${tr(K.sites)(Z.length)}</summary><div class="rows">${Z.map(siteRow).join('')}</div></details>` : ''}${dep.length ? `<details><summary>${tr(K.where)(dep.length)}</summary><div class="rows res">${dep.map(({ r, p }) => `<div class="row"><b>${esc(cap(tr(p.l || (p.i ? CH.Z.find(z => z.i === c + '.' + p.i)?.n : RS.places[p.j]?.n) || '')))}</b><em>${rv(p.v)} ${esc(resUnit(r.m))}</em><small>${esc([tr(r.m.n), p.k ? tr(p.k === 1 ? T.r_k : T.r_k2) : '', p.d].filter(Boolean).join(', '))}</small><small>${srcLine((p.s || []).map(i => RS.src[i]).filter(Boolean).slice(0, 1).map(s => [s[0].split(',')[0], s[1], s[2]]))}</small></div>`).join('')}</div></details>` : ''}</section>`;
+      const mk = (F.mk || []).filter(m => m[0] === c), rs = big.filter(r => r.m.ch === c), Z = CH.Z.filter(z => z.ch === c).sort((a, b) => STEP4[a.k] - STEP4[b.k] || heavy(b) - heavy(a)); if (!mk.length && !rs.length && !Z.length) return '';
+      const dep = rs.flatMap(r => (r.p || []).map(p => ({ r, p }))), most = Z.length > 8 ? 6 : 8;
+      return `<section class="mat" style="--c:var(--${FAM4[c]})"><h3><i></i>${esc(named(c))}</h3><div class="lines">${mk.map(m => `<i></i><span>${esc(mkName(m))}</span><b>${mkQty(m)}<small>${part(m[4])}, ${tr(K.rank)(m[5])}</small></b>`).join('')}${rs.map(r => `<i class="o"></i><span>${esc(tr(T.r_t)(tr(r.m.n)))}</span><b>${r.v == null ? '–' : `${rv(r.v)} ${esc(oneOf(r.v, r.m.u))}<small>${[part(r.v / r.m.w), r.yr ? tr(T.r_yr)(r.yr) : ''].filter(Boolean).join(', ')}</small>`}</b>`).join('')}</div>${Z.length ? `<div class="rows" style="margin-top:10px">${Z.slice(0, most).map(siteRow).join('')}</div>${Z.length > most ? `<details><summary>${tr(K.sites)(Z.length - most)}</summary><div class="rows">${Z.slice(most).map(siteRow).join('')}</div></details>` : ''}` : ''}${dep.length ? `<details><summary>${tr(K.where)(dep.length)}</summary><div class="rows res">${dep.map(({ r, p }) => `<div class="row"><b>${esc(cap(tr(p.l || (p.i ? CH.Z.find(z => z.i === c + '.' + p.i)?.n : RS.places[p.j]?.n) || '')))}</b><em>${rv(p.v)} ${esc(resUnit(r.m, p.v))}</em><small>${esc([tr(r.m.n), p.k ? tr(p.k === 1 ? T.r_k : T.r_k2) : '', p.d].filter(Boolean).join(', '))}</small><small>${srcLine((p.s || []).map(i => RS.src[i]).filter(Boolean).slice(0, 1).map(s => [s[0].split(',')[0], s[1], s[2]]))}</small></div>`).join('')}</div></details>` : ''}</section>`;
     }, cards = Object.keys(FAM4).map(card).join('');
-    return `<h2>${tr(K.ground)}</h2>${cards || `<p class="lead">${tr(K.nothing)}</p>`}${bad.length ? `<h2 style="margin-top:34px">${tr(K.bad)}</h2><ul class="news" style="margin-top:10px">${bad.map(factHTML).join('')}</ul>` : `<p class="lead" style="margin-top:20px">${tr(K.nobad)}</p>`}`;
+    return `<h2>${tr(K.ground)}</h2>${cards ? `<p class="lead" style="margin-bottom:16px">${tr(K.groundP)}</p>` : ''}${cards || `<p class="lead">${tr(K.nothing)}</p>`}${bad.length ? `<h2 style="margin-top:34px">${tr(K.bad)}</h2><ul class="news" style="margin-top:10px">${bad.map(factHTML).join('')}</ul>` : `<p class="lead" style="margin-top:20px">${tr(K.nobad)}</p>`}`;
   },
   routes: null, ships: null,
   ports() {
@@ -621,7 +675,7 @@ ${out.length ? `<h3>${tr(K.sells)}</h3>${tradeRows(out.slice(0, 6), 1)}` : ''}${
   },
   src() {
     const F = CH.F, l = new Map(); for (const s of [F.who?.src, F.was?.src, F.next?.src, ...(F.st || []).map(x => x.src), ...(F.it || []).map(x => x.src)].flat()) if (s) l.set(s[2], s);
-    return `<div class="txt-block"><h3 style="margin-top:0">${tr(K.srcH)}</h3><p>${tr(K.srcP)(when(CO.asof))}</p></div>${srcList([...l.values()])}<div class="txt-block" style="margin-top:26px">${tr(window.METHOD)}</div>`;
+    return `<div class="txt-block"><h3 style="margin-top:0">${tr(K.srcH)}</h3><p>${tr(K.srcP)(when(CO.asof))}</p></div>${srcList([...l.values()])}<div class="txt-block" style="margin-top:26px"><h3>${tr(K.srcL)}</h3>${tr(K.srcLp)}</div><div class="txt-block" style="margin-top:26px">${tr(window.METHOD)}</div>`;
   }
 };
 /* crude oil pipelines */
@@ -663,15 +717,26 @@ ${pv.length ? `<h3>${tr(T.before)}</h3><div class="rows">${pv.map(z => rowHTML(z
 ${r.ch ? `<p style="margin-top:16px"><button class="btn" data-go="${r.ch}-${r.rid}">${esc(tr(T.inChain)(tr(A.n[r.ch])))}</button></p>` : ''}
 ${r.src ? `<h3>${tr(T.sources)}</h3>${srcList((r.dom || r.ext || cmp() ? [] : [[tr(T.srcKt), '2025', 'https://comtradeplus.un.org/']]).concat(r.src))}` : ''}`;
 }
-const qty = s => num(s.q, s.q >= 100 || s.q % 1 === 0 ? 0 : 1);
-const siteRow = s => `<button data-s="${s.i}" style="--c:var(--${tone(s)})"><b>${esc(cap(tr(s.n)))}</b><em>${qty(s)}</em><small>${esc(tr(SI.words[s.nm]))}</small><small>${esc(tr(SI.words[s.un]))}</small></button>`;
+const qty = s => s.q == null ? '' : num(s.q, s.q >= 100 || s.q % 1 === 0 ? 0 : s.q < 2 && Math.abs(s.q * 10 % 1) > .01 ? 2 : 1);
+const stateOf = s => s.is === 'stop' ? s.sd ? tr(K.stopped)(when(s.sd)) : tr(K.is.stop) : s.is === 'build' ? tr(K.is.build) : '';
+const siteRow = s => s.k === 'deposit' ? `<button data-s="${s.i}" style="--c:var(--${tone(s)})"><b>${esc(cap(tr(s.n)))}</b><em>${rv(s.h[0][1].v)}</em><small>${tr(T.dep_n)}, ${tr(T.dep[s.t] || T.dep[0])}</small><small>${esc(resUnit(s.h[0][0], s.h[0][1].v))}</small></button>` : `<button data-s="${s.i}" style="--c:var(--${tone(s)})"><b>${esc(cap(tr(s.n)))}</b><em>${qty(s)}</em><small>${esc(tr(SI.words[s.nm]))}</small><small>${s.q == null ? '' : esc(oneOf(s.q, SI.words[s.un]))}</small>${s.is ? `<small class="warn">${esc(cap(stateOf(s)))}</small>` : ''}</button>`;
+/* what a place still has in the ground, when a source says so. Several raw materials can come from one mine */
+const held = s => RS && s.j ? Object.values(RS.m).flatMap(m => (m.c[s.c]?.p || []).filter(p => s.j.includes(p.j)).map(p => ({ m, p }))) : [];
+/* a place that only the view of its country shows */
+function smallPanel(s) {
+  const W4 = SI.words, h = held(s), st = stateOf(s), seen = typeof s.v === 'string' ? tr(K.seenOn)(on4(s.v)) : !s.v && s.l != null ? tr(LC.l[s.l]) : tr(K.below), src = s.src.concat(h.flatMap(({ p }) => (p.s || []).map(i => RS.src[i]).filter(Boolean)));
+  return `<span class="of" style="--c:var(--${tone(s)});--o:var(--on-${tone(s)})">${esc(tr(W4[s.nm]))}</span><h2 class="way">${esc(cap(tr(s.n)))}</h2><p class="lead" style="margin-top:4px">${esc(country(s.c))}${s.op ? ', ' + esc(s.op) : ''}</p>
+${s.q != null ? `<div class="big"><strong>${qty(s)}</strong><span>${esc(oneOf(s.q, W4[s.un]))}</span></div><p class="unit">${esc(tr(s.b ? T.s_cap : T.s_out)(s.d))}</p>${s.w >= .0005 ? `<p class="part"><b>${part(s.w)}</b> ${esc(tr(W4[s.wn]))}</p>` : ''}` : s.k === 'hub' ? '' : `<p class="lead" style="margin-top:12px">${tr(K.noq4)}</p>`}${h.map(({ m, p }) => `<p class="part">${tr(p.k === 1 ? T.r_here2 : T.r_here)} <b>${rv(p.v)}\u00a0${esc(resUnit(m, p.v))}</b></p>`).join('')}
+<dl class="facts"><div><dt>${tr(K.state)}</dt><dd>${st ? esc(cap(st)) : tr(K.is.run)}<small>${esc(seen)}</small></dd></div>${s.al ? `<div><dt>${tr(K.also)}</dt><dd>${esc(s.al.map(i => tr(LC.w[i])).join(', '))}</dd></div>` : ''}</dl>
+${s.t ? `<div class="why"><p>${esc(tr(s.t))}</p></div>` : ''}${s.a ? `<p class="proof">${tr(K.about)}</p>` : ''}<h3>${tr(T.sources)}</h3>${srcList([...new Map(src.map(x => [x[2], x])).values()])}`;
+}
 function sitePanel(s) {
-  if (!s) return ''; if (s.k === 'deposit') return `<span class="of" style="--c:var(--${tone(s)});--o:var(--on-${tone(s)})">${tr(T.dep_n)}</span><h2 class="way">${esc(tr(s.n))}</h2><p class="lead" style="margin-top:4px">${esc(country(s.c))}, ${tr(T.dep[s.t] || T.dep[0])}</p>${s.h.map(([m, p]) => `<div class="big"><strong>${rv(p.v)}</strong><span>${esc(resUnit(m))}</span></div><p class="unit">${p.l ? esc(tr(p.l)) + '<br>' : ''}${tr(resKind(p))(p.d)}${m.c[s.c]?.v ? ', ' + tr(T.r_part)(part(p.v / m.c[s.c].v)) : ''}</p>`).join('')}<div class="rows" style="margin-top:16px"><button data-c="${s.c}"><b>${esc(country(s.c))}</b><em>${tr(T.r_all)}</em></button></div><h3>${tr(T.sources)}</h3>${srcList([...new Set(s.h.flatMap(([m, p]) => p.s))].map(i => RS.src[i]).filter(Boolean))}`;
+  if (!s) return ''; if (s.loc) return smallPanel(s); if (s.k === 'deposit') return `<span class="of" style="--c:var(--${tone(s)});--o:var(--on-${tone(s)})">${tr(T.dep_n)}</span><h2 class="way">${esc(tr(s.n))}</h2><p class="lead" style="margin-top:4px">${esc(country(s.c))}, ${tr(T.dep[s.t] || T.dep[0])}</p>${s.h.map(([m, p]) => `<div class="big"><strong>${rv(p.v)}</strong><span>${esc(resUnit(m, p.v))}</span></div><p class="unit">${p.l ? esc(tr(p.l)) + '<br>' : ''}${tr(resKind(p))(p.d)}${m.c[s.c]?.v ? ', ' + tr(T.r_part)(part(p.v / m.c[s.c].v)) : ''}</p>`).join('')}<div class="rows" style="margin-top:16px"><button data-${isC() ? 'tab="ground"' : `c="${s.c}"`}><b>${esc(country(s.c))}</b><em>${tr(T.r_all)}</em></button></div><h3>${tr(T.sources)}</h3>${srcList([...new Set(s.h.flatMap(([m, p]) => p.s))].map(i => RS.src[i]).filter(Boolean))}`;
   const res4 = resOn(s); const o = siteRoutes(s), m = Math.max(1, ...o.all.map(r => r.kt)), c = country(landOf(s)), port = LAY[s.k] === 'port', W4 = SI?.words, sec = (h, l) => l.length ? `<h3>${esc(h)}</h3><div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>` : '';
   const portSheet = p => { const l = portNote(p); return l ? `<h3>${tr(K.ph)}</h3>${l.map(h => `<p class="berths"><b>${l.length > 1 ? esc(tr(K.g[h.g])) + ', ' : ''}${(l.length > 1 ? x => x : cap)(tr(K.ps[h.s])(p.out.length))}</b>${h.t ? ' ' + esc(tr(h.t)) : ''}</p>${h.by?.length > 1 ? `<div class="lines">${h.by.map(([d, c, s4]) => `<i></i><span>${esc(tr(T.cls[c]))}, ${tr(d === 'load' ? T.s_load : T.s_unload).toLowerCase()}</span><b>${esc(tr(K.pw[s4]))}</b>`).join('')}</div>` : ''}${h.small || h.max ? `<p class="unit">${[h.small && tr(K.with)(h.small.map(tr).join(', ')), h.max?.draft && tr(K.draft)(num(h.max.draft, h.max.draft % 1 ? (Math.round(h.max.draft * 10) / 10 === h.max.draft ? 1 : 2) : 0)), h.max?.dwt && tr(K.dwt)(num(h.max.dwt)), h.max?.loa && tr(K.loa)(num(h.max.loa))].filter(Boolean).join(', ')}</p>` : ''}${factSrc(h.src)}`).join('')}` : ''; };
   return `<span class="of" style="--c:var(--${tone(s)});--o:var(--on-${tone(s)})">${s.k === 'port' ? tr(T.s_port) : esc(tr(W4[s.nm]))}</span><h2 class="way">${esc(tr(s.n))}</h2><p class="lead" style="margin-top:4px">${esc(c)}${s.op ? ', ' + esc(tr(s.op)) : ''}</p>${s.k === 'port' ? (s.g ? `<p class="lead">${tr(T.s_guess)}</p>` : '') : `
-<div class="big"><strong>${qty(s)}</strong><span>${esc(tr(W4[s.un]))}</span></div><p class="unit">${esc(tr(s.b ? T.s_cap : T.s_out)(s.d))}</p>${s.w ? `<p class="part"><b>${part(s.w)}</b> ${esc(tr(W4[s.wn]))}</p>` : ''}${(s.twin || []).map(y => `<div class="big"><strong>${qty(y)}</strong><span>${esc(tr(W4[y.un]))}</span></div><p class="unit">${esc(tr(W4[y.nm]))}, ${esc(tr(y.b ? T.s_cap : T.s_out)(y.d)).toLowerCase()}</p>${y.t ? `<p class="lead">${esc(tr(y.t))}</p>` : ''}`).join('')}${res4 ? `<p class="part">${tr(res4.k ? T.r_here2 : T.r_here)} <b>${res4.t}</b></p>` : ''}${s.t ? `<div class="why" style="margin-top:16px"><p>${esc(tr(s.t))}</p></div>` : ''}`}
-${s.k === 'port' ? portSheet(s) : ''}${s.ch ? `<p style="margin-top:16px"><button class="btn" data-go="${s.ch}-s-${s.i.slice(s.ch.length + 1)}">${esc(tr(T.onMap)(named(s.ch)))}</button></p>` : ''}${sec(port ? tr(T.s_load) : tr(T.s_ships), o.out)}${sec(port ? tr(T.s_unload) : tr(T.s_gets), o.in)}${o.all.length ? '' : `<p class="lead" style="margin-top:16px">${tr(T.s_none)}</p>`}${s.src ? `<h3>${tr(T.sources)}</h3>${srcList(s.src)}` : ''}`;
+<div class="big"><strong>${qty(s)}</strong><span>${esc(oneOf(s.q, W4[s.un]))}</span></div><p class="unit">${esc(tr(s.b ? T.s_cap : T.s_out)(s.d))}</p>${s.w ? `<p class="part"><b>${part(s.w)}</b> ${esc(tr(W4[s.wn]))}</p>` : ''}${(s.twin || []).map(y => `<div class="big"><strong>${qty(y)}</strong><span>${esc(oneOf(y.q, W4[y.un]))}</span></div><p class="unit">${esc(tr(W4[y.nm]))}, ${esc(tr(y.b ? T.s_cap : T.s_out)(y.d)).toLowerCase()}</p>${y.t ? `<p class="lead">${esc(tr(y.t))}</p>` : ''}`).join('')}${res4 ? `<p class="part">${tr(res4.k ? T.r_here2 : T.r_here)} <b>${res4.t}</b></p>` : ''}${s.is ? `<dl class="facts"><div><dt>${tr(K.state)}</dt><dd>${esc(cap(stateOf(s)))}</dd></div></dl>` : ''}${s.t ? `<div class="why" style="margin-top:16px"><p>${esc(tr(s.t))}</p></div>` : ''}`}
+${s.k === 'port' ? portSheet(s) : ''}${s.ch ? `<p style="margin-top:16px"><button class="btn" data-go="${s.ch}-s-${s.i.slice(s.ch.length + 1)}">${esc(tr(T.onMap)(named(s.ch)))}</button></p>` : ''}${sec(port ? tr(T.s_load) : tr(T.s_ships), o.out)}${sec(port ? tr(T.s_unload) : tr(T.s_gets), o.in)}${o.all.length || isC() && !port ? '' : `<p class="lead" style="margin-top:16px">${tr(T.s_none)}</p>`}${s.src ? `<h3>${tr(T.sources)}</h3>${srcList(s.src)}` : ''}`;
 }
 /* one event, or all those of the same place */
 function newsPanel(l) {
@@ -679,11 +744,11 @@ function newsPanel(l) {
   const n = l[0]; if (!n) return ''; return `<p class="lead" style="margin:0 0 6px">${esc([when(n.d), atOf(n), kindOf(n)].filter(Boolean).join(', '))}</p><h2>${esc(tr(n.t))}</h2>${n.x ? `<p class="lead">${esc(tr(n.x))}</p>` : ''}<p class="proof">${srcLine(n.src)}</p>${lit() ? `<h3>${tr(T.ev_r)}</h3><div class="rows">${lit().map(r => rowHTML(r)).join('')}</div>` : ''}`;
 }
 function shipCard(f, full) {
-  const thin = f.id === 'lnd' || f.id === 'pip', k = (body.clientWidth - 40) / 374, tot = s => sum(R.filter(r => r.s === s).map(r => r.kt)), l = R.filter(r => r.g === f.id), m = ST.map(s => [s, sum(l.filter(r => r.s === s).map(r => r.kt)) / tot(s)]).filter(x => x[1]), w = isF() && FR.fleet[f.id];
+  const thin = f.id === 'lnd' || f.id === 'pip', k = (body.clientWidth - 40) / 374, T0 = R.filter(r => !leg(r)), tot = s => sum(T0.filter(r => r.s === s).map(r => r.kt)), l = T0.filter(r => r.g === f.id), m = ST.map(s => [s, sum(l.filter(r => r.s === s).map(r => r.kt)) / tot(s)]).filter(x => x[1]), w = isF() && FR.fleet[f.id];
   return `<${full ? 'h2 class="way"' : 'h3'}>${esc(tr(f.n))}</${full ? 'h2' : 'h3'}><p class="dim">${esc(tr(f.dim))}${thin ? ', ' + tr(T.scale) : ''}</p>${dock(f.id, thin ? k * 3.2 : k, thin ? { low: 1 } : {})}<p>${esc(tr(f.x))}</p>
 ${w ? `<p class="dim">${tr(FT.fleet)} ${[w.n && tr(FT.n)(num(w.n)), w.dwt && tr(FT.dwt)(num(w.dwt / 1e6)), w.ob && tr(FT.ob)(pct(w.ob))].filter(Boolean).join(', ')}. ${w.sc ? esc(tr(w.sc)) + ' ' : ''}${srcLine(w.src)}</p>` : ''}<div class="bars">${m.map(([s, v]) => `<span>${sn(s)}</span><i style="--c:var(--${s});width:${Math.max(1, v * 100)}%"></i><b>${pct(v)}</b>`).join('')}</div>`;
 }
-const shipPanel = id => { const l = R.filter(shown), m = Math.max(1, ...l.map(r => r.kt)); return `<button class="back" data-ship="${id}">← ${tr(T.back)}</button><section class="kind" style="border:0;padding:0">${shipCard(FL.find(f => f.id === id), true)}</section><h3>${tr(T.routesN)(l.length)}</h3><div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>`; };
+const shipPanel = id => { const l = R.filter(shown), m = Math.max(1, ...l.map(r => r.kt)); return `<button class="back" data-ship="${id}">← ${tr(T.back)}</button><section class="kind" style="border:0;padding:0">${shipCard(FL.find(f => f.id === id), true)}</section><h3>${tr(T.routesN)(l.filter(r => !leg(r)).length)}</h3><div class="rows">${l.map(r => rowHTML(r, r.kt / m, far(r))).join('')}</div>`; };
 function render(up) {
   const tb = tabsOf(), P = isC() ? CPAN : isF() ? FPAN : PANELS; if (!tb[tab]) tab = 'home';
   $('#tabs').className = Object.keys(tb).length > 5 ? 'tabs six' : 'tabs';
@@ -734,44 +799,44 @@ $('#top').addEventListener('click', e => { const b = e.target.closest('[data-ch]
 $('#top').addEventListener('change', e => { if (e.target.id === 'pick') location.hash = e.target.value; });
 function heads() {
   const P = CH.page; document.documentElement.lang = lang; document.title = `${tr(P.n)}, ${$('.brand')?.textContent || tr(T.site)}`; $('#h1').textContent = tr(P.title); $('#sub').textContent = tr(P.sub); $('#q').placeholder = tr(T.search); $('#q').setAttribute('aria-label', tr(T.searchL));
-  $('#stages').className = ST.length > 3 ? 'four' : '';
+  $('#stages').className = (ST.length > 3 ? 'four' : '') + (make || isF() || isC() || cmp() ? '' : ' meters');
   $('#stages').innerHTML = ST.map(s => {
-    const all = R.filter(r => r.s === s), a = all.filter(adds), n = all.length, few = !make && !ship && n > lim, g = {}, X = S[s].w, w = make && P.make.w[s]; a.forEach(r => g[r.g] = (g[r.g] || 0) + r.kt);
-    const m = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => tr(FL.find(f => f.id === e[0]).s)), l = few ? a.filter(r => r.rk < lim) : a, kt = sum(l.map(r => r.kt)), p = wshare(l), cut = few && all.find(r => r.rk === lim - 1);
-    const mk4 = isC() ? (CH.F.mk || []).filter(m => FAM4[m[0]] === s && m[4] >= .0005).slice(0, 2) : []; const lines = isC() ? [mk4.length ? mk2(mk4) : nomk(s), few ? tr(T.lim.few)(lim, n) : n ? tr(T.routesN)(n) : ''] : w ? [`${madeOf(w, s)}, 2025`, MADE.filter(e => e[1][s]).sort((a, b) => b[1][s] - a[1][s]).slice(0, 2).map(e => country(e[0])).join(', ')] : make ? [tr(T.nomake)]
+    const all = R.filter(r => r.s === s && (!ship || r.g === ship)), a = all.filter(adds), n = all.filter(r => !leg(r)).length, few = !make && !ship && n > lim, g = {}, X = S[s].w, w = make && P.make.w[s]; a.forEach(r => g[r.g] = (g[r.g] || 0) + r.kt);
+    const m = Object.entries(g).sort((a, b) => b[1] - a[1]).slice(0, 2).map(e => tr(FL.find(f => f.id === e[0]).s)), l = few ? a.filter(r => r.rk < lim) : a, kt = sum(l.map(r => r.kt)), p = wshare(l), cut = few && all.find(r => r.rk === lim - 1 && !leg(r));
+    const mk4 = isC() ? (CH.F.mk || []).filter(m => FAM4[m[0]] === s && m[4] >= .0005).sort((a, b) => b[4] * WORTH[b[0]][b[1][1] - 1] - a[4] * WORTH[a[0]][a[1][1] - 1]).slice(0, 2) : []; const np = isC() ? spotsOf().filter(z => z.s.includes(s)).length : 0, lines = isC() ? [mk4.length ? mk2(mk4) : nomk(s), [np ? tr(K.nPl)(np) : '', few ? tr(T.lim.few)(lim, n) : n ? tr(T.routesN)(n) : ''].filter(Boolean).join(', ')] : w ? [`${madeOf(w, s)}, 2025`, MADE.filter(e => e[1][s]).sort((a, b) => b[1][s] - a[1][s]).slice(0, 2).map(e => country(e[0])).join(', ')] : make ? [tr(T.nomake)]
       : isF() ? [few ? tr(T.lim.few)(lim, n) : `${amt(kt, s)} ${tr(T.traded)}`, cap(m.join(', '))]
       : cmp() ? [gone(l[0]) ? tr(T.c_then)(amt(kt, s)) : tr(T.c_from)(amt(kt, s), amt(sum(l.map(r => r.was)), s)), few ? tr(T.lim.few)(lim, n) : tr(T.routesN)(n)]
-      : [X ? `${tr(X.n)} ${amt(X.v, s)}${X.el ? ' ' + tr(X.el) : ''}` : cap(m.join(', ')), `${few ? tr(T.lim.few)(lim, n) : tr(T.routesN)(n)}, ${amt(kt, s)}<u> ${tr(T.a_year)}</u>${p ? ', ' + p : ''}`];
-    return `<button class="stage${!make && !isF() && !isC() && p ? ' two' : ''}" id="s-${s}" data-s="${s}" aria-pressed="${on[s]}" style="--c:var(--${s});--o:var(--on-${s})"${cut && !isF() && !isC() ? ` title="${esc(tr(T.lim.from)(amt(cut.kt, s)))}"` : ''}><b>${w ? act(s) : sn(s)}${!make && sent(s) ? `<em${sn(s).length + sent(s).length > 28 ? ' class="opt"' : ''}>${sent(s)}</em>` : ''}</b>${lines.map(x => `<span>${x}</span>`).join('')}${!make && !isF() && !isC() && p ? `<span class="p">${amt(kt, s)} ${tr(T.a_year)}, ${tr(T.w_world)(p)}</span>` : ''}${make ? '' : foldBar(s)}</button>`; }).join('');
+      : !all.length ? [tr(T.no_r)] : [`${few ? tr(T.lim.few)(lim, n) : tr(T.routesN)(n)}, ${amt(kt, s)}<u> ${tr(T.a_year)}</u>`, X ? '' : cap(m.join(', '))].filter(Boolean), std = !make && !isF() && !isC() && !cmp();
+    return `<button class="stage${std ? ' std' : ''}" id="s-${s}" data-s="${s}" aria-pressed="${on[s]}" style="--c:var(--${s});--o:var(--on-${s})"${cut && !isF() && !isC() ? ` title="${esc(tr(T.lim.from)(amt(cut.kt, s)))}"` : ''}><b>${w ? act(s) : sn(s)}</b>${lines.map(x => `<span>${x}</span>`).join('')}${std && p ? gauge(l, p, X, s) : ''}</button>`; }).join('');
   $('#l-fr').setAttribute('aria-pressed', lang === 'fr'); $('#l-en').setAttribute('aria-pressed', lang === 'en');
   for (const [i, k] of [['z-in', 'zin'], ['z-out', 'zout'], ['z-all', 'zall']]) $('#' + i).setAttribute('aria-label', tr(T[k])), $('#' + i).title = tr(T[k]);
   const p = $('#z-play'); p.innerHTML = playing ? '<svg viewBox="0 0 20 20"><path d="M7 4v12M13 4v12"/></svg>' : '<svg viewBox="0 0 20 20"><path d="M6 4l10 6-10 6z"/></svg>'; p.title = tr(playing ? T.pause : T.play); p.setAttribute('aria-label', p.title);
   const two = cmp() ? [home(), CH.id] : A.now?.[CH.id] ? [CH.id, A.now[CH.id]] : [];
-  $('#views').innerHTML = `${isC() ? `<button class="chip" data-leave>← ${esc(tr(K.back)(mapName(from?.h || A.fam[0].c[0])))}</button><div class="seg" role="group" aria-label="${tr(K.wayL)}">${['out', 'in', 'via'].filter(k => R.some(r => k === (passes(r) ? 'via' : r.o === CH.co ? 'out' : 'in'))).map(k => `<button data-way="${k}" aria-pressed="${way.has(k)}">${tr(k === 'via' ? K.transit : T[k])}</button>`).join('')}</div>` : ''}${two.length ? `<div class="seg" role="group" aria-label="${tr(T.c_year)}">${two.map((c, i) => `<button data-year="${c}" aria-pressed="${c === CH.id}">${i ? esc(tr(A.n[c])) : '2025'}</button>`).join('')}</div>` : ''}${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}<div class="seg places" role="group" aria-label="${tr(T.pl_l)}"><span>${tr(T.pl)}</span>${layers().map(k => `<button data-lay="${k}" aria-pressed="${lay.has(k)}"><svg viewBox="0 0 12 12" aria-hidden="true" class="i-${k}"><path d="${ICON[k]}"/></svg>${layName(k)}</button>`).join('')}</div>${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
+  $('#views').innerHTML = `${isC() ? `<button class="chip" data-leave>← ${esc(tr(K.back)(mapName(from?.h || A.fam[0].c[0])))}</button>${(w => w && `<div class="seg" role="group" aria-label="${tr(K.wayL)}">${w}</div>`)(['out', 'in', 'via'].filter(k => R.some(r => k === (passes(r) ? 'via' : r.o === CH.co ? 'out' : 'in'))).map(k => `<button data-way="${k}" aria-pressed="${way.has(k)}">${tr(k === 'via' ? K.transit : T[k])}</button>`).join(''))}` : ''}${two.length ? `<div class="seg" role="group" aria-label="${tr(T.c_year)}">${two.map((c, i) => `<button data-year="${c}" aria-pressed="${c === CH.id}">${i ? esc(tr(A.n[c])) : '2025'}</button>`).join('')}</div>` : ''}${MADE.length ? `<div class="seg" role="group" aria-label="${tr(T.viewL)}"><button data-make="0" aria-pressed="${!make}">${tr(T.flows)}</button><button data-make="1" aria-pressed="${make}">${tr(T.output)}</button></div>` : ''}<div class="seg places" role="group" aria-label="${tr(T.pl_l)}"><span>${tr(T.pl)}</span>${layers().map(k => `<button data-lay="${k}" aria-pressed="${lay.has(k)}"><svg viewBox="0 0 12 12" aria-hidden="true" class="i-${k}"><path d="${ICON[k]}"/></svg>${layName(k)}</button>`).join('')}</div>${ship ? `<button class="chip" data-clear>${esc(tr(T.only)(tr(FL.find(f => f.id === ship).n)))}</button>` : ''}`;
   limits(); note(); room();
 }
 /* how many routes of each product are drawn, from the largest */
 const STEPS = [3, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 75, 100];
-const most = () => Math.max(...ST.map(s => R.filter(r => r.s === s).length)), steps = () => { const m = most(); return STEPS.filter(n => n < m).concat(m); };
+const most = () => Math.max(...ST.map(s => R.filter(r => r.s === s && !leg(r)).length)), steps = () => { const m = most(); return STEPS.filter(n => n < m).concat(m); };
 function limits() {
   const a = steps(), i = a.findIndex(n => n >= lim), all = i < 0 || i === a.length - 1 && lim >= a[i], x = $('#l-n'), one = Math.min(MAIN, a.at(-1));
   $('#lim').hidden = make || !!ship || a.length < 3; $('#lim').setAttribute('aria-label', tr(T.lim.aria)); x.setAttribute('aria-label', tr(T.lim.aria));
   const less = s => esc(s).replace(/ (.*)/, '<u> $1</u>'); $('#l-main').innerHTML = less(tr(T.lim.main)); $('#l-all').innerHTML = less(tr(T.lim.all)); $('#l-main').setAttribute('aria-pressed', !all && lim === one); $('#l-all').setAttribute('aria-pressed', all);
-  x.max = a.length - 1; x.value = all ? a.length - 1 : i; const t = all ? tr(T.lim.every)(R.length) : tr(isF() ? T.lim.perF : cmp() ? T.c_per : isC() ? K.per : T.lim.per)(lim); $('#l-out').innerHTML = all ? esc(t) : less(t); x.setAttribute('aria-valuetext', t);
+  x.max = a.length - 1; x.value = all ? a.length - 1 : i; const t = all ? tr(T.lim.every)(R.filter(r => !leg(r)).length) : tr(isF() ? T.lim.perF : cmp() ? T.c_per : isC() ? K.per : T.lim.per)(lim); $('#l-out').innerHTML = all ? esc(t) : less(t); x.setAttribute('aria-valuetext', t);
 }
 function limit(n) { lim = n >= most() ? Infinity : n; store.set('atlas-lim', lim === Infinity ? 'all' : lim); if (sel) { sel = null; hist = []; address(); } weigh(); heads(); render(); }
 /* a short legend, only for the signs that the switches above the map do not already show */
-const LEG = { feed: '<path d="M1 6H29" stroke="var(--map-soft)" stroke-width="4.4"/><path d="M1 6H29" stroke="var(--land)" stroke-width="1.6"/>', pipe: '<path d="M1 6H29" stroke-width="5"/><path d="M1 6H29" stroke="var(--land)" stroke-width="1.8"/>', land: '<path d="M1 6H29" stroke-width="3" stroke-dasharray="5 4"/>', in: '<circle cx="15" cy="6" r="3.4" stroke-width="3" fill="var(--bg)"/>', dep: '<path d="M15 1.6L20.4 10.4H9.6z" stroke-width="1.8" fill="var(--bg)"/>', was: '<path d="M1 6H29" stroke="#bd8878" stroke-width="8"/>' };
+const LEG = { store: '<path d="M10.4 3V9C10.4 11.6 19.6 11.6 19.6 9V3C19.6 .4 10.4 .4 10.4 3z" stroke="none" fill="var(--map-ink)"/><path d="M10.4 3C10.4 5.4 19.6 5.4 19.6 3" stroke-width="1.2" stroke="var(--bg)" fill="none"/>', feed: '<path d="M1 6H29" stroke="var(--map-soft)" stroke-width="4.4"/><path d="M1 6H29" stroke="var(--land)" stroke-width="1.6"/>', pipe: '<path d="M1 6H29" stroke-width="5"/><path d="M1 6H29" stroke="var(--land)" stroke-width="1.8"/>', land: '<path d="M1 6H29" stroke-width="3" stroke-dasharray="5 4"/>', in: '<circle cx="15" cy="6" r="3.4" stroke-width="3" fill="var(--bg)"/>', dep: '<path d="M15 1.6L20.4 10.4H9.6z" stroke-width="1.8" fill="var(--bg)"/>', stop: '<path d="M9.8 1.4H20.2V10.8H9.8z" stroke-width="1.8" fill="var(--bg)"/><path d="M9.8 10.8L20.2 1.4" stroke-width="1.6"/>', build: '<path d="M9.8 1.4H20.2V10.8H9.8z" stroke-width="1.7" stroke-dasharray="2.5 2" fill="var(--bg)"/>', was: '<path d="M1 6H29" stroke="#bd8878" stroke-width="8"/>' };
 function note() {
-  const drawn = R.filter(shown), k = [cmp() && 'was', !making() && drawn.some(r => r.g === 'pip') && 'pipe', pipesHere().length && 'feed', !making() && drawn.some(r => r.g === 'lnd') && 'land', !making() && lay.has('port') && 'in', making() && lay.has('mine') && extra().length && 'dep'].filter(Boolean);
-  $('#note').hidden = !k.length; $('#note').innerHTML = k.map(x => `<span><svg viewBox="0 0 30 12" aria-hidden="true">${LEG[x]}</svg>${tr(T.leg[x])}</span>`).join('');
+  const drawn = R.filter(shown), k = [cmp() && 'was', !making() && drawn.some(r => r.g === 'pip') && 'pipe', pipesHere().length && 'feed', !making() && drawn.some(r => r.g === 'lnd') && 'land', !making() && lay.has('port') && (!isC() || spots(lit()).some(s => s.k === 'lng_in' || s.k === 'port' && !s.out.length)) && 'in', making() && lay.has('mine') && extra().length && 'dep'].filter(Boolean), has = lay.size ? new Set(spots(lit()).map(look)) : new Set(); for (const x of ['stop', 'build']) if (has.has(x)) k.push(x); if (isC() && has.has('dep')) k.push('dep'); if (isC() && lay.has('plant') && CH.Z.some(z => z.k === 'store' && z.s.some(s => on[s]))) k.unshift('store'); const less = isC() && lay.size ? SPR.less : 0;
+  $('#note').hidden = !k.length && !less; $('#note').innerHTML = k.map(x => `<span><svg viewBox="0 0 30 12" aria-hidden="true">${LEG[x]}</svg>${tr(isC() && x === 'dep' ? K.depL : T.leg[x])}</span>`).join('') + (less ? `<span><b>${tr(K.closer)(less)}</b></span>` : ''); if (W) room();
 }
 function fleet() {
   const el = $('#fleet'), G = groups(), w = el.clientWidth, thin = f => f.id === 'lnd' || f.id === 'pip', L = f => thin(f) ? 149 : SHIP[f.id].L + 8, min = f => ({ ppmx: 94, box: 112, lnd: 92, cst: 80, ror: 62, afra: 92, ctk: 92, lng: 88, pip: 80 })[f.id] || 80, wd = (f, k) => Math.max(min(f), L(f) * k) + 14, T1 = k => sum(G.map(f => wd(f, k)));
   let k = .6; while (k > .32 && T1(k) > w) k -= .01; if (T1(k) > w) k = .4;
   const up = 45 * k, low = 22 * k; el.className = ship ? 'some' : '';
   el.innerHTML = G.map(f => { const l = R.filter(r => r.g === f.id), m = ST.filter(s => l.some(r => r.s === s)), kk = thin(f) ? k * 2.4 : k;
-    return `<button data-f="${f.id}" aria-pressed="${ship === f.id}" title="${esc(tr(f.n))}" style="--wl:${8 + up}px;--wd:${low + 2}px;--w:${Math.round(wd(f, k))}px"><span class="dock" style="height:${up + low}px">${shipSVG(f.id, kk, { pad: 0, top: up / kk, low: low / kk })}</span><span class="txt"><b>${esc(cap(tr(f.s)))}</b><span>${m.map(s => `<i style="--c:var(--${s})"></i>`).join('')}${mass(sum(l.map(r => cmp() ? r.now : r.kt)))}</span></span></button>`; }).join('');
+    return `<button data-f="${f.id}" aria-pressed="${ship === f.id}" title="${esc(tr(f.n))}" style="--wl:${8 + up}px;--wd:${low + 2}px;--w:${Math.round(wd(f, k))}px"><span class="dock" style="height:${up + low}px">${shipSVG(f.id, kk, { pad: 0, top: up / kk, low: low / kk })}</span><span class="txt"><b>${esc(cap(tr(f.s)))}</b><span>${m.map(s => `<i style="--c:var(--${s})"></i>`).join('')}${mass(sum(l.filter(r => !leg(r)).map(r => cmp() ? r.now : r.kt)))}</span></span></button>`; }).join('');
 }
 function setShip(id) { ship = ship === id ? null : id; sel = null; hist = []; if (ship) { tab = 'home'; make = false; } weigh(); fleet(); heads(); render(true); if (ship) fit(R.filter(shown)); else go(start()); address(); }
 $('#fleet').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setShip(b.dataset.f); });
@@ -786,7 +851,7 @@ for (const l of ['fr', 'en']) $('#l-' + l).onclick = () => { lang = l; store.set
 /* ---------- search ---------- */
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const q = $('#q'), hits = $('#hits');
-q.addEventListener('focus', () => loadSites().then(() => q.value && q.dispatchEvent(new Event('input'))));
+q.addEventListener('focus', () => loadLocal().then(() => q.value && q.dispatchEvent(new Event('input'))));
 q.addEventListener('input', () => {
   const v = plain(q.value.trim()); if (v.length < 2) { hits.innerHTML = ''; return; } const out = [], seen = new Set();
   for (const [id, n] of Object.entries(A.n)) if (n.some(x => plain(x).includes(v))) out.push([0, `<button data-go="${id}">${esc(tr(n))}<small>${esc(tr(A.fam.find(f => f.c.some(c => c === id || A.now?.[c] === id)).n))}</small></button>`]);
@@ -796,10 +861,11 @@ q.addEventListener('input', () => {
   for (const z of sitesHere().concat(portsHere())) { const names = [].concat(z.n); if (names.some(n => plain(n).includes(v)) && !seen.has(z.i)) { seen.add(z.i); out.push([z.k === 'port' ? 2.5 : plain(tr(z.n)).startsWith(v) ? .5 : 2, `<button data-s="${z.i}">${esc(tr(z.n))}<small>${z.k === 'port' ? tr(T.s_port) : esc(tr(SI.words[z.nm]))}, ${esc(country(landOf(z)))}</small></button>`]); } }
   for (const p of CH.id === 'oil' || isC() ? PP : []) if (p.n.some(n => plain(n).includes(v))) out.push([2, `<button data-p="${p.id}">${esc(tr(p.n))}<small>${tr(K.pipe)}</small></button>`]);
   for (const c in SI?.sites || {}) if (c !== CH.id) for (const z of SI.sites[c]) if (!seen.has(z.i) && [].concat(z.n).some(n => plain(n).includes(v))) { seen.add(z.i); out.push([3, `<button data-go="${c}-s-${z.i}">${esc(tr(z.n))}<small>${esc(tr(SI.words[z.nm]))}, ${esc(country(z.c))}</small></button>`]); }
+  if (LC) for (const c in LC.c) if (c !== CH.co) for (const z of LC.c[c]) if ([].concat(z.n).some(n => plain(n).includes(v))) out.push([plain(tr(z.n)).startsWith(v) ? 2.9 : 3.1, `<button data-go="co-${c.toLowerCase()}-s-${z.i}">${esc(cap(tr(z.n)))}<small>${esc(tr(LC.w[LC.k[z.k][2]]))}, ${esc(country(c))}</small></button>`]);
   hits.innerHTML = out.length ? out.sort((a, b) => a[0] - b[0]).slice(0, 9).map(x => x[1]).join('') : `<button disabled>${tr(T.none)}</button>`;
 });
 q.addEventListener('keydown', e => { if (e.key === 'Enter') hits.querySelector('button:not([disabled])')?.click(); if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } if (e.key === 'ArrowDown') { hits.querySelector('button')?.focus(); e.preventDefault(); } });
-hits.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; hits.innerHTML = ''; q.value = ''; if (b.dataset.go) { if (/^co-/.test(b.dataset.go)) { if (b.dataset.go.slice(3).toUpperCase() !== CH.co) enter(b.dataset.go.slice(3).toUpperCase()); } else location.hash = b.dataset.go; } else if (b.dataset.p) open('p', b.dataset.p); else if (b.dataset.f) { ship = null; setShip(b.dataset.f); } else open('s', b.dataset.s); });
+hits.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.disabled) return; hits.innerHTML = ''; q.value = ''; if (b.dataset.go) { if (/^co-..-s-/.test(b.dataset.go)) { if (!isC()) from = { h: location.hash.slice(1) || CH.id, v: { ...view } }; location.hash = b.dataset.go; } else if (/^co-/.test(b.dataset.go)) { if (b.dataset.go.slice(3).toUpperCase() !== CH.co) enter(b.dataset.go.slice(3).toUpperCase()); } else location.hash = b.dataset.go; } else if (b.dataset.p) open('p', b.dataset.p); else if (b.dataset.f) { ship = null; setShip(b.dataset.f); } else open('s', b.dataset.s); });
 document.addEventListener('click', e => { if (!e.target.closest('.tools')) hits.innerHTML = ''; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && sel && !e.target.closest('.tools')) close(); });
 
@@ -844,7 +910,7 @@ function build(id, page, routes, news, chains, more = {}) {
   const c = { id, page, R: routes, NEWS: news, chains, byId: {}, ST: page.st.map(s => s.k), S: {}, cache: new Map(), lw: more.co ? r => (r.w || 2e-5) * 1e6 : r => r.kt, ...more };
   page.st.forEach((s, i) => c.S[s.k] = { ...s, o: i - (page.st.length - 1) / 2 });
   c.R.sort((a, b) => b.kt - a.kt); c.R.forEach((x, i) => { c.byId[x.id] = x; x.ph = (i * .618) % 1; }); join(c);
-  const weight = r => page.type === 'freight' ? r.kt * r.nm : page.cmp ? Math.abs(r.now - r.was) : c.lw(r); for (const s of c.ST) c.R.filter(r => r.s === s).sort((a, b) => weight(b) - weight(a)).forEach((r, i) => { r.rk = i; });
+  const weight = r => page.type === 'freight' ? r.kt * r.nm : page.cmp ? Math.abs(r.now - r.was) : c.lw(r); for (const s of c.ST) { let i = 0; c.R.filter(r => r.s === s).sort((a, b) => weight(b) - weight(a)).forEach(r => { r.rk = !more.co && (r.dom || r.hub) ? i : i++; }); }      // such a leg comes with the trades of its size
   const lane = new Map(); c.R.forEach(r => r.p.forEach(z => { const k = Math.abs(z) + r.s; lane.set(k, (lane.get(k) || 0) + c.lw(r)); })); const kts = [...lane.values()].sort((a, b) => b - a), top = kts[0], cum = sum(kts); let acc = 0, mid = top; for (const v of kts) { acc += v; if (acc > cum * .5) { mid = v; break; } } c.scale = Math.max(top || 1, mid * 5, more.co ? 1e5 : 0) * (page.cmp ? .4 : 1);      // in a country, a line of full width is at least a tenth of world output
   const M = page.make; c.MADE = M ? Object.entries(M.p).filter(e => PL.c[e[0]]).sort((a, b) => wt(M, b[1]) - wt(M, a[1])) : []; c.top = M ? Math.max(...c.MADE.flatMap(e => Object.entries(e[1]).map(([s, v]) => v / M.per[s]))) : 1;
   c.far = [Math.min(-200, ...c.chains.map(h => h.x0)), Math.max(200, ...c.chains.map(h => h.x1))];
@@ -863,7 +929,7 @@ async function use(id, quiet) {
     if (lay.size) loadSites(); await fromHash(); requestAnimationFrame(frame);
     new ResizeObserver(() => { const w0 = W, at0 = !fly && Math.abs(view.k - start().k) < .02; size(); if (at0 || !w0) Object.assign(view, start()); clampView(); fleet(); room(); drawBase(); drawTop(); }).observe(box);
     addEventListener('hashchange', () => { if (location.hash.slice(1) !== here) fromHash(); });
-    document.fonts?.ready.then(() => { dirty = true; room(); }); places().then(() => { heads(); render(); }).catch(() => { }); facts().then(() => { render(); file('all').catch(() => { }); }).catch(() => { });      // the country pages are ready before the first click
+    document.fonts?.ready.then(() => { dirty = true; room(); }); places().then(() => { heads(); render(); }).catch(() => { }); facts().then(() => { render(); file('all').catch(() => { }); loadLocal(); }).catch(() => { });      // the country pages are ready before the first click
   } catch (e) { console.error(e); const w = $('#wait'); if (w) w.textContent = tr(T.fail); }
 })();
 }

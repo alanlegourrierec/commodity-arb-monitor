@@ -32,18 +32,25 @@ const PART = { buy: [L('Buy', 'Achat'), '--buy'], ship: [L('Ship', 'Navire'), '-
 const WORD = { tight: L('Tight', 'Tendu'), long: L('Long', 'Excédent'), mixed: L('In between', 'Mixte') }, SHIPS = { cape: 'dry-bulk', pmx: 'dry-bulk', smx: 'dry-bulk', td3c: 'tankers', td20: 'tankers', tc20: 'product-tankers' };
 const COUNT = [L('Zero', 'Zéro'), L('One', 'Un'), L('Two', 'Deux'), L('Three', 'Trois'), L('Four', 'Quatre'), L('Five', 'Cinq')], MAP = L('See it on the map', 'Voir sur la carte');
 let T;
-const digits = t => t.sell[1] < 200 ? 1 : 0, group = t => ['buy', 'ship', 'tax', 'other'].map(k => [k, k === 'buy' ? t.buy[1] : t.costs.filter(c => c[2] === k).reduce((a, c) => a + c[1], 0)]).filter(x => x[1]);
+const digits = t => t.sell[1] < 200 ? 1 : 0;
+/* rounded figures that still add up. Both prices keep their own rounding, and the small costs take the difference of one unit that rounding can leave */
+function even(t) {
+  const q = 10 ** digits(t), r = v => Math.round(v * q), buy = r(t.buy[1]), sell = r(t.sell[1]), left = r(t.left), c = t.costs.map(x => r(x[1]));
+  for (let d = sell - left - buy - c.reduce((a, v) => a + v, 0); c.length && d; d -= Math.sign(d)) { const off = t.costs.map((x, i) => (x[1] * q - c[i]) * Math.sign(d)); c[off.indexOf(Math.max(...off))] += Math.sign(d); }
+  return { buy: buy / q, sell: sell / q, costs: t.costs.map((x, i) => [x[0], c[i] / q, x[2]]), cost: (sell - left) / q };
+}
+const group = e => ['buy', 'ship', 'tax', 'other'].map(k => [k, k === 'buy' ? e.buy : e.costs.filter(c => c[2] === k).reduce((a, c) => a + c[1], 0)]).filter(x => x[1]);
 
 /* one bar, the cost of the cargo piece by piece, and a mark where it sells */
 function ladder(t) {
-  const g = group(t), cost = g.reduce((a, x) => a + x[1], 0), sell = t.sell[1], top = Math.max(cost, sell) * 1.01, w = v => (v / top * 100).toFixed(2) + '%', d = digits(t);
+  const e = even(t), g = group(e), { cost, sell } = e, top = Math.max(cost, sell) * 1.01, w = v => (v / top * 100).toFixed(2) + '%', d = digits(t);
   return `<span class="ladder" role="img" aria-label="${L('Costs', 'Coûte')} ${num(cost, d)}, ${L('sells for', 'se vend')} ${num(sell, d)} ${esc(t.u)}"><span class="run" style="width:${w(cost)}">${g.map(([k, v]) => `<i style="--c:var(${PART[k][1]});flex:${v}"></i>`).join('')}</span>${sell > cost ? `<span class="gain" style="left:${w(cost)};width:${w(sell - cost)}"></span>` : ''}<span class="sell" style="left:${w(sell)}"></span></span>
 <span class="legend">${g.map(([k, v]) => `<span><i style="--c:var(${PART[k][1]})"></i>${PART[k][0]} <b>${num(v, d)}</b></span>`).join('')}<span><i class="mark"></i>${L('Sells for', 'Se vend')} <b>${num(sell, d)}</b></span></span>`;
 }
 const row = t => `<div class="arb"><button aria-expanded="false" data-id="${t.id}"><span class="who"><b>${esc(t.n)}</b><span>${esc(way(t))}</span></span><span class="bars" style="display:block">${ladder(t)}</span><span class="net"><b class="${t.left > 0 ? 'up' : 'down'}">${signed(t.left, digits(t))}</b><span>${esc(t.u)}, ${signed(t.pct)}${per}</span></span><span class="state"><span class="chip ${STATE[t.state][1]}">${STATE[t.state][0]}</span><i class="arrow"></i></span></button></div>`;
 function more(id) {
-  const t = T.trades.find(t => t.id === id), d = digits(t), cost = t.buy[1] + t.costs.reduce((a, c) => a + c[1], 0), line = (n, v, k, c) => `<tr${c ? ` class="${c}"` : ''}><td>${k ? `<i style="--c:var(${PART[k][1]})"></i>` : ''}${esc(n)}</td><td>${v}</td></tr>`;
-  return `<div class="more"><table class="sum">${line(t.buy[0], num(t.buy[1], d), 'buy')}${t.costs.map(c => line(c[0], num(c[1], d), c[2])).join('')}${line(L('Cost once delivered', 'Coût une fois livré'), num(cost, d), '', 'line')}${line(t.sell[0], num(t.sell[1], d), '')}${line(t.left > 0 ? L('What is left', 'Ce qui reste') : L('What is missing', 'Ce qui manque'), num(Math.abs(t.left), d) + ' ' + esc(t.u), '', 'line')}</table>
+  const t = T.trades.find(t => t.id === id), d = digits(t), e = even(t), line = (n, v, k, c) => `<tr${c ? ` class="${c}"` : ''}><td>${k ? `<i style="--c:var(${PART[k][1]})"></i>` : ''}${esc(n)}</td><td>${v}</td></tr>`;
+  return `<div class="more"><table class="sum">${line(t.buy[0], num(e.buy, d), 'buy')}${e.costs.map(c => line(c[0], num(c[1], d), c[2])).join('')}${line(L('Cost once delivered', 'Coût une fois livré'), num(e.cost, d), '', 'line')}${line(t.sell[0], num(e.sell, d), '')}${line(t.left > 0 ? L('What is left', 'Ce qui reste') : L('What is missing', 'Ce qui manque'), num(Math.abs(t.left), d) + ' ' + esc(t.u), '', 'line')}</table>
 <div><p>${L(`${esc(t.ship)}, about ${t.days} days at sea. A cargo bought today loads on ${day(t.load)} and lands on ${day(t.land)}, so each price is the one of its own date.`, `${esc(t.ship)}, environ ${t.days} jours de mer. Une cargaison achetée aujourd’hui charge le ${day(t.load)} et arrive le ${day(t.land)}, donc chaque prix est celui de sa propre date.`)}</p>${t.since ? `<p style="margin-top:8px">${t.state === 'open' ? L('Open', 'Ouvert') : L('Not open', 'Pas ouvert')} ${L('since', 'depuis le')} ${day(t.since)}.</p>` : ''}${t.note ? `<p style="margin-top:8px">${esc(t.note)}</p>` : ''}<a class="btn" href="./#${t.route}">${MAP}</a></div></div>`;
 }
 const said = r => { if (fr) return FR['said ' + r.k] || low(r.n); const n = r.n.replace(/ [(].*/, '').replace(', China export', ' from China').replace(/, (.*)/, (_, p) => ` in ${p === 'US' ? 'the US' : the(p)}`); return low(n); };
