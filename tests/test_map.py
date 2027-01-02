@@ -37,7 +37,7 @@ def on_earth(x, y):
 
 def test_the_menu_has_every_chain():
     assert len(CHAINS) == len(set(CHAINS)) == 15 and {"cobalt", "uranium", "rare"} <= set(CHAINS)
-    assert {p.stem for p in DATA.glob("*.json")} == set(CHAINS) | set(NOW.values()) | {"all", "atlas", "countries", "harbours", "index", "market", "pipes", "places", "reserves", "sites", "world"}
+    assert {p.stem for p in DATA.glob("*.json")} == set(CHAINS) | set(NOW.values()) | {"all", "atlas", "countries", "harbours", "index", "local", "market", "pipes", "places", "reserves", "sites", "world"}
 
 
 @pytest.mark.parametrize("chain", CHAINS + list(NOW.values()))
@@ -82,6 +82,31 @@ def test_every_mine_and_plant_has_a_place_a_number_and_a_source():
             assert s["q"] >= 0 and 0 <= s["z"] <= 1 and 0 <= s.get("w", 0) < 0.5 and max(s["nm"], s["un"], s.get("wn", 0)) < count, s["i"]
             assert s["src"] and all(url.startswith("http") for _, _, url in s["src"]), s["i"]
             assert all(plain(t) for t in words([s["n"], s.get("op", ""), s.get("t", "")])), s["i"]
+
+
+def test_the_places_of_each_country():
+    """The smaller mines, fields, plants and stores, that only the view of their country shows."""
+    book, countries, reserves = read("local.json"), read("countries.json")["c"], read("reserves.json")
+    assert set(book["c"]) <= set(read("places.json")["c"]), "a country needs a point on the map to have its own view"
+    kinds, seen, count = {"mine", "field", "plant", "lng_in", "lng_out", "store", "hub"}, set(), 0
+    assert all(k[0] in CHAINS and k[1] in kinds and all(w < len(book["w"]) for w in k[2:]) for k in book["k"])
+    assert all(len(pair) == 2 and all(pair) for pair in book["w"] + book["l"])
+    assert all(len(src) == 3 and src[0] and src[2].startswith("http") for src in book["s"])
+    for country, places in book["c"].items():
+        assert country in countries and places, country
+        for p in places:
+            count += 1
+            assert p["i"].startswith(country.lower() + "-") and re.fullmatch(r"[a-z0-9-]+", p["i"]) and p["i"] not in seen, p["i"]
+            seen.add(p["i"])
+            assert p["k"] < len(book["k"]) and on_earth(p["x"], p["y"]) and p["s"] and all(i < len(book["s"]) for i in p["s"]), p["i"]
+            assert ("q" not in p or p["q"] > 0) and p.get("is") in (None, "stop", "build") and ("sd" not in p or p["is"] == "stop"), p["i"]
+            assert p.get("w", 0) < .6 and ("w" not in p or len(book["k"][p["k"]]) == 5), p["i"]
+            assert all(re.search(r"[.!?]$", t) and plain(t) for t in p.get("t", [])) and len(p.get("t", ["", ""])) == 2, p["i"]
+            assert all(plain(w) for w in words([p["n"], p.get("op", "")])), p["i"]
+            assert all(reserves["places"][j]["c"] == country for j in p.get("j", [])), p["i"]
+    assert count > 2500 and len(book["c"]) > 150 and {"CU", "FR", "US", "VE"} <= set(book["c"])
+    big = {f"{chain}.{s['i']}" for chain, l in read("sites.json")["sites"].items() for s in l}
+    assert set(book["at"]) <= big and all(reserves["places"][j]["c"] == c for c, l in book["d"].items() for j in l)
 
 
 def test_reserves_are_sourced_and_no_place_holds_more_than_the_world():
