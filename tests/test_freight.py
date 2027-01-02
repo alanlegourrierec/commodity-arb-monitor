@@ -95,3 +95,10 @@ def test_the_voyages_of_the_page_are_those_of_the_map(market, rates):
         data = json.loads((Path(run.WEB) / "data" / f"{chain}.json").read_text(encoding="utf-8"))
         assert route.startswith("c-") or any(r["id"] == route for r in data["routes"]), v["route"]
         assert v["v"] > 0 and (v["pct"] is None or 0 < v["pct"] < 100)
+
+
+def test_a_list_dated_ahead_is_shown_on_the_day_it_was_read():
+    """On a Friday evening the funds already write Monday on their list."""
+    rows = {("2026-12-31", "cape", "2027-01"): 35579.0, ("2027-01-04", "cape", "2027-01"): 35646.0}
+    cape = freight.summary(rows, date(2027, 1, 2))["cape"]
+    assert cape["v"] == 35646.0 and cape["d"] == cape["src"][1] == "2027-01-02"
