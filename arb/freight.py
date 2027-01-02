@@ -127,6 +127,7 @@ def summary(rows, today):
         if not mine:
             continue
         last = max(d for d, _ in mine)
+        seen = min(last, today.isoformat())                # the funds put the next working day on their list, and a price of tomorrow would look odd
         first = today.strftime("%Y-%m")
         months = sorted(m for d, m in mine if d == last and m >= first) or sorted(m for d, m in mine if d == last)
         near = months[0]
@@ -137,9 +138,9 @@ def summary(rows, today):
             return None if not past else round((mine[last, near] / mine[max(past), near] - 1) * 100, 1)
 
         fund = "BDRY" if unit == "$/day" else "BWET"
-        src = ["CME, by way of TradingView", last, "https://www.tradingview.com/symbols/NYMEX-%s1%%21/" % CURVES[CME[key][3]]["root"]] if key in CME \
-            else [f"Amplify, holdings of the fund {fund}", last, FUNDS[fund]]
-        out[key] = dict(n=name, r=route, u=unit, v=mine[last, near], m=near, d=last, next=[[m, mine[last, m]] for m in months[:3]],
+        src = ["CME, by way of TradingView", seen, "https://www.tradingview.com/symbols/NYMEX-%s1%%21/" % CURVES[CME[key][3]]["root"]] if key in CME \
+            else [f"Amplify, holdings of the fund {fund}", seen, FUNDS[fund]]
+        out[key] = dict(n=name, r=route, u=unit, v=mine[last, near], m=near, d=seen, next=[[m, mine[last, m]] for m in months[:3]],
                         w=before(6), mo=before(28), src=src)
     return out
 
