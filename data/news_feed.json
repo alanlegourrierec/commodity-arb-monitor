@@ -1,5 +1,5 @@
 {
- "fetched": "2027-01-01",
+ "fetched": "2027-01-02",
  "feeds": 15,
  "items": [
   {
@@ -331,36 +331,6 @@
    "url": "https://www.seatrade-maritime.com/security/two-ships-hit-off-basra-within-two-hours",
    "source": "Seatrade Maritime",
    "date": "2026-12-23"
-  },
-  {
-   "title": "Ship attacks resume in Iraqi waters as crude exports recover",
-   "url": "https://www.seatrade-maritime.com/security/ship-attacks-resume-in-iraqi-waters-as-crude-exports-recover",
-   "source": "Seatrade Maritime",
-   "date": "2026-12-22"
-  },
-  {
-   "title": "Marine insurers face billions in total loss claims for ships trapped inside Hormuz",
-   "url": "https://www.seatrade-maritime.com/security/marine-insurers-face-billions-in-total-loss-claims-for-ships-trapped-inside-hormuz",
-   "source": "Seatrade Maritime",
-   "date": "2026-12-22"
-  },
-  {
-   "title": "Gaslog LNG carrier among ships hit across the Gulf",
-   "url": "https://www.seatrade-maritime.com/security/gaslog-lng-carrier-hit-off-khor-fakkan",
-   "source": "Seatrade Maritime",
-   "date": "2026-12-22"
-  },
-  {
-   "title": "Baltic Dry Index at Near 2-Week High",
-   "url": "https://www.hellenicshippingnews.com/baltic-dry-index-at-near-2-week-high-2/",
-   "source": "Hellenic Shipping News",
-   "date": "2026-12-22"
-  },
-  {
-   "title": "ANDOC tanker attacked off Sohar",
-   "url": "https://www.seatrade-maritime.com/security/andoc-tanker-attacked-off-sohar",
-   "source": "Seatrade Maritime",
-   "date": "2026-12-22"
   }
  ]
 }

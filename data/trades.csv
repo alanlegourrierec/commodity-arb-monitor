@@ -14,3 +14,10 @@ date,id,left,state
 2027-01-01,crude-us-eu,-1.578,near
 2027-01-01,steel-cn-eu,-58.397,shut
 2027-01-01,steel-eu-us,114.315,open
+2027-01-02,alu-eu-us,125.072,open
+2027-01-02,coal-za-eu,-33.339,shut
+2027-01-02,coal-za-jp,8.066,open
+2027-01-02,copper-eu-us,-1613.894,shut
+2027-01-02,crude-us-eu,-0.449,near
+2027-01-02,steel-cn-eu,-56.632,shut
+2027-01-02,steel-eu-us,114.276,open

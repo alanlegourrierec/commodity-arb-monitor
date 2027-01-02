@@ -4,15 +4,15 @@
 "c": "BA",
 "d": "2022-11-16",
 "n": [
-"Željko Komšić",
-"Željko Komšić"
-],
-"q": "Q297825",
-"role": "state",
-"seen": "2027-01-01",
-"was": [
 "Željka Cvijanović",
 "Željka Cvijanović"
+],
+"q": "Q5528031",
+"role": "state",
+"seen": "2027-01-02",
+"was": [
+"Željko Komšić",
+"Željko Komšić"
 ]
 }
 ],
@@ -217,9 +217,9 @@
 "2022-12-28"
 ],
 "state": [
-"Q297825",
-"Željko Komšić",
-"Željko Komšić",
+"Q5528031",
+"Željka Cvijanović",
+"Željka Cvijanović",
 "2022-11-16"
 ]
 },
@@ -3238,7 +3238,7 @@
 "freight",
 "copper"
 ],
-"d": "2026-12-30",
+"d": "2026-12-31",
 "id": "dr1023877",
 "p": [
 -79.55,
@@ -3265,7 +3265,7 @@
 "src": [
 [
 "GDACS",
-"2026-12-30",
+"2026-12-31",
 "http://www.gdacs.org/report.aspx?eventtype=DR&eventid=1023877"
 ]
 ],
